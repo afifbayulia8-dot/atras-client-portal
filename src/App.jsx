@@ -52,12 +52,12 @@ const INITIAL_PROJECT_DATA = {
   paymentStatus: '50% Down Payment Verified (2 Invoices Settled)',
   picClient: [
     { name: 'Feriel Khelfane', role: 'Global Site Management (Paris)' },
-    { name: 'Mba Annisa', role: 'Local Operations PIC (Jakarta)' },
+    { name: 'Annisa Nurul Jannah', role: 'Local Operations PIC (Jakarta)' },
   ],
   picAtras: {
     lead: 'Afif Bayulia',
     role: 'Project Lead & System Integrator',
-    whatsapp: '+62 812-0000-0000',
+    whatsapp: '+62 813-9511-568',
     email: 'afif@atras.co.id',
   },
 
@@ -71,7 +71,7 @@ const INITIAL_PROJECT_DATA = {
       status: 'completed',
       progress: 100,
       summary:
-        'Completed 100% Fluke Networks DSX-8000 link certification, electrical & HVAC site surveys, Purchase Order issuance, and 50% Down Payment settlement across two invoices.',
+        'Completed 100% Fluke Networks DSX-8000 link certification, electrical & network infrastructure site surveys, Purchase Order issuance, and 50% Down Payment settlement across two invoices.',
       checklist: [
         { label: 'On-site Network Infrastructure Audit & 100% Fluke DSX-8000 Certification', done: true },
         { label: 'Electrical & Chilled-Water HVAC Site Survey (25th Floor)', done: true },
