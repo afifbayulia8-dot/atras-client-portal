@@ -513,9 +513,60 @@ button.cp-muted:hover { color: #fff; }
 @keyframes cp-travel { from { stroke-dashoffset: 946; } to { stroke-dashoffset: 0; } }
 @keyframes cp-pulse { 0% { box-shadow: 0 0 0 0 rgba(91,155,255,.55); } 70%, 100% { box-shadow: 0 0 0 13px rgba(91,155,255,0); } }
 @keyframes cp-rise { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+
+/* press feedback on every button and link */
+.cp-root button, .cp-root a { transition: scale .15s ease, filter .2s, box-shadow .2s, border-color .2s, background-color .2s, color .2s; -webkit-tap-highlight-color: transparent; }
+.cp-root button:active, .cp-root a:active { scale: .95; }
+.cp-root button.cp-card-link:active { scale: .985; }
+.cp-ripple { position: fixed; z-index: 90; width: 16px; height: 16px; margin: -8px 0 0 -8px; border-radius: 999px; border: 2px solid #8ab8ff; box-shadow: 0 0 16px rgba(91,155,255,.9); pointer-events: none; animation: cp-ripple .55s ease-out forwards; }
+
+/* page change inside the portal */
+.cp-page > * { animation: cp-page-in .5s cubic-bezier(.2,.7,.2,1) backwards; }
+.cp-page > *:nth-child(2) { animation-delay: .07s; }
+.cp-page > *:nth-child(3) { animation-delay: .14s; }
+.cp-page > *:nth-child(4) { animation-delay: .21s; }
+.cp-page > *:nth-child(n+5) { animation-delay: .28s; }
+.cp-pagebar { position: fixed; top: 0; left: 0; right: 0; height: 2px; z-index: 80; pointer-events: none; transform-origin: left; background: linear-gradient(90deg, transparent, #3b82f6, #b9d4ff); box-shadow: 0 0 12px #3b82f6; animation: cp-pagebar .7s ease-out forwards; }
+
+/* intro animation */
+.cp-anim { animation-duration: .9s; animation-fill-mode: both; animation-timing-function: cubic-bezier(.2,.7,.2,1); }
+.cp-fade { animation-name: cp-fade; animation-duration: 2s; }
+.cp-up { animation-name: cp-rise; }
+.cp-draw { stroke-dasharray: 1; animation-name: cp-draw; animation-duration: 1.8s; }
+.cp-node-flash { animation-name: cp-fade; animation-duration: .4s; filter: drop-shadow(0 0 8px #5b9bff); }
+.cp-logo-in { animation-name: cp-logo-in; animation-duration: 1.2s; filter: drop-shadow(0 0 28px rgba(59,130,246,.45)); }
+.cp-ring { position: absolute; top: 0; left: 50%; width: 112px; height: 112px; margin-left: -56px; border-radius: 999px; border: 1.5px solid #6aa8ff; opacity: 0; animation-name: cp-ring; animation-duration: 1.5s; pointer-events: none; }
+.cp-beam { background: linear-gradient(90deg, transparent, #8ab8ff, transparent); box-shadow: 0 0 14px #3b82f6; animation-name: cp-beam; }
+.cp-spread { letter-spacing: .24em; padding-left: .24em; animation-name: cp-spread; animation-duration: 1.1s; }
+.cp-shine { position: relative; overflow: hidden; }
+.cp-shine::after { content: ''; position: absolute; top: 0; bottom: 0; width: 40%; left: -60%; background: linear-gradient(100deg, transparent, rgba(255,255,255,.35), transparent); animation: cp-shine 3s ease-in-out 5.2s infinite; }
+.cp-leave { animation-name: cp-leave; animation-duration: .4s; }
+.cp-skipped .cp-anim, .cp-skipped .cp-shine::after { animation-delay: 0s !important; }
+.cp-skipped .cp-anim { animation-duration: .01s !important; }
+
+/* transitions between screens */
+.cp-slat { position: absolute; top: -5%; bottom: -5%; left: -30%; width: 160%; transform: translateX(-115%) skewX(-14deg); animation: cp-slat 1.3s cubic-bezier(.7,0,.25,1) forwards; }
+.cp-portal { background: radial-gradient(circle at 50% 50%, #102a63, #030813 62%); animation: cp-portal 2.1s cubic-bezier(.7,0,.25,1) both; }
+.cp-load { width: 100%; transform-origin: left; animation: cp-load 1.3s .35s cubic-bezier(.4,0,.2,1) both; }
+
+@keyframes cp-ripple { to { transform: scale(4.5); opacity: 0; } }
+@keyframes cp-page-in { from { opacity: 0; transform: translateY(18px) scale(.985); filter: blur(6px); } to { opacity: 1; transform: none; filter: none; } }
+@keyframes cp-pagebar { 0% { transform: scaleX(0); opacity: 1; } 70% { transform: scaleX(1); opacity: 1; } 100% { transform: scaleX(1); opacity: 0; } }
+@keyframes cp-fade { from { opacity: 0; } to { opacity: 1; } }
+@keyframes cp-leave { from { opacity: 1; } to { opacity: 0; visibility: hidden; } }
+@keyframes cp-draw { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+@keyframes cp-logo-in { from { opacity: 0; transform: scale(1.25); clip-path: inset(-60px 100% -60px -60px); } 40% { opacity: 1; } to { opacity: 1; transform: none; clip-path: inset(-60px); } }
+@keyframes cp-ring { 0% { opacity: .9; transform: scale(.4); } 100% { opacity: 0; transform: scale(4.2); } }
+@keyframes cp-beam { from { opacity: 0; transform: scaleX(0); } to { opacity: 1; transform: none; } }
+@keyframes cp-spread { from { opacity: 0; letter-spacing: .6em; filter: blur(8px); } to { opacity: 1; filter: none; } }
+@keyframes cp-shine { 0% { left: -60%; } 45%, 100% { left: 130%; } }
+@keyframes cp-slat { 0% { transform: translateX(-115%) skewX(-14deg); } 45%, 55% { transform: translateX(0) skewX(-14deg); } 100% { transform: translateX(115%) skewX(-14deg); } }
+@keyframes cp-portal { 0% { clip-path: circle(0% at 50% 60%); } 30%, 80% { clip-path: circle(120% at 50% 60%); opacity: 1; } 100% { clip-path: circle(120% at 50% 60%); opacity: 0; } }
+@keyframes cp-load { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+
 @media (prefers-reduced-motion: reduce) {
-  .cp-signal, .cp-rise, .cp-node-live { animation: none; }
-  .cp-signal { display: none; }
+  .cp-signal, .cp-rise, .cp-node-live, .cp-page > *, .cp-anim, .cp-shine::after { animation: none !important; }
+  .cp-signal, .cp-ripple, .cp-pagebar, .cp-ring, .cp-leave { display: none; }
 }
 `;
 
@@ -604,17 +655,147 @@ function Backdrop({ calm = false }) {
   );
 }
 
-// Uses /atras-logo-white.png (blue mark + white text) if you add it to /public,
-// otherwise falls back to your current logo shown in white.
+// Shows your logo in its own colours. Only black or grey lettering is turned white,
+// so it stays readable on the dark background. The blue mark is left untouched.
+const LOGO_SOURCES = ['/atras-logo-white.png', '/atras-logo.png'];
+let logoCache = null;
+
+function prepareLogo() {
+  if (logoCache) return logoCache;
+  const load = (src) =>
+    new Promise((resolve, reject) => {
+      const img = new Image();
+      img.onload = () => resolve(img);
+      img.onerror = reject;
+      img.src = src;
+    });
+  logoCache = load(LOGO_SOURCES[0])
+    .catch(() => load(LOGO_SOURCES[1]))
+    .then((img) => {
+      try {
+        const canvas = document.createElement('canvas');
+        canvas.width = img.naturalWidth;
+        canvas.height = img.naturalHeight;
+        const ctx = canvas.getContext('2d');
+        ctx.drawImage(img, 0, 0);
+        const data = ctx.getImageData(0, 0, canvas.width, canvas.height);
+        const px = data.data;
+        for (let i = 0; i < px.length; i += 4) {
+          const max = Math.max(px[i], px[i + 1], px[i + 2]);
+          const min = Math.min(px[i], px[i + 1], px[i + 2]);
+          const isGrey = max < 190 && (max - min) / (max || 1) < 0.28;
+          if (isGrey || max < 60) px[i] = px[i + 1] = px[i + 2] = 255;
+        }
+        ctx.putImageData(data, 0, 0);
+        return canvas.toDataURL();
+      } catch {
+        return img.src;
+      }
+    })
+    .catch(() => LOGO_SOURCES[1]);
+  return logoCache;
+}
+
 function Logo({ className }) {
-  const [useFallback, setUseFallback] = useState(false);
+  const [src, setSrc] = useState(null);
+  useEffect(() => {
+    let alive = true;
+    prepareLogo().then((url) => alive && setSrc(url));
+    return () => {
+      alive = false;
+    };
+  }, []);
+  if (!src) return <span className={`inline-block ${className}`} />;
+  return <img src={src} alt="Atras" className={`w-auto self-start object-contain ${className}`} />;
+}
+
+// ---------- Opening animation ----------
+const INTRO_PATHS = [
+  'M0 150 H250 L340 240 H500 L560 300 H640',
+  'M0 420 H180 L240 360 H470 L520 400 H610',
+  'M0 640 H320 L430 530 H600 L660 470',
+  'M1440 190 H1150 L1060 280 H900 L850 330 H800',
+  'M1440 470 H1220 L1150 400 H960 L900 450 H830',
+  'M1440 700 H1100 L990 590 H860 L790 520',
+];
+const INTRO_NODES = [[640, 300], [610, 400], [660, 470], [800, 330], [830, 450], [790, 520]];
+
+function Intro({ onStart }) {
+  const [skipped, setSkipped] = useState(false);
+  const at = (seconds) => ({ animationDelay: `${seconds}s` });
+
   return (
-    <img
-      src={useFallback ? '/atras-logo.png' : '/atras-logo-white.png'}
-      onError={() => setUseFallback(true)}
-      alt="Atras"
-      className={`w-auto self-start object-contain ${useFallback ? 'brightness-0 invert' : ''} ${className}`}
-    />
+    <div className={`cp-root relative flex min-h-screen flex-col items-center justify-center overflow-hidden px-6 text-center ${skipped ? 'cp-skipped' : ''}`}>
+      <div className="cp-anim cp-fade absolute inset-0" style={at(0.2)}>
+        <Backdrop calm />
+      </div>
+
+      <svg viewBox="0 0 1440 800" preserveAspectRatio="xMidYMid slice" className="pointer-events-none absolute inset-0 hidden h-full w-full md:block" fill="none" aria-hidden="true">
+        {INTRO_PATHS.map((d, i) => (
+          <path key={d} d={d} pathLength="1" className="cp-anim cp-draw" style={at(0.15 + (i % 3) * 0.2)} stroke="#3f7fe0" strokeOpacity="0.55" strokeWidth="1.5" />
+        ))}
+        {INTRO_NODES.map(([x, y], i) => (
+          <circle key={`${x}-${y}`} cx={x} cy={y} r="5" className="cp-anim cp-node-flash" style={at(1.7 + (i % 3) * 0.2)} fill="#8ab8ff" />
+        ))}
+      </svg>
+
+      {/* soft dark centre so the lines never cross the lettering */}
+      <div className="pointer-events-none absolute inset-0" style={{ background: 'radial-gradient(ellipse 36% 46% at 50% 50%, #040a18 45%, transparent 100%)' }} />
+
+      <div className="relative flex flex-col items-center">
+        <span className="cp-anim cp-ring" style={at(2.1)} aria-hidden="true" />
+        <div className="cp-anim cp-logo-in relative" style={at(2.1)}>
+          <Logo className="h-20 !self-center sm:h-28" />
+        </div>
+        <div className="cp-anim cp-beam mt-8 h-0.5 w-56" style={at(2.9)} />
+        <p className="cp-anim cp-spread mt-7 text-xs font-bold sm:text-base" style={at(3.1)}>
+          PT. ATRAS TEKNOLOGI INOVATIF
+        </p>
+        <h1 className="cp-anim cp-spread cp-glow-text cp-mono mt-3 text-2xl font-medium sm:text-4xl" style={at(3.6)}>
+          CLIENT PORTAL
+        </h1>
+        <div className="cp-anim cp-up mt-12" style={at(4.4)}>
+          <button type="button" onClick={onStart} className="cp-btn cp-btn-primary cp-shine px-9 py-4 text-base">
+            Track Your Project <ArrowRight className="h-5 w-5" />
+          </button>
+        </div>
+      </div>
+
+      {!skipped && (
+        <button type="button" onClick={() => setSkipped(true)} className="cp-anim cp-leave cp-muted absolute bottom-6 right-6 rounded px-3 py-2 text-xs" style={at(4.4)}>
+          Skip intro
+        </button>
+      )}
+    </div>
+  );
+}
+
+// ---------- Screen transitions ----------
+const WIPE_SWAP = 700; // when the next screen is put in place, behind the cover
+const WIPE_END = { sweep: 1500, portal: 2100 };
+
+function Transition({ type }) {
+  if (type === 'sweep') {
+    return (
+      <div className="fixed inset-0 z-[100] overflow-hidden" aria-hidden="true">
+        {[
+          ['#2f6fd6', 0],
+          ['#14316e', 0.08],
+          ['#040a18', 0.16],
+        ].map(([color, delay]) => (
+          <span key={color} className="cp-slat" style={{ background: color, animationDelay: `${delay}s` }} />
+        ))}
+      </div>
+    );
+  }
+  return (
+    <div role="status" className="cp-portal fixed inset-0 z-[100] flex flex-col items-center justify-center text-white">
+      <Logo className="h-16 !self-center" />
+      <div className="cp-track mt-8 w-56 overflow-hidden">
+        <div className="cp-fill cp-load" />
+      </div>
+      <p className="cp-mono cp-muted mt-4 text-xs tracking-[0.2em]">OPENING YOUR WORKSPACE</p>
+    </div>
   );
 }
 
@@ -672,6 +853,9 @@ export default function App() {
   const [usernameInput, setUsernameInput] = useState('');
   const [passwordInput, setPasswordInput] = useState('');
   const [showPassword, setShowPassword] = useState(false);
+  const [showIntro, setShowIntro] = useState(true);
+  const [transition, setTransition] = useState(null); // 'sweep' | 'portal' | null
+  const transitionTimers = useRef([]);
   const [loginError, setLoginError] = useState('');
 
   // Navigation & Activity Detail State
@@ -688,7 +872,13 @@ export default function App() {
   // Start every page at the top
   useEffect(() => {
     window.scrollTo(0, 0);
-  }, [activeNav, selectedActivityId, isAuthenticated]);
+  }, [activeNav, selectedActivityId, isAuthenticated, showIntro]);
+
+  // Prepare the logo early, and tidy up timers
+  useEffect(() => {
+    prepareLogo();
+    return () => transitionTimers.current.forEach(clearTimeout);
+  }, []);
 
   // Auto-calculate Procurement & Indent Delivery Progress from Tier 1 + Tier 2 items
   const allProcurementItems = [...TIER_1_RAPID_ITEMS, ...TIER_2_LONG_ITEMS];
@@ -815,6 +1005,31 @@ export default function App() {
     toastTimer.current = setTimeout(() => setToastMsg(''), 3500);
   };
 
+  // Covers the screen, swaps the page underneath, then reveals it
+  const changeScreen = (type, swap) => {
+    if (transition) return;
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      swap();
+      return;
+    }
+    setTransition(type);
+    transitionTimers.current = [
+      setTimeout(swap, WIPE_SWAP),
+      setTimeout(() => setTransition(null), WIPE_END[type]),
+    ];
+  };
+
+  // Ring of light wherever a button or link is pressed
+  const ripple = (e) => {
+    if (!e.target.closest('button, a')) return;
+    const dot = document.createElement('span');
+    dot.className = 'cp-ripple';
+    dot.style.left = `${e.clientX}px`;
+    dot.style.top = `${e.clientY}px`;
+    e.currentTarget.appendChild(dot);
+    setTimeout(() => dot.remove(), 600);
+  };
+
   const goTo = (id) => {
     setActiveNav(id);
     setSelectedActivityId(null);
@@ -828,18 +1043,20 @@ export default function App() {
       passwordInput === CLIENT_CREDENTIALS.password
     ) {
       setLoginError('');
-      setIsAuthenticated(true);
+      changeScreen('portal', () => setIsAuthenticated(true));
     } else {
       setLoginError('Client ID or password is incorrect. Please check and try again.');
     }
   };
 
   const handleLogout = () => {
-    setIsAuthenticated(false);
-    setUsernameInput('');
-    setPasswordInput('');
-    setShowPassword(false);
-    goTo('home');
+    changeScreen('sweep', () => {
+      setIsAuthenticated(false);
+      setUsernameInput('');
+      setPasswordInput('');
+      setShowPassword(false);
+      goTo('home');
+    });
   };
 
   const scrollPhases = (dir) => {
@@ -853,13 +1070,28 @@ export default function App() {
 
   const lead = CLIENT_INFO.contractorInfo;
 
+  // Shared wrapper: styles, press effect and the screen transition
+  const frame = (screen) => (
+    <div onPointerDown={ripple}>
+      <style>{THEME_CSS}</style>
+      {screen}
+      {transition && <Transition type={transition} />}
+    </div>
+  );
+
+  // ==========================================================================
+  // OPENING ANIMATION
+  // ==========================================================================
+  if (showIntro && !isAuthenticated) {
+    return frame(<Intro key="intro" onStart={() => changeScreen('sweep', () => setShowIntro(false))} />);
+  }
+
   // ==========================================================================
   // LOGIN PAGE
   // ==========================================================================
   if (!isAuthenticated) {
-    return (
-      <div className="cp-root relative min-h-screen w-full">
-        <style>{THEME_CSS}</style>
+    return frame(
+      <div key="login" className="cp-root relative min-h-screen w-full">
         <Backdrop />
 
         <div className="relative z-10 grid min-h-screen grid-cols-1 gap-10 p-4 sm:p-8 lg:grid-cols-[minmax(0,42%)_1fr] lg:gap-16 lg:p-12">
@@ -1069,9 +1301,8 @@ export default function App() {
     );
   };
 
-  return (
-    <div className="cp-root relative flex min-h-screen flex-col">
-      <style>{THEME_CSS}</style>
+  return frame(
+    <div key="portal" className="cp-root relative flex min-h-screen flex-col">
       <Backdrop calm />
 
       {/* Header */}
@@ -1136,7 +1367,8 @@ export default function App() {
           </div>
         </aside>
 
-        <main key={`${activeNav}-${selectedActivityId}`} className="cp-rise min-w-0 flex-1 space-y-6">
+        <span key={`bar-${activeNav}-${selectedActivityId}-${activityDetailTab}`} className="cp-pagebar" aria-hidden="true" />
+        <main key={`${activeNav}-${selectedActivityId}-${activityDetailTab}`} className="cp-page min-w-0 flex-1 space-y-6">
           {/* ===================== HOME ===================== */}
           {activeNav === 'home' && (
             <>
