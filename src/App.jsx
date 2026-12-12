@@ -38,7 +38,7 @@ import {
 // 1. CLIENT ACCESS CREDENTIALS
 // ============================================================================
 const CLIENT_CREDENTIALS = {
-  username: 'believemusic',
+  username: 'Believemusic',
   password: 'believetest22!',
 };
 
@@ -265,7 +265,7 @@ const CLIENT_INFO = {
   city: 'South Jakarta, DKI Jakarta 12190, Indonesia',
   clientPics: [
     {
-      name: 'Annisa Nurul Jannah',
+      name: 'Mba Annisa',
       role: 'Local Operations & Office PIC (Jakarta)',
       scope: 'Site access coordination, building work permits & local approvals',
     },
@@ -281,8 +281,8 @@ const CLIENT_INFO = {
     projectLead: 'Afif Bayulia',
     leadTitle: 'Project Lead & System Integrator',
     teamSize: '4–6 Field Technical Engineers',
-    whatsapp: '+62 8139511568',
-    whatsappUrl: 'https://wa.me/628139511568',
+    whatsapp: '+62 812-0000-0000',
+    whatsappUrl: 'https://wa.me/6281200000000',
     email: 'afif@atras.co.id',
   },
 };
