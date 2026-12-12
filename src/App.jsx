@@ -843,12 +843,11 @@ export default function App() {
             </div>
 
             <h2 className="text-3xl font-bold leading-[1.18] tracking-tight text-white sm:text-4xl">
-              Client Portal - Track every Milestone of your Project with Us
+              Client Portal - Track Every Milestone Of Your Project With Us
             </h2>
 
             <p className="text-xs leading-relaxed text-slate-300 sm:text-sm">
-              Track network assessments, live hardware delivery ETAs, site readiness works, and
-              verified project documents in one secure workspace.
+              Powered By Atras Teknologi Inovatif
             </p>
           </div>
         </div>
