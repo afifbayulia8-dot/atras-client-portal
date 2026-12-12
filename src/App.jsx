@@ -14,13 +14,10 @@ import {
   Download,
   ExternalLink,
   Server,
-  Building2,
   MapPin,
   Package,
   Receipt,
   FileCheck2,
-  Wrench,
-  Calendar,
   Sparkles,
   AlertCircle,
   Layers,
@@ -188,62 +185,51 @@ const INITIAL_PROJECT_DATA = {
     },
   ],
 
-  // Upload matching PDFs into public/docs/ before deploying
+  // Matched to exact files uploaded in public/docs/
   documents: [
     {
       id: 'DOC-01',
-      type: 'Kick-Off & Roadmap',
-      title: 'Project Kick-Off & Implementation Roadmap',
-      refNo: 'ATRAS-BELIEVE-KO-2026',
-      date: 'December 2026',
-      status: 'Active',
-      fileUrl: '/docs/ATRAS-BELIEVE-Kickoff-Roadmap.pdf',
-      fileName: 'ATRAS-BELIEVE-Kickoff-Roadmap.pdf',
-      notes: 'Official kick-off deck covering procurement tiers, warehouse storage, and Phase 1–5 roadmap.',
+      type: 'Purchase Order',
+      title: 'Believe Purchase Order (Q-0138-ATR-05-XI-26)',
+      refNo: 'Q-0138-ATR-05-XI-26',
+      date: '05 Nov 2026',
+      status: 'Verified',
+      fileUrl: '/docs/Believe%20PO%20Q-0138-ATR-05-XI-26.pdf',
+      fileName: 'Believe PO Q-0138-ATR-05-XI-26.pdf',
+      notes: 'Client Purchase Order document hosted in /public/docs/ for PT Believe Music Indonesia.',
     },
     {
       id: 'DOC-02',
-      type: 'Approved Quotation',
-      title: 'Network Hardware & 27U Server Rack Refresh Quotation',
-      refNo: 'QT-ATRAS-2026-1201',
-      date: 'December 2026',
-      status: 'Approved',
-      fileUrl: '/docs/QT-ATRAS-2026-1201-Network-Refresh.pdf',
-      fileName: 'QT-ATRAS-2026-1201-Network-Refresh.pdf',
-      notes: 'Final commercial BoQ approved prior to December distributor price adjustments.',
+      type: 'Purchase Order',
+      title: 'Believe Purchase Order (Q-0146-ATR-19-XI-26)',
+      refNo: 'Q-0146-ATR-19-XI-26',
+      date: '19 Nov 2026',
+      status: 'Verified',
+      fileUrl: '/docs/Believe%20PO%20Q-0146-ATR-19-XI-26.pdf',
+      fileName: 'Believe PO Q-0146-ATR-19-XI-26.pdf',
+      notes: 'Client Purchase Order document hosted in /public/docs/ for PT Believe Music Indonesia.',
     },
     {
       id: 'DOC-03',
-      type: 'Purchase Order',
-      title: 'Client Purchase Order — Hardware & Rack Package',
-      refNo: 'PO-BELIEVE-2026-089',
-      date: 'December 2026',
-      status: 'Verified',
-      fileUrl: '/docs/PO-BELIEVE-2026-089.pdf',
-      fileName: 'PO-BELIEVE-2026-089.pdf',
-      notes: 'Official PO authorizing Cisco, Netgate, APC UPS, and 27U server rack procurement.',
+      type: 'Invoice',
+      title: 'Invoice 0057-INV-BMI-ATR-03-XII-2026',
+      refNo: '0057-INV-BMI-ATR-03-XII-2026',
+      date: '03 Dec 2026',
+      status: 'Paid',
+      fileUrl: '/docs/0057-INV-BMI-ATR-03-XII-2026.pdf',
+      fileName: '0057-INV-BMI-ATR-03-XII-2026.pdf',
+      notes: 'Project invoice document hosted in /public/docs/ for PT Believe Music Indonesia.',
     },
     {
       id: 'DOC-04',
-      type: 'Invoice (DP #1)',
-      title: 'Down Payment Invoice #1 — Core Network Hardware (50%)',
-      refNo: 'INV-DP1-ATRAS-2026-1201',
-      date: 'December 2026',
+      type: 'Invoice',
+      title: 'Invoice 0058-INV-BMI-ATR-03-XII-2026',
+      refNo: '0058-INV-BMI-ATR-03-XII-2026',
+      date: '03 Dec 2026',
       status: 'Paid',
-      fileUrl: '/docs/INV-DP1-ATRAS-2026-1201.pdf',
-      fileName: 'INV-DP1-ATRAS-2026-1201.pdf',
-      notes: '50% Down Payment settled. Remaining 50% due upon UAT & Final Handover.',
-    },
-    {
-      id: 'DOC-05',
-      type: 'Invoice (DP #2)',
-      title: 'Down Payment Invoice #2 — 27U Server Rack & Power Package (50%)',
-      refNo: 'INV-DP2-ATRAS-2026-1202',
-      date: 'December 2026',
-      status: 'Paid',
-      fileUrl: '/docs/INV-DP2-ATRAS-2026-1202.pdf',
-      fileName: 'INV-DP2-ATRAS-2026-1202.pdf',
-      notes: '50% Down Payment settled. Remaining 50% due upon UAT & Final Handover.',
+      fileUrl: '/docs/0058-INV-BMI-ATR-03-XII-2026.pdf',
+      fileName: '0058-INV-BMI-ATR-03-XII-2026.pdf',
+      notes: 'Project invoice document hosted in /public/docs/ for PT Believe Music Indonesia.',
     },
   ],
 };
@@ -678,14 +664,14 @@ export default function App() {
 
                 <div className="rounded-xl border border-slate-800 bg-[#0b1120]/90 p-4">
                   <div className="flex items-center justify-between text-slate-400">
-                    <span className="text-xs">Approved Documents</span>
+                    <span className="text-xs">Project Documents</span>
                     <FileText className="h-4 w-4 text-sky-400" />
                   </div>
                   <p className="mt-2 text-base font-bold text-white">
                     {project.documents.length} Files Ready
                   </p>
                   <p className="mt-1 font-mono text-[11px] text-slate-400">
-                    Kick-Off, Quote, PO & 2 Invoices
+                    2 POs & 2 Invoices in /docs
                   </p>
                 </div>
 
@@ -1009,7 +995,7 @@ export default function App() {
 
                 {/* Category Filter */}
                 <div className="flex flex-wrap gap-1.5">
-                  {['All', 'Kick-Off', 'Quotation', 'Purchase Order', 'Invoice'].map((cat) => (
+                  {['All', 'Quotation', 'Purchase Order', 'Invoice'].map((cat) => (
                     <button
                       key={cat}
                       onClick={() => setDocFilter(cat)}
