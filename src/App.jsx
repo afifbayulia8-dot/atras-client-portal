@@ -1,41 +1,10 @@
 import React, { useState, useEffect, useRef } from 'react';
 import {
-  ShieldCheck,
-  Lock,
-  User,
-  Eye,
-  EyeOff,
-  ChevronRight,
-  ChevronLeft,
-  LogOut,
-  CheckCircle2,
-  FileText,
-  Download,
-  ExternalLink,
-  MapPin,
-  Package,
-  FileCheck2,
-  AlertCircle,
-  Activity,
-  Phone,
-  Mail,
-  Video,
-  Building2,
-  Warehouse,
-  Home,
-  Wrench,
-  Snowflake,
-  Network,
-  ArrowLeft,
-  ArrowRight,
-  Check,
-  Search,
-  Info,
-  Award,
-  Layers,
-  Shield,
-  BarChart3,
-  CreditCard
+  ShieldCheck, Lock, User, Eye, EyeOff, ChevronRight, ChevronLeft, LogOut,
+  CheckCircle2, FileText, Download, ExternalLink, MapPin, Package, FileCheck2,
+  AlertCircle, Activity, Phone, Mail, Video, Building2, Warehouse, Home, Wrench,
+  Snowflake, Network, ArrowLeft, ArrowRight, Check, Search, Info, Award, Layers,
+  Shield, Truck,
 } from 'lucide-react';
 
 // ============================================================================
@@ -478,6 +447,226 @@ const NAV_ITEMS = [
   { id: 'about-us', label: 'About Us', icon: Info },
 ];
 
+// ============================================================================
+// 5. DESIGN SYSTEM (colours, glass panels, buttons, motion)
+// Everything visual lives here, so your CSS files do not need any changes.
+// ============================================================================
+const THEME_CSS = `
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap');
+
+.cp-root { font-family: 'Inter', system-ui, sans-serif; background: #030813; color: #fff; color-scheme: dark; }
+.cp-mono { font-family: 'IBM Plex Mono', ui-monospace, monospace; }
+.cp-accent { color: #5b9bff; }
+.cp-glow-text { color: #5b9bff; text-shadow: 0 0 24px rgba(59,130,246,.55); }
+.cp-muted { color: #93a2bd; }
+button.cp-muted:hover { color: #fff; }
+
+.cp-card {
+  background: linear-gradient(160deg, rgba(17,27,48,.78), rgba(8,14,28,.82));
+  border: 1px solid rgba(120,150,210,.17);
+  border-radius: 18px;
+  backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
+  box-shadow: 0 24px 60px -36px rgba(0,0,0,.9), inset 0 1px 0 rgba(255,255,255,.03);
+}
+.cp-card-link { transition: border-color .2s, box-shadow .2s; cursor: pointer; }
+.cp-card-link:hover { border-color: rgba(91,155,255,.65); box-shadow: 0 0 34px -12px rgba(59,130,246,.65); }
+.cp-tile { background: rgba(10,18,36,.72); border: 1px solid rgba(120,150,210,.15); border-radius: 12px; }
+.cp-tile-active { background: rgba(24,52,110,.42); border: 1px solid rgba(91,155,255,.6); border-radius: 12px; box-shadow: 0 0 30px -14px rgba(59,130,246,.9); }
+.cp-line { border-color: rgba(120,150,210,.15); }
+
+.cp-input {
+  width: 100%; background: rgba(8,14,28,.7); border: 1px solid rgba(120,150,210,.22);
+  border-radius: 10px; color: #fff; outline: none; transition: border-color .2s, box-shadow .2s;
+}
+.cp-input::placeholder { color: #66758f; }
+.cp-input:focus { border-color: #4c8dff; box-shadow: 0 0 0 3px rgba(59,130,246,.22); }
+
+.cp-btn { display: inline-flex; align-items: center; justify-content: center; gap: .5rem; border-radius: 10px; font-weight: 600; transition: filter .2s, box-shadow .2s, border-color .2s; }
+.cp-btn-primary { background: linear-gradient(100deg, #326bc8, #1a3d8a); color: #fff; box-shadow: 0 14px 30px -18px rgba(59,130,246,1); }
+.cp-btn-primary:hover { filter: brightness(1.14); box-shadow: 0 0 28px -8px rgba(59,130,246,.9); }
+.cp-btn-ghost { border: 1px solid rgba(91,155,255,.35); background: rgba(10,20,42,.6); color: #e5edff; }
+.cp-btn-ghost:hover { border-color: #5b9bff; box-shadow: 0 0 22px -10px rgba(59,130,246,.9); }
+
+.cp-pill { display: inline-flex; align-items: center; gap: .5rem; border: 1px solid rgba(91,155,255,.55); border-radius: 999px; background: rgba(10,22,48,.65); box-shadow: 0 0 22px -8px rgba(59,130,246,.8), inset 0 0 14px -8px rgba(91,155,255,.8); color: #dbe7ff; }
+.cp-badge { display: inline-flex; align-items: center; gap: .375rem; border-radius: 999px; padding: .18rem .65rem; font-size: 11px; font-weight: 500; border: 1px solid rgba(120,150,210,.28); color: #c6d3ea; }
+.cp-badge-blue { border-color: rgba(91,155,255,.5); background: rgba(37,99,235,.16); color: #a9c8ff; }
+.cp-badge-done { border-color: rgba(74,222,170,.4); background: rgba(16,185,129,.12); color: #8ff0c8; }
+.cp-badge-wait { border-color: rgba(251,191,86,.4); background: rgba(245,158,11,.11); color: #ffd48a; }
+
+.cp-dot { width: 7px; height: 7px; border-radius: 999px; background: #5b9bff; box-shadow: 0 0 10px 2px rgba(91,155,255,.8); }
+.cp-track { height: 6px; border-radius: 999px; background: rgba(120,150,210,.14); }
+.cp-fill { height: 100%; border-radius: 999px; background: linear-gradient(90deg, #1d4ed8, #6aa8ff); box-shadow: 0 0 12px rgba(91,155,255,.75); transition: width .6s ease; }
+
+.cp-nav { color: #93a2bd; border: 1px solid transparent; border-radius: 10px; transition: background .2s, color .2s; }
+.cp-nav:hover { background: rgba(91,155,255,.09); color: #fff; }
+.cp-nav-on, .cp-nav-on:hover { background: linear-gradient(100deg, #326bc8, #1a3d8a); color: #fff; box-shadow: 0 12px 28px -16px rgba(59,130,246,1); }
+
+.cp-node { position: relative; z-index: 1; display: flex; align-items: center; justify-content: center; width: 44px; height: 44px; flex-shrink: 0; border-radius: 999px; background: #081123; border: 1.5px solid rgba(120,150,210,.35); color: #7d8da9; }
+.cp-node-done { border-color: #5b9bff; background: #13306b; color: #fff; box-shadow: 0 0 22px -4px rgba(91,155,255,.9); }
+.cp-node-live { border-color: #5b9bff; color: #9cc2ff; animation: cp-pulse 2.4s ease-out infinite; }
+
+.cp-scroll { scrollbar-width: thin; scrollbar-color: rgba(91,155,255,.35) transparent; }
+.cp-root a:focus-visible, .cp-root button:focus-visible { outline: 2px solid #8ab8ff; outline-offset: 2px; }
+
+.cp-signal { stroke-dasharray: 46 900; animation: cp-travel 7s linear infinite; }
+.cp-rise { animation: cp-rise .5s ease-out both; }
+@keyframes cp-travel { from { stroke-dashoffset: 946; } to { stroke-dashoffset: 0; } }
+@keyframes cp-pulse { 0% { box-shadow: 0 0 0 0 rgba(91,155,255,.55); } 70%, 100% { box-shadow: 0 0 0 13px rgba(91,155,255,0); } }
+@keyframes cp-rise { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) {
+  .cp-signal, .cp-rise, .cp-node-live { animation: none; }
+  .cp-signal { display: none; }
+}
+`;
+
+// Circuit-board lines, the signature motif of the portal
+function CircuitTraces({ paths, nodes, viewBox, className }) {
+  return (
+    <svg viewBox={viewBox} className={className} fill="none" aria-hidden="true">
+      {paths.map((d) => (
+        <path key={d} d={d} stroke="#3f7fe0" strokeOpacity="0.45" strokeWidth="1.3" />
+      ))}
+      <path className="cp-signal" d={paths[0]} stroke="#9cc6ff" strokeWidth="2" strokeLinecap="round" />
+      {nodes.map(([x, y, solid]) => (
+        <g key={`${x}-${y}`}>
+          {solid && <circle cx={x} cy={y} r="11" fill="#3b82f6" opacity="0.25" />}
+          <circle cx={x} cy={y} r="4.5" fill={solid ? '#6aa8ff' : '#050c1c'} stroke="#5b9bff" strokeWidth="1.4" />
+        </g>
+      ))}
+    </svg>
+  );
+}
+
+function Backdrop({ calm = false }) {
+  return (
+    <div className="pointer-events-none fixed inset-0 overflow-hidden" aria-hidden="true">
+      <div
+        className="absolute inset-0"
+        style={{
+          background:
+            'radial-gradient(900px 620px at 82% 12%, rgba(30,64,160,.30), transparent 70%), radial-gradient(700px 500px at 0% 100%, rgba(20,44,110,.22), transparent 70%), #030813',
+        }}
+      />
+      <div
+        className="absolute inset-y-0 right-0 w-2/3"
+        style={{
+          backgroundImage: 'radial-gradient(rgba(91,155,255,.30) 1px, transparent 1.4px)',
+          backgroundSize: '46px 46px',
+          WebkitMaskImage: 'linear-gradient(90deg, transparent, #000 60%)',
+          maskImage: 'linear-gradient(90deg, transparent, #000 60%)',
+        }}
+      />
+      <div
+        className="absolute -right-32 -top-48 h-[28rem] w-[28rem] rounded-full"
+        style={{ background: 'linear-gradient(200deg, rgba(39,66,160,.50), rgba(14,28,74,.18))' }}
+      />
+      <div
+        className="absolute -bottom-72 -right-28 h-[34rem] w-[34rem] rounded-full"
+        style={{
+          background: 'radial-gradient(circle at 30% 20%, rgba(30,76,180,.42), rgba(6,14,34,.9) 62%)',
+          boxShadow: 'inset 2px 2px 0 rgba(91,155,255,.20), 0 0 80px -20px rgba(59,130,246,.35)',
+        }}
+      />
+      <div style={{ opacity: calm ? 0.45 : 1 }}>
+        <CircuitTraces
+          viewBox="0 0 480 240"
+          className="absolute right-[24%] top-0 hidden w-[30rem] md:block"
+          paths={[
+            'M20 0 L150 108 V164 H282 L310 198 H374',
+            'M0 40 L116 138 V198 H224',
+            'M110 60 H162 L207 101 H261',
+            'M198 135 H343',
+          ]}
+          nodes={[[224, 198, true], [374, 198], [261, 101], [343, 135]]}
+        />
+        <CircuitTraces
+          viewBox="0 0 600 180"
+          className="absolute bottom-10 right-0 hidden w-[36rem] md:block"
+          paths={[
+            'M600 34 H136',
+            'M38 72 H232 L270 36',
+            'M600 72 H318 L272 118 H130 L88 160',
+            'M180 160 H520',
+          ]}
+          nodes={[[136, 34, true], [33, 72]]}
+        />
+        <div className="absolute bottom-16 right-10 hidden gap-3 md:flex">
+          {[0.35, 0.8, 0.45, 0.3, 0.18].map((o, i) => (
+            <span
+              key={i}
+              className="h-6 w-7 -skew-x-[40deg]"
+              style={{ background: '#1e4fa8', opacity: o }}
+            />
+          ))}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+// Uses /atras-logo-white.png (blue mark + white text) if you add it to /public,
+// otherwise falls back to your current logo shown in white.
+function Logo({ className }) {
+  const [useFallback, setUseFallback] = useState(false);
+  return (
+    <img
+      src={useFallback ? '/atras-logo.png' : '/atras-logo-white.png'}
+      onError={() => setUseFallback(true)}
+      alt="Atras"
+      className={`w-auto self-start object-contain ${useFallback ? 'brightness-0 invert' : ''} ${className}`}
+    />
+  );
+}
+
+function PageHeader({ title, text }) {
+  return (
+    <div>
+      <h1 className="text-2xl font-semibold tracking-tight sm:text-3xl">{title}</h1>
+      <div className="mt-3 h-0.5 w-20" style={{ background: 'linear-gradient(90deg,#1d4ed8,#6aa8ff,transparent)' }} />
+      <p className="cp-muted mt-3 max-w-2xl text-sm leading-relaxed">{text}</p>
+    </div>
+  );
+}
+
+function CardTitle({ icon: Icon, title, text, children }) {
+  return (
+    <div className="cp-line flex flex-wrap items-center justify-between gap-3 border-b pb-4">
+      <div className="flex min-w-0 items-center gap-3">
+        {Icon && <Icon className="cp-accent h-5 w-5 shrink-0" />}
+        <div className="min-w-0">
+          <h2 className="text-base font-semibold">{title}</h2>
+          {text && <p className="cp-muted mt-0.5 text-xs">{text}</p>}
+        </div>
+      </div>
+      {children}
+    </div>
+  );
+}
+
+function Progress({ value }) {
+  return (
+    <div className="cp-track w-full">
+      {value > 0 && <div className="cp-fill" style={{ width: `${value}%` }} />}
+    </div>
+  );
+}
+
+// Reads the first date of an ETA such as "March 22nd – April 13th 2027"
+const MONTHS = ['january', 'february', 'march', 'april', 'may', 'june', 'july', 'august', 'september', 'october', 'november', 'december'];
+const etaStart = (eta) => {
+  const start = eta.match(/([A-Za-z]+)\s+(\d{1,2})/);
+  const year = eta.match(/\d{4}/);
+  if (!start || !year) return null;
+  const month = MONTHS.indexOf(start[1].toLowerCase());
+  return month < 0 ? null : new Date(Number(year[0]), month, Number(start[2]));
+};
+
+const daysAway = (date) => {
+  const today = new Date();
+  today.setHours(0, 0, 0, 0);
+  return Math.round((date - today) / 86400000);
+};
+
 export default function App() {
   const [isAuthenticated, setIsAuthenticated] = useState(false);
   const [usernameInput, setUsernameInput] = useState('');
@@ -493,25 +682,13 @@ export default function App() {
   const [itemSearch, setItemSearch] = useState('');
   const [toastMsg, setToastMsg] = useState('');
 
-  // Parallax Scroll & Pointer State
-  const [scrollY, setScrollY] = useState(0);
-  const [mouseOffset, setMouseOffset] = useState({ x: 0, y: 0 });
   const phaseRailRef = useRef(null);
+  const toastTimer = useRef(null);
 
+  // Start every page at the top
   useEffect(() => {
-    const handleScroll = () => setScrollY(window.scrollY || 0);
-    const handleMouseMove = (e) => {
-      const nx = (e.clientX / window.innerWidth - 0.5) * 2;
-      const ny = (e.clientY / window.innerHeight - 0.5) * 2;
-      setMouseOffset({ x: nx, y: ny });
-    };
-    window.addEventListener('scroll', handleScroll, { passive: true });
-    window.addEventListener('mousemove', handleMouseMove, { passive: true });
-    return () => {
-      window.removeEventListener('scroll', handleScroll);
-      window.removeEventListener('mousemove', handleMouseMove);
-    };
-  }, []);
+    window.scrollTo(0, 0);
+  }, [activeNav, selectedActivityId, isAuthenticated]);
 
   // Auto-calculate Procurement & Indent Delivery Progress from Tier 1 + Tier 2 items
   const allProcurementItems = [...TIER_1_RAPID_ITEMS, ...TIER_2_LONG_ITEMS];
@@ -633,8 +810,15 @@ export default function App() {
   };
 
   const triggerToast = (msg) => {
+    clearTimeout(toastTimer.current);
     setToastMsg(msg);
-    setTimeout(() => setToastMsg(''), 3500);
+    toastTimer.current = setTimeout(() => setToastMsg(''), 3500);
+  };
+
+  const goTo = (id) => {
+    setActiveNav(id);
+    setSelectedActivityId(null);
+    setActivityDetailTab('overview');
   };
 
   const handleLogin = (e) => {
@@ -645,9 +829,8 @@ export default function App() {
     ) {
       setLoginError('');
       setIsAuthenticated(true);
-      window.scrollTo({ top: 0, behavior: 'smooth' });
     } else {
-      setLoginError('Invalid Client ID or Access Password. Please verify your credentials.');
+      setLoginError('Client ID or password is incorrect. Please check and try again.');
     }
   };
 
@@ -655,200 +838,118 @@ export default function App() {
     setIsAuthenticated(false);
     setUsernameInput('');
     setPasswordInput('');
-    setActiveNav('home');
-    setSelectedActivityId(null);
-    setActivityDetailTab('overview');
-    window.scrollTo({ top: 0, behavior: 'smooth' });
+    setShowPassword(false);
+    goTo('home');
   };
 
   const scrollPhases = (dir) => {
-    if (!phaseRailRef.current) return;
-    phaseRailRef.current.scrollBy({
-      left: dir === 'left' ? -320 : 320,
-      behavior: 'smooth',
-    });
+    phaseRailRef.current?.scrollBy({ left: dir === 'left' ? -320 : 320, behavior: 'smooth' });
   };
 
-  const handleWheelHorizontal = (e) => {
-    if (!phaseRailRef.current) return;
-    if (Math.abs(e.deltaY) > Math.abs(e.deltaX)) {
-      phaseRailRef.current.scrollLeft += e.deltaY;
-    }
+  const filterItems = (list) => {
+    const q = itemSearch.toLowerCase();
+    return list.filter((row) => `${row.item} ${row.spec} ${row.eta}`.toLowerCase().includes(q));
   };
 
-  const filterItems = (list) =>
-    list.filter(
-      (row) =>
-        row.item.toLowerCase().includes(itemSearch.toLowerCase()) ||
-        row.spec.toLowerCase().includes(itemSearch.toLowerCase()) ||
-        row.eta.toLowerCase().includes(itemSearch.toLowerCase())
-    );
+  const lead = CLIENT_INFO.contractorInfo;
 
   // ==========================================================================
-  // 1. SPLIT-SCREEN OBSIDIAN, CHARCOAL, WHITE & DARK BLUE LOGIN PAGE
+  // LOGIN PAGE
   // ==========================================================================
   if (!isAuthenticated) {
     return (
-      <div className="grid min-h-screen w-full grid-cols-1 bg-[#080a0f] text-white lg:grid-cols-12">
-        {/* LEFT COLUMN: Obsidian + Subtle Dark Blue Sign-In Panel */}
-        <div className="relative z-10 flex flex-col justify-between border-b border-[#172554]/70 bg-gradient-to-b from-[#080a0f] via-[#0a0d16] to-[#080a0f] px-6 py-8 sm:px-12 lg:col-span-5 lg:border-b-0 lg:border-r lg:px-14 lg:py-12">
-          <div className="flex items-center gap-3.5">
-            <img
-              src="/atras-logo.png"
-              alt="PT ATRAS TEKNOLOGI INOVATIF"
-              className="h-9 w-auto object-contain brightness-0 invert"
-            />
-            <div className="leading-tight">
-              <p className="text-xs font-bold uppercase tracking-[0.18em] text-white">
-                PT ATRAS TEKNOLOGI INOVATIF
-              </p>
-              <p className="font-mono text-[9px] uppercase tracking-[0.2em] text-[#60a5fa]">
-                CLIENT PORTAL
+      <div className="cp-root relative min-h-screen w-full">
+        <style>{THEME_CSS}</style>
+        <Backdrop />
+
+        <div className="relative z-10 grid min-h-screen grid-cols-1 gap-10 p-4 sm:p-8 lg:grid-cols-[minmax(0,42%)_1fr] lg:gap-16 lg:p-12">
+          {/* Sign-in card */}
+          <div className="cp-card flex flex-col justify-center px-6 py-10 sm:px-12 lg:px-14">
+            <div className="mx-auto flex w-full max-w-md flex-col">
+              <Logo className="h-14" />
+              <p className="mt-4 text-sm font-bold tracking-[0.16em]">PT. ATRAS TEKNOLOGI INOVATIF</p>
+              <p className="cp-mono cp-accent mt-1 text-sm tracking-[0.3em]">CLIENT PORTAL</p>
+
+              <h1 className="mt-12 text-3xl font-bold tracking-tight">Welcome back</h1>
+              <p className="cp-muted mt-2 text-sm">Login to your account to continue</p>
+
+              <form onSubmit={handleLogin} className="mt-9 space-y-5">
+                <div>
+                  <label htmlFor="cp-user" className="mb-2 block text-sm font-medium">Client ID</label>
+                  <div className="relative">
+                    <User className="cp-muted absolute left-4 top-1/2 h-5 w-5 -translate-y-1/2" />
+                    <input
+                      id="cp-user"
+                      type="text"
+                      autoComplete="username"
+                      value={usernameInput}
+                      onChange={(e) => setUsernameInput(e.target.value)}
+                      placeholder="Enter your Client ID"
+                      required
+                      className="cp-input py-3.5 pl-12 pr-4 text-sm"
+                    />
+                  </div>
+                </div>
+
+                <div>
+                  <label htmlFor="cp-pass" className="mb-2 block text-sm font-medium">Password</label>
+                  <div className="relative">
+                    <Lock className="cp-muted absolute left-4 top-1/2 h-5 w-5 -translate-y-1/2" />
+                    <input
+                      id="cp-pass"
+                      type={showPassword ? 'text' : 'password'}
+                      autoComplete="current-password"
+                      value={passwordInput}
+                      onChange={(e) => setPasswordInput(e.target.value)}
+                      placeholder="Enter your password"
+                      required
+                      className="cp-input py-3.5 pl-12 pr-12 text-sm"
+                    />
+                    <button
+                      type="button"
+                      onClick={() => setShowPassword(!showPassword)}
+                      className="cp-muted absolute right-4 top-1/2 -translate-y-1/2 rounded hover:text-white"
+                      aria-label={showPassword ? 'Hide password' : 'Show password'}
+                    >
+                      {showPassword ? <EyeOff className="h-5 w-5" /> : <Eye className="h-5 w-5" />}
+                    </button>
+                  </div>
+                </div>
+
+                {loginError && (
+                  <div role="alert" className="cp-tile-active flex items-center gap-2 px-4 py-3 text-xs">
+                    <AlertCircle className="cp-accent h-4 w-4 shrink-0" />
+                    <span>{loginError}</span>
+                  </div>
+                )}
+
+                <button type="submit" className="cp-btn cp-btn-primary w-full py-4 text-base">
+                  Sign In <ArrowRight className="h-5 w-5" />
+                </button>
+              </form>
+
+              <p className="cp-muted mt-12 text-sm">
+                Need help? Contact{' '}
+                <a href={`mailto:${lead.email}`} className="cp-accent font-semibold hover:underline">
+                  {lead.email}
+                </a>
               </p>
             </div>
           </div>
 
-          <div className="mx-auto my-12 w-full max-w-sm lg:my-0">
-            <h1 className="text-2xl font-bold tracking-tight text-white sm:text-[28px]">
-              Login to your account
-            </h1>
-            <p className="mt-1.5 text-xs text-slate-400 sm:text-sm">
-              Enter your assigned Client ID and password to continue.
-            </p>
-
-            <form onSubmit={handleLogin} className="mt-7 space-y-4">
-              <div className="space-y-1.5">
-                <label className="block text-xs font-medium text-slate-300">
-                  Client ID
-                </label>
-                <div className="relative">
-                  <User className="absolute left-3.5 top-3 h-4 w-4 text-slate-500" />
-                  <input
-                    type="text"
-                    value={usernameInput}
-                    onChange={(e) => setUsernameInput(e.target.value)}
-                    placeholder="Enter your Client ID"
-                    required
-                    className="w-full rounded-xl border border-[#1e293b] bg-[#10141f] py-2.5 pl-10 pr-3.5 text-sm text-white placeholder-slate-500 transition focus:border-[#2563eb] focus:outline-none"
-                  />
-                </div>
-              </div>
-
-              <div className="space-y-1.5">
-                <label className="block text-xs font-medium text-slate-300">
-                  Password
-                </label>
-                <div className="relative">
-                  <Lock className="absolute left-3.5 top-3 h-4 w-4 text-slate-500" />
-                  <input
-                    type={showPassword ? 'text' : 'password'}
-                    value={passwordInput}
-                    onChange={(e) => setPasswordInput(e.target.value)}
-                    placeholder="Enter your password"
-                    required
-                    className="w-full rounded-xl border border-[#1e293b] bg-[#10141f] py-2.5 pl-10 pr-10 text-sm text-white placeholder-slate-500 transition focus:border-[#2563eb] focus:outline-none"
-                  />
-                  <button
-                    type="button"
-                    onClick={() => setShowPassword(!showPassword)}
-                    className="absolute right-3.5 top-3 text-slate-500 transition hover:text-white"
-                    aria-label="Toggle password visibility"
-                  >
-                    {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
-                  </button>
-                </div>
-              </div>
-
-              {loginError && (
-                <div className="flex items-center gap-2 rounded-xl border border-[#1e3a8a] bg-[#0f172a] px-3.5 py-2.5 text-xs text-slate-200">
-                  <AlertCircle className="h-4 w-4 shrink-0 text-[#60a5fa]" />
-                  <span>{loginError}</span>
-                </div>
-              )}
-
-              <button
-                type="submit"
-                className="group mt-3 flex w-full items-center justify-center gap-2 rounded-xl bg-white px-4 py-3 text-sm font-semibold text-black shadow-[0_10px_30px_-10px_rgba(37,99,235,0.45)] transition hover:bg-slate-200"
-              >
-                <span>Sign In</span>
-                <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
-              </button>
-            </form>
-          </div>
-
-          <p className="text-xs text-slate-500">
-            Need help? Contact{' '}
-            <span className="font-medium text-slate-300">afif@atras.co.id</span>
-          </p>
-        </div>
-
-        {/* RIGHT COLUMN: Sculpted Graphite + Dark Blue Canvas with Moving Beaming Lights */}
-        <div className="relative flex min-h-[380px] flex-col justify-end overflow-hidden bg-gradient-to-br from-[#0e1424] via-[#11131a] to-[#0a0f1d] p-8 sm:p-12 lg:col-span-7 lg:p-16">
-          <div className="pointer-events-none absolute inset-0 overflow-hidden">
-            <div
-              className="animate-beam-slow absolute -left-1/4 -top-1/4 h-[150%] w-[45%]"
-              style={{
-                background:
-                  'linear-gradient(90deg, transparent 0%, rgba(59,130,246,0.22) 35%, rgba(255,255,255,0.16) 55%, transparent 100%)',
-                filter: 'blur(38px)',
-              }}
-            />
-
-            <div
-              className="animate-beam-reverse absolute -bottom-1/4 right-0 h-[140%] w-[38%]"
-              style={{
-                background:
-                  'linear-gradient(90deg, transparent 0%, rgba(30,58,138,0.32) 45%, rgba(255,255,255,0.12) 65%, transparent 100%)',
-                filter: 'blur(46px)',
-              }}
-            />
-
-            <div
-              className="animate-orb-float absolute -left-20 -top-24 h-80 w-80 rounded-full"
-              style={{
-                background:
-                  'radial-gradient(circle at 65% 65%, rgba(96,165,250,0.22) 0%, rgba(30,58,138,0.20) 45%, rgba(14,20,36,0) 75%)',
-                transform: `translate3d(${mouseOffset.x * -14}px, ${mouseOffset.y * -14}px, 0)`,
-              }}
-            />
-
-            <div
-              className="animate-orb-float absolute -bottom-24 -right-16 h-[24rem] w-[24rem] rounded-full shadow-[inset_0_0_65px_rgba(59,130,246,0.22)]"
-              style={{
-                background:
-                  'radial-gradient(circle at 32% 28%, rgba(219,234,254,0.34) 0%, rgba(37,99,235,0.26) 34%, rgba(15,23,42,0.88) 74%, #080a0f 100%)',
-                transform: `translate3d(${mouseOffset.x * 18}px, ${mouseOffset.y * 18}px, 0)`,
-              }}
-            />
-
-            <div
-              className="absolute inset-0 opacity-[0.06]"
-              style={{
-                backgroundImage:
-                  'linear-gradient(to right, #60a5fa 1px, transparent 1px), linear-gradient(to bottom, #60a5fa 1px, transparent 1px)',
-                backgroundSize: '64px 64px',
-              }}
-            />
-          </div>
-
-          <div
-            className="relative z-10 max-w-lg space-y-4 transition-transform duration-200 ease-out"
-            style={{
-              transform: `translate3d(${mouseOffset.x * -6}px, ${mouseOffset.y * -6}px, 0)`,
-            }}
-          >
-            <div className="inline-flex items-center gap-2 rounded-full border border-[#1e3a8a] bg-[#0b132b]/80 px-3.5 py-1 font-mono text-[10px] uppercase tracking-widest text-slate-200">
-              <span className="h-1.5 w-1.5 rounded-full bg-[#60a5fa]" />
-              Live Project Workspace
+          {/* Headline */}
+          <div className="cp-rise flex flex-col justify-center px-2 pb-10 lg:pb-0">
+            <div className="cp-pill cp-mono self-start px-5 py-2.5 text-xs tracking-[0.12em]">
+              <span className="cp-dot" />
+              LIVE PROJECT WORKSPACE
             </div>
-
-            <h2 className="text-3xl font-bold leading-[1.18] tracking-tight text-white sm:text-4xl">
-              Client Portal - Track Every Milestone Of Your Project With Us
+            <h2 className="mt-8 max-w-xl text-4xl font-medium leading-[1.18] tracking-tight xl:text-5xl">
+              <span className="xl:block">Client Portal – <span className="cp-glow-text">Track</span> </span>
+              <span className="xl:block">Every Milestone Of </span>
+              <span className="xl:block">Your Project With Us</span>
             </h2>
-
-            <p className="text-xs leading-relaxed text-slate-300 sm:text-sm">
-              Powered By Atras Teknologi Inovatif
-            </p>
+            <div className="mt-8 h-0.5 w-32" style={{ background: 'linear-gradient(90deg,#1d4ed8,#8ab8ff,#1d4ed8)', boxShadow: '0 0 12px #3b82f6' }} />
+            <p className="cp-muted mt-8 text-base">Powered By Atras Teknologi Inovatif</p>
           </div>
         </div>
       </div>
@@ -856,824 +957,547 @@ export default function App() {
   }
 
   // ==========================================================================
-  // 2. AUTHENTICATED CLIENT PORTAL (OBSIDIAN, CHARCOAL, WHITE & DARK BLUE)
+  // PORTAL
   // ==========================================================================
   const chartWorkstreams = [
     { label: 'Jul 29 Benchmark', value: 100, tag: '100% Done' },
     { label: 'Sep 30 Fluke Audit', value: 100, tag: '100% Done' },
-    {
-      label: 'Tier 1 Rapid Rack/UPS',
-      value: tier1Pct,
-      tag: `${tier1Delivered}/${TIER_1_RAPID_ITEMS.length}`,
-    },
-    {
-      label: 'Tier 2 Indent Devices',
-      value: tier2Pct,
-      tag: `${tier2Delivered}/${TIER_2_LONG_ITEMS.length}`,
-    },
+    { label: 'Tier 1 Rapid Rack/UPS', value: tier1Pct, tag: `${tier1Delivered}/${TIER_1_RAPID_ITEMS.length}` },
+    { label: 'Tier 2 Indent Devices', value: tier2Pct, tag: `${tier2Delivered}/${TIER_2_LONG_ITEMS.length}` },
     { label: 'Electrical & Tray', value: 0, tag: 'Awaiting PO' },
     { label: 'FCU Server AC', value: 0, tag: 'Awaiting PO' },
   ];
 
-  const activeOffers = selectedActivity
-    ? OFFER_QUOTATIONS[selectedActivity.id] || []
+  // Short names for the milestone track on the home page
+  const MILESTONE_NAMES = {
+    'act-benchmark': 'Network benchmark',
+    'act-fluke': 'Fluke certification',
+    'act-procurement': 'Devices & UPS',
+    'act-electrical': 'Electrical & tray',
+    'act-fcu': 'FCU server AC',
+  };
+  const stateOf = (act) => (act.isDone ? 'done' : act.progress > 0 ? 'live' : 'wait');
+  const stateBadge = { done: 'cp-badge-done', live: 'cp-badge-blue', wait: 'cp-badge-wait' };
+  const stateText = { done: 'Completed', live: 'In progress', wait: 'Waiting on PO' };
+
+  const assessments = ACTIVITIES.filter((a) => ['act-benchmark', 'act-fluke'].includes(a.id));
+  const completedCount = ACTIVITIES.filter((a) => a.isDone).length;
+
+  // Undelivered items grouped by arrival window, soonest first
+  const arrivals = Object.values(
+    allProcurementItems
+      .filter((i) => !i.delivered)
+      .reduce((groups, row) => {
+        const date = etaStart(row.eta);
+        const key = date ? date.getTime() : row.eta;
+        groups[key] = groups[key] || { date, eta: row.eta, items: [] };
+        groups[key].items.push(row);
+        return groups;
+      }, {})
+  ).sort((a, b) => (a.date ? a.date.getTime() : Infinity) - (b.date ? b.date.getTime() : Infinity));
+
+  const activeOffers = selectedActivity ? OFFER_QUOTATIONS[selectedActivity.id] || [] : [];
+  const activityDocs = selectedActivity
+    ? ALL_DOCUMENTS.filter((d) => d.activityId === selectedActivity.id)
     : [];
 
-  return (
-    <div className="relative flex min-h-screen flex-col overflow-x-hidden bg-[#080a0f] text-white">
-      {/* Subtle Ambient Beaming Light & Dark Blue Glow Background */}
-      <div className="pointer-events-none fixed inset-0 overflow-hidden">
-        <div
-          className="animate-beam-slow absolute -left-1/4 top-0 h-[120%] w-[38%] opacity-25"
-          style={{
-            background:
-              'linear-gradient(90deg, transparent 0%, rgba(30,58,138,0.28) 45%, rgba(255,255,255,0.08) 65%, transparent 100%)',
-            filter: 'blur(48px)',
-          }}
-        />
-        <div
-          className="absolute -bottom-32 -right-24 h-96 w-96 rounded-full opacity-40"
-          style={{
-            background:
-              'radial-gradient(circle at 35% 35%, rgba(30,58,138,0.32) 0%, rgba(15,23,42,0) 70%)',
-            transform: `translate3d(0, ${scrollY * -0.08}px, 0)`,
-          }}
-        />
-      </div>
+  const fileActions = (file, viewLabel = 'View') => (
+    <div className="flex shrink-0 flex-wrap items-center gap-2">
+      <a
+        href={file.fileUrl}
+        target="_blank"
+        rel="noreferrer"
+        onClick={() => triggerToast(`Opening ${file.fileName}...`)}
+        className="cp-btn cp-btn-ghost px-3.5 py-2 text-xs"
+      >
+        <ExternalLink className="h-3.5 w-3.5" /> {viewLabel}
+      </a>
+      <a
+        href={file.fileUrl}
+        download={file.fileName}
+        onClick={() => triggerToast(`Downloading ${file.fileName}...`)}
+        className="cp-btn cp-btn-primary px-3.5 py-2 text-xs"
+      >
+        <Download className="h-3.5 w-3.5" /> Download PDF
+      </a>
+    </div>
+  );
 
-      {/* Top Header */}
-      <header className="sticky top-0 z-30 border-b border-[#172554]/80 bg-[#080a0f]/90 backdrop-blur-xl">
-        <div className="mx-auto flex h-16 max-w-7xl items-center justify-between px-4 sm:px-6">
-          <div className="flex items-center gap-3.5">
-            <img
-              src="/atras-logo.png"
-              alt="PT ATRAS TEKNOLOGI INOVATIF"
-              className="h-7 w-auto object-contain brightness-0 invert"
-            />
-            <div>
-              <p className="text-xs font-extrabold uppercase tracking-[0.16em] text-white">
-                PT ATRAS TEKNOLOGI INOVATIF
-              </p>
-              <p className="font-mono text-[10px] text-[#60a5fa]">{CLIENT_INFO.companyName}</p>
+  const renderTier = (title, rows, delivered) => {
+    const visible = filterItems(rows);
+    return (
+      <div className="space-y-3">
+        <div className="flex flex-wrap items-baseline justify-between gap-2">
+          <h3 className="text-sm font-semibold">{title}</h3>
+          <span className="cp-mono cp-accent text-xs">{delivered}/{rows.length} delivered</span>
+        </div>
+        <div className="cp-tile cp-scroll overflow-x-auto">
+          <table className="w-full min-w-[720px] border-collapse text-left text-xs">
+            <thead>
+              <tr className="cp-line cp-muted border-b">
+                <th className="px-4 py-3 font-medium">Item / equipment</th>
+                <th className="px-4 py-3 font-medium">Part number / specification</th>
+                <th className="px-4 py-3 font-medium">Qty</th>
+                <th className="px-4 py-3 font-medium">Expected delivery</th>
+              </tr>
+            </thead>
+            <tbody>
+              {visible.map((row) => (
+                <tr key={row.id} className="cp-line border-b last:border-0 hover:bg-white/[0.03]">
+                  <td className="px-4 py-3 font-medium">{row.item}</td>
+                  <td className="cp-muted px-4 py-3">{row.spec}</td>
+                  <td className="cp-mono whitespace-nowrap px-4 py-3">{row.qty}</td>
+                  <td className="px-4 py-3">
+                    <span className={`cp-badge ${row.delivered ? 'cp-badge-done' : 'cp-badge-blue'}`}>
+                      {row.delivered && <Check className="h-3 w-3" />}
+                      {row.eta}
+                    </span>
+                  </td>
+                </tr>
+              ))}
+              {visible.length === 0 && (
+                <tr>
+                  <td colSpan={4} className="cp-muted px-4 py-6 text-center">
+                    No equipment matches “{itemSearch}”. Try another name, part number or month.
+                  </td>
+                </tr>
+              )}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    );
+  };
+
+  return (
+    <div className="cp-root relative flex min-h-screen flex-col">
+      <style>{THEME_CSS}</style>
+      <Backdrop calm />
+
+      {/* Header */}
+      <header className="cp-line sticky top-0 z-30 border-b backdrop-blur-xl" style={{ background: 'rgba(3,8,19,.78)' }}>
+        <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-3 px-4 sm:px-6">
+          <div className="flex min-w-0 items-center gap-4">
+            <Logo className="h-7 !self-center" />
+            <div className="cp-line min-w-0 border-l pl-4">
+              <p className="truncate text-xs font-semibold">{CLIENT_INFO.companyName}</p>
+              <p className="cp-mono cp-accent whitespace-nowrap text-[10px] tracking-[0.08em] sm:tracking-[0.25em]">CLIENT PORTAL</p>
             </div>
           </div>
-
-          <div className="flex items-center gap-3">
-            <span className="hidden items-center gap-2 rounded-full border border-[#1e3a8a] bg-[#0b132b] px-3 py-1 font-mono text-[10px] uppercase tracking-wider text-slate-200 sm:inline-flex">
-              <span className="h-1.5 w-1.5 rounded-full bg-[#60a5fa]" />
-              Live Project Space
-            </span>
-            <button
-              onClick={handleLogout}
-              className="flex items-center gap-1.5 rounded-lg border border-[#1e293b] bg-[#10141f] px-3 py-2 text-xs font-medium text-slate-300 transition hover:border-[#3b82f6] hover:text-white"
-            >
-              <LogOut className="h-3.5 w-3.5" />
-              <span>Sign Out</span>
+          <div className="flex shrink-0 items-center gap-3">
+            <div className="hidden md:block">
+              <span className="cp-pill cp-mono px-4 py-1.5 text-[10px] tracking-[0.12em]">
+                <span className="cp-dot" />
+                LIVE PROJECT WORKSPACE
+              </span>
+            </div>
+            <button type="button" onClick={handleLogout} className="cp-btn cp-btn-ghost px-3.5 py-2 text-xs">
+              <LogOut className="h-3.5 w-3.5" /> <span className="sr-only sm:not-sr-only">Sign Out</span>
             </button>
           </div>
         </div>
       </header>
 
-      {/* Main Layout with Left Sidebar */}
       <div className="relative z-10 mx-auto flex w-full max-w-7xl flex-1 flex-col gap-6 px-4 py-6 sm:px-6 lg:flex-row">
-        {/* Sidebar Navigation */}
-        <aside className="flex shrink-0 flex-col gap-4 lg:w-64">
-          <nav className="horizontal-scroll-track flex gap-1.5 overflow-x-auto pb-1 lg:flex-col lg:overflow-visible lg:pb-0">
-            {NAV_ITEMS.map(({ id, label, icon: Icon }) => {
-              const isActive = activeNav === id;
-              return (
+        {/* Sidebar */}
+        <aside className="shrink-0 lg:w-60">
+          <div className="flex flex-col gap-4 lg:sticky lg:top-[5.5rem]">
+            <nav className="cp-card cp-scroll flex gap-1 overflow-x-auto p-2 lg:flex-col">
+              {NAV_ITEMS.map(({ id, label, icon: Icon }) => (
                 <button
                   key={id}
-                  onClick={() => {
-                    setActiveNav(id);
-                    setSelectedActivityId(null);
-                    setActivityDetailTab('overview');
-                  }}
-                  className={`flex shrink-0 items-center gap-3 rounded-xl px-3.5 py-3 text-left text-xs font-medium transition-all ${
-                    isActive
-                      ? 'border border-[#2563eb] bg-[#1e3a8a] font-semibold text-white shadow-[0_8px_24px_-8px_rgba(37,99,235,0.6)]'
-                      : 'border border-transparent text-slate-400 hover:bg-[#10141f] hover:text-white'
-                  }`}
+                  type="button"
+                  onClick={() => goTo(id)}
+                  aria-current={activeNav === id ? 'page' : undefined}
+                  className={`cp-nav flex shrink-0 items-center gap-3 px-3.5 py-3 text-left text-[13px] font-medium ${activeNav === id ? 'cp-nav-on' : ''}`}
                 >
-                  <Icon className={`h-4 w-4 ${isActive ? 'text-white' : 'text-slate-500'}`} />
-                  <span>{label}</span>
+                  <Icon className="h-4 w-4 shrink-0" />
+                  {label}
                 </button>
-              );
-            })}
-          </nav>
+              ))}
+            </nav>
 
-          {/* Project Lead Quick Contact */}
-          <div className="mt-auto hidden rounded-2xl border border-[#1e293b] bg-[#0e121b] p-4 lg:block">
-            <p className="font-mono text-[10px] uppercase tracking-wider text-[#60a5fa]">
-              Appointed Project Lead
-            </p>
-            <p className="mt-1 text-sm font-bold text-white">
-              {CLIENT_INFO.contractorInfo.projectLead}
-            </p>
-            <p className="text-[11px] text-slate-400">{CLIENT_INFO.contractorInfo.company}</p>
-            <div className="mt-3 space-y-1.5 border-t border-[#1e293b] pt-3 font-mono text-[11px] text-slate-300">
-              <a
-                href={CLIENT_INFO.contractorInfo.whatsappUrl}
-                target="_blank"
-                rel="noreferrer"
-                className="flex items-center gap-2 hover:text-white"
-              >
-                <Phone className="h-3.5 w-3.5 text-[#60a5fa]" />
-                <span>{CLIENT_INFO.contractorInfo.whatsapp}</span>
-              </a>
-              <div className="flex items-center gap-2">
-                <Mail className="h-3.5 w-3.5 text-[#60a5fa]" />
-                <span>{CLIENT_INFO.contractorInfo.email}</span>
-              </div>
-              <div className="flex items-center gap-2">
-                <Video className="h-3.5 w-3.5 text-[#60a5fa]" />
-                <span>Google Meet / Teams Ready</span>
+            <div className="cp-card hidden p-4 lg:block">
+              <p className="cp-muted text-xs">Your project lead</p>
+              <p className="mt-1 text-sm font-semibold">{lead.projectLead}</p>
+              <p className="cp-muted text-xs">{lead.company}</p>
+              <div className="cp-line mt-3 space-y-2 border-t pt-3 text-xs">
+                <a href={lead.whatsappUrl} target="_blank" rel="noreferrer" className="flex items-center gap-2 hover:underline">
+                  <Phone className="cp-accent h-3.5 w-3.5" /> {lead.whatsapp}
+                </a>
+                <a href={`mailto:${lead.email}`} className="flex items-center gap-2 hover:underline">
+                  <Mail className="cp-accent h-3.5 w-3.5" /> {lead.email}
+                </a>
+                <p className="flex items-center gap-2">
+                  <Video className="cp-accent h-3.5 w-3.5" /> Google Meet / Teams Ready
+                </p>
               </div>
             </div>
           </div>
         </aside>
 
-        {/* Main Content Panel */}
-        <main className="min-w-0 flex-1 space-y-6">
-          {/* ================================================================
-              1. HOMEPAGE: WELCOME BELIEVE & THANK YOU MESSAGE
-             ================================================================ */}
+        <main key={`${activeNav}-${selectedActivityId}`} className="cp-rise min-w-0 flex-1 space-y-6">
+          {/* ===================== HOME ===================== */}
           {activeNav === 'home' && (
-            <div className="space-y-6">
-              <section className="relative overflow-hidden rounded-2xl border border-[#1e3a8a]/80 bg-gradient-to-br from-[#0e172e] via-[#10131c] to-[#0a0f1d] p-6 sm:p-8">
-                <div
-                  className="animate-beam-slow pointer-events-none absolute -left-10 -top-10 h-[140%] w-[35%] opacity-30"
-                  style={{
-                    background:
-                      'linear-gradient(90deg, transparent 0%, rgba(59,130,246,0.22) 45%, rgba(255,255,255,0.12) 65%, transparent 100%)',
-                    filter: 'blur(32px)',
-                  }}
+            <>
+              <section className="cp-card relative overflow-hidden p-6 sm:p-9">
+                <CircuitTraces
+                  viewBox="0 0 260 200"
+                  className="pointer-events-none absolute right-0 top-0 hidden h-full xl:block"
+                  paths={['M260 40 H170 L120 90 H60', 'M260 74 H196 L150 120 V168 H100', 'M260 146 H206 L184 168']}
+                  nodes={[[60, 90, true], [100, 168], [184, 168]]}
                 />
-                <div
-                  className="pointer-events-none absolute -bottom-16 -right-12 h-56 w-56 rounded-full"
-                  style={{
-                    background:
-                      'radial-gradient(circle at 32% 28%, rgba(96,165,250,0.26) 0%, rgba(30,58,138,0.18) 45%, rgba(14,23,46,0) 75%)',
-                    transform: `translate3d(${mouseOffset.x * -10}px, ${scrollY * 0.1}px, 0)`,
-                  }}
-                />
-                <div className="relative z-10 space-y-4">
-                  <div className="inline-flex items-center gap-2 rounded-full border border-[#1e3a8a] bg-[#0b132b] px-3.5 py-1 font-mono text-[10px] uppercase tracking-widest text-slate-200">
-                    <span className="h-1.5 w-1.5 rounded-full bg-[#60a5fa]" />
-                    PT Believe Music Indonesia • Dedicated Workspace
-                  </div>
-
-                  <h1 className="text-2xl font-extrabold tracking-tight text-white sm:text-3xl">
-                    Welcome, <span className="text-[#60a5fa]">PT Believe Music Indonesia</span>
+                <div className="relative max-w-2xl">
+                  <h1 className="text-3xl font-semibold leading-tight tracking-tight sm:text-4xl">
+                    Welcome,<br />
+                    <span className="cp-glow-text">{CLIENT_INFO.companyName}</span>
                   </h1>
-
-                  <p className="max-w-3xl text-sm leading-relaxed text-slate-300">
-                    Thank you for entrusting{' '}
-                    <strong className="text-white">PT Atras Teknologi Inovatif</strong> with your
-                    office network, server room, electrical, and cooling infrastructure refresh at{' '}
-                    <strong className="text-white">Pacific Century Place, 25th Floor</strong>. This
-                    is your personal space to track your project live—from completed network
-                    assessments and Fluke certifications to real-time hardware delivery ETAs,
-                    upcoming site readiness works, and verified project documents.
+                  <p className="mt-4 text-sm leading-relaxed text-slate-300">
+                    Thank you for entrusting <strong className="text-white">PT Atras Teknologi Inovatif</strong> with
+                    your office network, server room, electrical, and cooling infrastructure refresh at{' '}
+                    <strong className="text-white">{CLIENT_INFO.building}</strong>. This is your personal space to
+                    track your project live, from completed network assessments and Fluke certifications to hardware
+                    delivery ETAs, upcoming site readiness works, and verified project documents.
                   </p>
-
-                  <div className="flex flex-wrap gap-3 pt-2">
-                    <button
-                      onClick={() => setActiveNav('activities')}
-                      className="inline-flex items-center gap-2 rounded-xl bg-white px-4 py-2.5 text-xs font-semibold text-black transition hover:bg-slate-200"
-                    >
-                      <span>Explore Activity & Live Deliveries</span>
-                      <ChevronRight className="h-4 w-4" />
+                  <div className="mt-6 flex flex-wrap gap-3">
+                    <button type="button" onClick={() => goTo('activities')} className="cp-btn cp-btn-primary px-5 py-3 text-sm">
+                      Track deliveries <ArrowRight className="h-4 w-4" />
                     </button>
-                    <button
-                      onClick={() => setActiveNav('documents')}
-                      className="inline-flex items-center gap-2 rounded-xl border border-[#2563eb] bg-[#1e3a8a] px-4 py-2.5 text-xs font-semibold text-white transition hover:bg-[#1d4ed8]"
-                    >
-                      <span>Open Invoice & Documents</span>
+                    <button type="button" onClick={() => goTo('documents')} className="cp-btn cp-btn-ghost px-5 py-3 text-sm">
+                      Open invoices & documents
                     </button>
                   </div>
                 </div>
               </section>
 
-              {/* 4-Card Summary Row */}
+              {/* Milestone track */}
+              <section className="cp-card p-5 sm:p-6">
+                <CardTitle title="Project milestones" text="Select a milestone to see its scope, payment status and documents">
+                  <span className="cp-mono cp-accent text-xs">{completedCount} of {ACTIVITIES.length} completed</span>
+                </CardTitle>
+                <ol className="mt-6 flex flex-col md:flex-row">
+                  {ACTIVITIES.map((act, i) => {
+                    const Icon = act.icon;
+                    const state = stateOf(act);
+                    const next = ACTIVITIES[i + 1];
+                    return (
+                      <li key={act.id} className="relative md:flex-1">
+                        {next && (
+                          <span
+                            aria-hidden="true"
+                            className="absolute left-[21px] top-11 h-[calc(100%-2.75rem)] w-0.5 md:left-[calc(50%+22px)] md:top-[21px] md:h-0.5 md:w-[calc(100%-44px)]"
+                            style={{ background: act.isDone ? '#3b82f6' : 'rgba(120,150,210,.22)' }}
+                          />
+                        )}
+                        <button
+                          type="button"
+                          onClick={() => openActivityDetail(act.id)}
+                          className="group flex w-full items-start gap-4 rounded-xl pb-6 text-left md:flex-col md:items-center md:gap-3 md:px-1 md:pb-0 md:text-center"
+                        >
+                          <span className={`cp-node ${state === 'done' ? 'cp-node-done' : ''} ${state === 'live' ? 'cp-node-live' : ''}`}>
+                            {state === 'done' ? <Check className="h-5 w-5" /> : <Icon className="h-5 w-5" />}
+                          </span>
+                          <span className="flex flex-col gap-1.5 md:items-center">
+                            <span className="text-[13px] font-semibold group-hover:underline">{MILESTONE_NAMES[act.id]}</span>
+                            <span className={`cp-badge ${stateBadge[state]} self-start md:self-center`}>
+                              {state === 'live' ? `${act.progress}% delivered` : stateText[state]}
+                            </span>
+                          </span>
+                        </button>
+                      </li>
+                    );
+                  })}
+                </ol>
+              </section>
+
+              {/* Summary */}
               <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
-                <div className="rounded-2xl border border-[#1e293b] bg-[#0e121b] p-4">
-                  <div className="flex items-center justify-between">
-                    <span className="font-mono text-[10px] uppercase tracking-wider text-slate-400">
-                      Assessments
-                    </span>
-                    <CheckCircle2 className="h-4 w-4 text-[#60a5fa]" />
-                  </div>
-                  <p className="mt-2.5 text-2xl font-extrabold text-white">2 / 2</p>
-                  <p className="mt-1 font-mono text-[11px] text-[#60a5fa]">Paid 100% • Completed</p>
-                </div>
-
-                <div className="rounded-2xl border border-[#1e293b] bg-[#0e121b] p-4">
-                  <div className="flex items-center justify-between">
-                    <span className="font-mono text-[10px] uppercase tracking-wider text-slate-400">
-                      Items Delivered
-                    </span>
-                    <Package className="h-4 w-4 text-[#60a5fa]" />
-                  </div>
-                  <p className="mt-2.5 text-2xl font-extrabold text-white">
-                    {deliveredCount} / {totalItemsCount}
-                  </p>
-                  <p className="mt-1 font-mono text-[11px] text-[#60a5fa]">
-                    {procurementProgress}% of Invoiced List
-                  </p>
-                </div>
-
-                <div className="rounded-2xl border border-[#1e293b] bg-[#0e121b] p-4">
-                  <div className="flex items-center justify-between">
-                    <span className="font-mono text-[10px] uppercase tracking-wider text-slate-400">
-                      Hardware & UPS Payment
-                    </span>
-                    <FileCheck2 className="h-4 w-4 text-[#60a5fa]" />
-                  </div>
-                  <p className="mt-2.5 text-2xl font-extrabold text-white">50% Down Payment</p>
-                  <p className="mt-1 font-mono text-[11px] text-slate-400">
-                    PO Q-0146 & Q-0138
-                  </p>
-                </div>
-
-                <div className="rounded-2xl border border-[#1e293b] bg-[#0e121b] p-4">
-                  <div className="flex items-center justify-between">
-                    <span className="font-mono text-[10px] uppercase tracking-wider text-slate-400">
-                      Electrical, Tray & FCU
-                    </span>
-                    <Wrench className="h-4 w-4 text-[#60a5fa]" />
-                  </div>
-                  <p className="mt-2.5 text-2xl font-extrabold text-white">Pending PO</p>
-                  <p className="mt-1 font-mono text-[11px] text-slate-400">
-                    Offer Tab Available
-                  </p>
-                </div>
-              </div>
-
-              {/* Visual Progress Chart + Workstream Breakdown Grid */}
-              <div className="grid grid-cols-1 gap-5 lg:grid-cols-12">
-                <section className="flex flex-col justify-between rounded-2xl border border-[#1e293b] bg-[#0e121b] p-5 lg:col-span-5">
-                  <div>
-                    <div className="flex items-center justify-between border-b border-[#1e293b] pb-3">
-                      <div>
-                        <h2 className="text-sm font-bold text-white">Workstream Completion</h2>
-                        <p className="text-[11px] text-slate-400">
-                          Live progress across audits, procurement & MEP
-                        </p>
-                      </div>
-                      <BarChart3 className="h-4 w-4 text-[#60a5fa]" />
+                {[
+                  { label: 'Assessments', icon: CheckCircle2, value: `${assessments.filter((a) => a.isDone).length} / ${assessments.length}`, note: 'Paid 100%, completed' },
+                  { label: 'Items delivered', icon: Package, value: `${deliveredCount} / ${totalItemsCount}`, note: `${procurementProgress}% of invoiced list` },
+                  { label: 'Hardware & UPS payment', icon: FileCheck2, value: '50% paid', note: 'Down payment, PO Q-0146 & Q-0138' },
+                  { label: 'Electrical, tray & FCU', icon: Wrench, value: 'Pending PO', note: 'Quotations in the Offer tab' },
+                ].map(({ label, icon: Icon, value, note }) => (
+                  <div key={label} className="cp-card p-5">
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="cp-muted text-xs">{label}</span>
+                      <Icon className="cp-accent h-4 w-4 shrink-0" />
                     </div>
-
-                    <div className="mt-5 space-y-3.5">
-                      {chartWorkstreams.map((item) => (
-                        <div key={item.label} className="space-y-1.5">
-                          <div className="flex items-center justify-between text-xs">
-                            <span className="font-medium text-slate-200">{item.label}</span>
-                            <span className="font-mono text-[11px] font-semibold text-white">
-                              {item.tag}
-                            </span>
-                          </div>
-                          <div className="h-2 w-full overflow-hidden rounded-full bg-[#151c2c]">
-                            <div
-                              className="h-full rounded-full bg-gradient-to-r from-[#1e3a8a] via-[#3b82f6] to-white transition-all duration-500"
-                              style={{ width: `${item.value}%` }}
-                            />
-                          </div>
-                        </div>
-                      ))}
-                    </div>
+                    <p className="mt-3 text-2xl font-semibold tracking-tight">{value}</p>
+                    <p className="cp-muted mt-1 text-xs">{note}</p>
                   </div>
-
-                  <div className="mt-5 rounded-xl border border-[#1e3a8a]/70 bg-[#0b132b] px-3.5 py-2.5 font-mono text-[10px] text-slate-300">
-                    Updating item delivery status automatically moves the progress bars above.
-                  </div>
-                </section>
-
-                {/* Quick Clickable Activity List */}
-                <section className="rounded-2xl border border-[#1e293b] bg-[#0e121b] p-5 lg:col-span-7">
-                  <div className="mb-4 flex items-center justify-between border-b border-[#1e293b] pb-3">
-                    <div>
-                      <h2 className="text-sm font-bold text-white">Project Activities</h2>
-                      <p className="text-[11px] text-slate-400">
-                        Click any row to open introduction, payment status & attached documents
-                      </p>
-                    </div>
-                    <button
-                      onClick={() => setActiveNav('activities')}
-                      className="text-xs font-semibold text-[#60a5fa] underline-offset-4 hover:underline"
-                    >
-                      All Activities →
-                    </button>
-                  </div>
-
-                  <div className="space-y-2.5">
-                    {ACTIVITIES.map((act) => (
-                      <button
-                        key={act.id}
-                        type="button"
-                        onClick={() => openActivityDetail(act.id, 'overview')}
-                        className="flex w-full flex-col justify-between gap-3 rounded-xl border border-[#1e293b] bg-[#121724] p-3.5 text-left transition hover:border-[#3b82f6] sm:flex-row sm:items-center"
-                      >
-                        <div className="min-w-0">
-                          <div className="flex flex-wrap items-center gap-2">
-                            <span className="font-mono text-[10px] text-[#60a5fa]">{act.date}</span>
-                            <span className="rounded-md border border-[#1e3a8a] bg-[#0b132b] px-2 py-0.5 font-mono text-[10px] font-semibold text-white">
-                              Payment: {act.paymentStatus}
-                            </span>
-                          </div>
-                          <p className="mt-1 text-xs font-bold text-white sm:text-sm">
-                            {act.title}
-                          </p>
-                        </div>
-
-                        <div className="flex items-center gap-3 sm:w-52">
-                          <div className="flex-1">
-                            <div className="mb-1 flex justify-between font-mono text-[10px]">
-                              <span className="truncate text-slate-400">{act.statusLabel}</span>
-                              <span className="ml-1 font-bold text-white">{act.progress}%</span>
-                            </div>
-                            <div className="h-1.5 w-full overflow-hidden rounded-full bg-[#182238]">
-                              <div
-                                className="h-full rounded-full bg-gradient-to-r from-[#3b82f6] to-white"
-                                style={{ width: `${act.progress}%` }}
-                              />
-                            </div>
-                          </div>
-                          <ChevronRight className="h-4 w-4 shrink-0 text-slate-400" />
-                        </div>
-                      </button>
-                    ))}
-                  </div>
-                </section>
-              </div>
-            </div>
-          )}
-
-          {/* ================================================================
-              2. CLIENT INFORMATION SIDEBAR VIEW
-             ================================================================ */}
-          {activeNav === 'client-info' && (
-            <div className="space-y-6">
-              <div>
-                <h1 className="text-xl font-bold text-white sm:text-2xl">Client Information</h1>
-                <p className="mt-1 text-xs text-slate-400">
-                  Registered corporate profile, site location, client PICs, and PT Atras project management team.
-                </p>
+                ))}
               </div>
 
               <div className="grid grid-cols-1 gap-5 lg:grid-cols-2">
-                <div className="space-y-4 rounded-2xl border border-[#1e293b] bg-[#0e121b] p-5">
-                  <div className="flex items-center gap-2.5 border-b border-[#1e293b] pb-3">
-                    <Building2 className="h-4 w-4 text-[#60a5fa]" />
-                    <h2 className="font-mono text-xs font-bold uppercase tracking-wider text-white">
-                      Client Organization & Office Address
-                    </h2>
-                  </div>
-
-                  <div className="space-y-3 text-xs">
-                    <div className="rounded-xl border border-[#1e293b] bg-[#121724] p-3.5">
-                      <span className="font-mono text-[10px] uppercase text-slate-400">
-                        Company Name
-                      </span>
-                      <p className="mt-1 text-sm font-bold text-white">
-                        {CLIENT_INFO.companyName}
-                      </p>
-                      <p className="mt-0.5 text-slate-400">{CLIENT_INFO.industry}</p>
-                    </div>
-
-                    <div className="rounded-xl border border-[#1e293b] bg-[#121724] p-3.5">
-                      <span className="font-mono text-[10px] uppercase text-slate-400">
-                        Deployment Site Address
-                      </span>
-                      <p className="mt-1 flex items-start gap-2 font-semibold text-white">
-                        <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-[#60a5fa]" />
-                        <span>
-                          {CLIENT_INFO.building}
-                          <span className="block font-normal text-slate-300">
-                            {CLIENT_INFO.streetAddress}
-                          </span>
-                          <span className="block font-normal text-slate-400">
-                            {CLIENT_INFO.city}
-                          </span>
-                        </span>
-                      </p>
-                    </div>
-                  </div>
-                </div>
-
-                <div className="space-y-4 rounded-2xl border border-[#1e293b] bg-[#0e121b] p-5">
-                  <div className="flex items-center gap-2.5 border-b border-[#1e293b] pb-3">
-                    <User className="h-4 w-4 text-[#60a5fa]" />
-                    <h2 className="font-mono text-xs font-bold uppercase tracking-wider text-white">
-                      Believe Music Persons in Charge (PIC)
-                    </h2>
-                  </div>
-
-                  <div className="space-y-3 text-xs">
-                    {CLIENT_INFO.clientPics.map((pic, idx) => (
-                      <div
-                        key={idx}
-                        className="rounded-xl border border-[#1e293b] bg-[#121724] p-3.5"
-                      >
-                        <p className="text-sm font-bold text-white">{pic.name}</p>
-                        <p className="font-mono text-[11px] text-[#60a5fa]">{pic.role}</p>
-                        <p className="mt-1.5 text-slate-400">{pic.scope}</p>
+                <section className="cp-card p-5 sm:p-6">
+                  <CardTitle icon={Activity} title="Workstream completion" text="Audits, procurement and site works" />
+                  <div className="mt-5 space-y-4">
+                    {chartWorkstreams.map((item) => (
+                      <div key={item.label}>
+                        <div className="mb-2 flex justify-between gap-3 text-xs">
+                          <span className="font-medium">{item.label}</span>
+                          <span className="cp-mono cp-muted">{item.tag}</span>
+                        </div>
+                        <Progress value={item.value} />
                       </div>
                     ))}
                   </div>
-                </div>
+                </section>
+
+                <section className="cp-card p-5 sm:p-6">
+                  <CardTitle icon={Truck} title="Next arrivals" text="Hardware still on the way" />
+                  <div className="mt-4 space-y-3">
+                    {arrivals.length === 0 && <p className="cp-muted text-sm">All items have been delivered.</p>}
+                    {arrivals.slice(0, 3).map((group, i) => {
+                      const days = group.date ? daysAway(group.date) : null;
+                      return (
+                        <button
+                          type="button"
+                          key={group.eta}
+                          onClick={() => openActivityDetail('act-procurement')}
+                          className={`block w-full p-4 text-left ${i === 0 ? 'cp-tile-active' : 'cp-tile'}`}
+                        >
+                          <span className="flex flex-wrap items-center justify-between gap-2">
+                            <span className="text-sm font-semibold">{group.eta}</span>
+                            {days !== null && days >= 0 && (
+                              <span className="cp-badge cp-badge-blue">
+                                {days === 0 ? 'Today' : days === 1 ? 'Tomorrow' : `In ${days} days`}
+                              </span>
+                            )}
+                          </span>
+                          <span className="cp-muted mt-1.5 block text-xs leading-relaxed">
+                            {group.items[0].item}
+                            {group.items.length > 1 && ` and ${group.items.length - 1} more`}
+                          </span>
+                        </button>
+                      );
+                    })}
+                  </div>
+                </section>
               </div>
-
-              <div className="rounded-2xl border border-[#1e293b] bg-[#0e121b] p-5">
-                <div className="flex items-center gap-2.5 border-b border-[#1e293b] pb-3">
-                  <ShieldCheck className="h-4 w-4 text-[#60a5fa]" />
-                  <h2 className="font-mono text-xs font-bold uppercase tracking-wider text-white">
-                    Project Management & System Integrator Team
-                  </h2>
-                </div>
-
-                <div className="mt-4 grid grid-cols-1 gap-4 text-xs sm:grid-cols-3">
-                  <div className="rounded-xl border border-[#1e293b] bg-[#121724] p-3.5">
-                    <span className="font-mono text-[10px] uppercase text-slate-400">
-                      Appointed Contractor
-                    </span>
-                    <p className="mt-1 text-sm font-bold text-white">
-                      {CLIENT_INFO.contractorInfo.company}
-                    </p>
-                    <p className="mt-0.5 text-slate-400">{CLIENT_INFO.contractorInfo.role}</p>
-                  </div>
-
-                  <div className="rounded-xl border border-[#1e293b] bg-[#121724] p-3.5">
-                    <span className="font-mono text-[10px] uppercase text-slate-400">
-                      Project Lead & Field Team
-                    </span>
-                    <p className="mt-1 text-sm font-bold text-white">
-                      {CLIENT_INFO.contractorInfo.projectLead}
-                    </p>
-                    <p className="mt-0.5 text-slate-400">
-                      {CLIENT_INFO.contractorInfo.leadTitle} • {CLIENT_INFO.contractorInfo.teamSize}
-                    </p>
-                  </div>
-
-                  <div className="rounded-xl border border-[#1e293b] bg-[#121724] p-3.5">
-                    <span className="font-mono text-[10px] uppercase text-slate-400">
-                      Direct Contact Channels
-                    </span>
-                    <p className="mt-1 font-mono text-white">
-                      WhatsApp: {CLIENT_INFO.contractorInfo.whatsapp}
-                    </p>
-                    <p className="mt-0.5 font-mono text-slate-300">
-                      Email: {CLIENT_INFO.contractorInfo.email}
-                    </p>
-                  </div>
-                </div>
-              </div>
-            </div>
+            </>
           )}
 
-          {/* ================================================================
-              3. ACTIVITY / PROJECTS (LIST VIEW + CLICK-IN DETAIL VIEW)
-             ================================================================ */}
-          {activeNav === 'activities' && !selectedActivity && (
-            <div className="space-y-5">
-              <div>
-                <h1 className="text-xl font-bold text-white sm:text-2xl">Activity / Projects</h1>
-                <p className="mt-1 text-xs text-slate-400">
-                  Select any project activity below to view its introduction, payment status, live
-                  completion progress, attached documents, and quotation offers.
-                </p>
-              </div>
+          {/* ===================== CLIENT INFORMATION ===================== */}
+          {activeNav === 'client-info' && (
+            <>
+              <PageHeader title="Client information" text="Company profile, site location, your persons in charge, and the Atras project team." />
 
-              <div className="grid grid-cols-1 gap-4">
-                {ACTIVITIES.map((act) => {
-                  const Icon = act.icon;
-                  const attachedCount = ALL_DOCUMENTS.filter(
-                    (d) => d.activityId === act.id
-                  ).length;
-
-                  return (
-                    <div
-                      key={act.id}
-                      onClick={() => openActivityDetail(act.id, 'overview')}
-                      className="group cursor-pointer rounded-2xl border border-[#1e293b] bg-[#0e121b] p-5 transition hover:border-[#3b82f6]"
-                    >
-                      <div className="flex flex-col justify-between gap-4 lg:flex-row lg:items-center">
-                        <div className="flex items-start gap-4">
-                          <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-[#1e3a8a] bg-[#0b132b] text-white">
-                            <Icon className="h-5 w-5 text-[#60a5fa]" />
-                          </div>
-                          <div>
-                            <div className="flex flex-wrap items-center gap-2">
-                              <span className="rounded border border-[#1e3a8a] bg-[#0b132b] px-2 py-0.5 font-mono text-[10px] text-[#60a5fa]">
-                                {act.date}
-                              </span>
-                              <span className="inline-flex items-center gap-1 rounded-md border border-[#2563eb] bg-[#1e3a8a]/60 px-2.5 py-0.5 font-mono text-[10px] font-bold text-white">
-                                <CreditCard className="h-3 w-3 text-[#60a5fa]" />
-                                Payment Status: {act.paymentStatus}
-                              </span>
-                              <span className="font-mono text-[10px] uppercase text-slate-400">
-                                {act.category}
-                              </span>
-                            </div>
-                            <h2 className="mt-1.5 text-base font-bold text-white group-hover:text-[#60a5fa]">
-                              {act.title}
-                            </h2>
-                            <p className="mt-1 line-clamp-2 max-w-2xl text-xs text-slate-400">
-                              {act.intro}
-                            </p>
-                          </div>
-                        </div>
-
-                        <div className="flex flex-col gap-2 border-t border-[#1e293b] pt-3 lg:w-72 lg:border-t-0 lg:pt-0">
-                          <div className="flex items-center justify-between font-mono text-[11px]">
-                            <span className="text-slate-300">{act.statusLabel}</span>
-                            <span className="font-bold text-white">{act.progress}%</span>
-                          </div>
-                          <div className="h-2 w-full overflow-hidden rounded-full bg-[#182238]">
-                            <div
-                              className="h-full rounded-full bg-gradient-to-r from-[#3b82f6] to-white transition-all duration-500"
-                              style={{ width: `${act.progress}%` }}
-                            />
-                          </div>
-                          <div className="flex items-center justify-between pt-1 font-mono text-[10px] text-slate-400">
-                            <span>
-                              {act.hasOfferTab ? 'Overview + Offer Tab' : `${attachedCount} Attached Doc(s)`}
-                            </span>
-                            <span className="inline-flex items-center gap-1 font-semibold text-white">
-                              Open Details <ChevronRight className="h-3.5 w-3.5" />
-                            </span>
-                          </div>
-                        </div>
+              <div className="grid grid-cols-1 gap-5 lg:grid-cols-2">
+                <section className="cp-card p-5 sm:p-6">
+                  <CardTitle icon={Building2} title="Organization & office" />
+                  <div className="mt-4 space-y-3">
+                    <div className="cp-tile p-4">
+                      <p className="text-base font-semibold">{CLIENT_INFO.companyName}</p>
+                      <p className="cp-muted mt-1 text-xs">{CLIENT_INFO.industry}</p>
+                    </div>
+                    <div className="cp-tile flex gap-3 p-4 text-xs leading-relaxed">
+                      <MapPin className="cp-accent mt-0.5 h-4 w-4 shrink-0" />
+                      <div>
+                        <p className="cp-muted">Deployment site</p>
+                        <p className="mt-1 text-sm font-semibold">{CLIENT_INFO.building}</p>
+                        <p className="text-slate-300">{CLIENT_INFO.streetAddress}</p>
+                        <p className="cp-muted">{CLIENT_INFO.city}</p>
                       </div>
                     </div>
+                  </div>
+                </section>
+
+                <section className="cp-card p-5 sm:p-6">
+                  <CardTitle icon={User} title="Believe Music persons in charge" />
+                  <div className="mt-4 space-y-3">
+                    {CLIENT_INFO.clientPics.map((pic) => (
+                      <div key={pic.name} className="cp-tile p-4 text-xs">
+                        <p className="text-sm font-semibold">{pic.name}</p>
+                        <p className="cp-accent mt-0.5">{pic.role}</p>
+                        <p className="cp-muted mt-2 leading-relaxed">{pic.scope}</p>
+                      </div>
+                    ))}
+                  </div>
+                </section>
+              </div>
+
+              <section className="cp-card p-5 sm:p-6">
+                <CardTitle icon={ShieldCheck} title="Project management & system integrator team" />
+                <div className="mt-4 grid grid-cols-1 gap-3 text-xs md:grid-cols-3">
+                  <div className="cp-tile p-4">
+                    <p className="cp-muted">Appointed contractor</p>
+                    <p className="mt-1.5 text-sm font-semibold">{lead.company}</p>
+                    <p className="cp-muted mt-1">{lead.role}</p>
+                  </div>
+                  <div className="cp-tile p-4">
+                    <p className="cp-muted">Project lead & field team</p>
+                    <p className="mt-1.5 text-sm font-semibold">{lead.projectLead}</p>
+                    <p className="cp-muted mt-1">{lead.leadTitle}, {lead.teamSize}</p>
+                  </div>
+                  <div className="cp-tile p-4">
+                    <p className="cp-muted">Direct contact</p>
+                    <a href={lead.whatsappUrl} target="_blank" rel="noreferrer" className="mt-2 flex items-center gap-2 hover:underline">
+                      <Phone className="cp-accent h-3.5 w-3.5" /> {lead.whatsapp}
+                    </a>
+                    <a href={`mailto:${lead.email}`} className="mt-2 flex items-center gap-2 hover:underline">
+                      <Mail className="cp-accent h-3.5 w-3.5" /> {lead.email}
+                    </a>
+                  </div>
+                </div>
+              </section>
+            </>
+          )}
+
+          {/* ===================== ACTIVITY LIST ===================== */}
+          {activeNav === 'activities' && !selectedActivity && (
+            <>
+              <PageHeader title="Activity / Projects" text="Open an activity to see its scope, payment status, progress, documents and quotations." />
+              <div className="space-y-4">
+                {ACTIVITIES.map((act) => {
+                  const Icon = act.icon;
+                  const state = stateOf(act);
+                  const attached = ALL_DOCUMENTS.filter((d) => d.activityId === act.id).length;
+                  return (
+                    <button
+                      type="button"
+                      key={act.id}
+                      onClick={() => openActivityDetail(act.id)}
+                      className="cp-card cp-card-link flex w-full flex-col gap-5 p-5 text-left xl:flex-row xl:items-center"
+                    >
+                      <span className={`cp-node ${state === 'done' ? 'cp-node-done' : ''} ${state === 'live' ? 'cp-node-live' : ''}`}>
+                        <Icon className="h-5 w-5" />
+                      </span>
+                      <span className="block min-w-0 flex-1">
+                        <span className="cp-muted block text-xs">{act.date}</span>
+                        <span className="mt-1 block text-base font-semibold">{act.title}</span>
+                        <span className="cp-muted mt-1 line-clamp-2 text-xs leading-relaxed">{act.intro}</span>
+                        <span className="mt-3 flex flex-wrap gap-2">
+                          <span className={`cp-badge ${stateBadge[state]}`}>{stateText[state]}</span>
+                          <span className="cp-badge">Payment: {act.paymentStatus}</span>
+                          <span className="cp-badge">{act.hasOfferTab ? 'Offer available' : `${attached} document(s)`}</span>
+                        </span>
+                      </span>
+                      <span className="block shrink-0 xl:w-64">
+                        <span className="mb-2 flex justify-between gap-3 text-xs">
+                          <span className="cp-muted">{act.statusLabel}</span>
+                          <span className="cp-mono font-semibold">{act.progress}%</span>
+                        </span>
+                        <Progress value={act.progress} />
+                        <span className="cp-accent mt-3 flex items-center justify-end gap-1 text-xs font-semibold">
+                          Open details <ChevronRight className="h-3.5 w-3.5" />
+                        </span>
+                      </span>
+                    </button>
                   );
                 })}
               </div>
-            </div>
+            </>
           )}
 
-          {/* ================================================================
-              3B. ACTIVITY DETAIL VIEW
-             ================================================================ */}
+          {/* ===================== ACTIVITY DETAIL ===================== */}
           {activeNav === 'activities' && selectedActivity && (
-            <div className="space-y-6">
+            <>
               <div className="flex flex-wrap items-center justify-between gap-3">
-                <button
-                  type="button"
-                  onClick={() => {
-                    setSelectedActivityId(null);
-                    setActivityDetailTab('overview');
-                  }}
-                  className="inline-flex items-center gap-2 rounded-xl border border-[#1e3a8a] bg-[#0e121b] px-3.5 py-2 text-xs font-semibold text-white transition hover:border-white"
-                >
-                  <ArrowLeft className="h-3.5 w-3.5" />
-                  <span>Back to All Activities</span>
+                <button type="button" onClick={() => goTo('activities')} className="cp-btn cp-btn-ghost px-4 py-2.5 text-xs">
+                  <ArrowLeft className="h-3.5 w-3.5" /> Back to all activities
                 </button>
-
-                {/* Offer Tab Switcher for Electrical Work & FCU AC */}
                 {selectedActivity.hasOfferTab && (
-                  <div className="inline-flex rounded-xl border border-[#1e3a8a] bg-[#0e121b] p-1">
-                    <button
-                      type="button"
-                      onClick={() => setActivityDetailTab('overview')}
-                      className={`rounded-lg px-3.5 py-1.5 text-xs font-semibold transition ${
-                        activityDetailTab === 'overview'
-                          ? 'bg-[#1e3a8a] text-white'
-                          : 'text-slate-400 hover:text-white'
-                      }`}
-                    >
-                      Scope & Status
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => setActivityDetailTab('offer')}
-                      className={`inline-flex items-center gap-1.5 rounded-lg px-3.5 py-1.5 text-xs font-semibold transition ${
-                        activityDetailTab === 'offer'
-                          ? 'bg-white text-black'
-                          : 'text-[#60a5fa] hover:text-white'
-                      }`}
-                    >
-                      <FileText className="h-3.5 w-3.5" />
-                      <span>Offer</span>
-                    </button>
+                  <div className="cp-tile flex gap-1 p-1">
+                    {[['overview', 'Scope & status'], ['offer', 'Offer']].map(([id, label]) => (
+                      <button
+                        key={id}
+                        type="button"
+                        onClick={() => setActivityDetailTab(id)}
+                        aria-pressed={activityDetailTab === id}
+                        className={`cp-nav px-4 py-1.5 text-xs font-semibold ${activityDetailTab === id ? 'cp-nav-on' : ''}`}
+                      >
+                        {label}
+                      </button>
+                    ))}
                   </div>
                 )}
               </div>
 
-              {/* Activity Header, Payment Status & Progress Card */}
-              <section className="rounded-2xl border border-[#1e3a8a] bg-[#0e121b] p-6">
-                <div className="flex flex-col justify-between gap-4 lg:flex-row lg:items-center">
-                  <div className="space-y-2">
-                    <div className="flex flex-wrap items-center gap-2">
-                      <span className="rounded border border-[#1e3a8a] bg-[#0b132b] px-2.5 py-0.5 font-mono text-[10px] font-bold text-[#60a5fa]">
-                        {selectedActivity.date}
-                      </span>
-                      <span className="inline-flex items-center gap-1.5 rounded-full border border-[#2563eb] bg-[#1e3a8a] px-3 py-0.5 font-mono text-[10px] font-bold text-white">
-                        <CreditCard className="h-3 w-3 text-[#60a5fa]" />
-                        Payment Status: {selectedActivity.paymentStatus}
-                      </span>
-                      <span className="rounded-full border border-[#1e293b] bg-[#121724] px-3 py-0.5 font-mono text-[10px] font-semibold text-slate-200">
-                        {selectedActivity.isDone ? 'DONE • 100%' : selectedActivity.statusLabel}
-                      </span>
-                    </div>
-                    <h1 className="text-xl font-bold text-white sm:text-2xl">
-                      {selectedActivity.title}
-                    </h1>
-                    <p className="max-w-3xl text-xs leading-relaxed text-slate-300 sm:text-sm">
-                      {selectedActivity.intro}
-                    </p>
-                  </div>
-
-                  <div className="w-full rounded-xl border border-[#1e293b] bg-[#121724] p-4 lg:w-72">
-                    <div className="flex items-center justify-between text-xs">
-                      <span className="text-slate-400">Completion Status</span>
-                      <span className="font-mono text-base font-extrabold text-white">
-                        {selectedActivity.progress}%
-                      </span>
-                    </div>
-                    <div className="mt-2 h-2 w-full overflow-hidden rounded-full bg-[#182238]">
-                      <div
-                        className="h-full rounded-full bg-gradient-to-r from-[#3b82f6] to-white transition-all duration-500"
-                        style={{ width: `${selectedActivity.progress}%` }}
-                      />
-                    </div>
-                    <div className="mt-2.5 flex items-center justify-between border-t border-[#1e293b] pt-2 font-mono text-[10px]">
-                      <span className="text-slate-400">Payment Status:</span>
-                      <span className="font-bold text-[#60a5fa]">
-                        {selectedActivity.paymentStatus}
-                      </span>
-                    </div>
-                  </div>
+              <section className="cp-card p-5 sm:p-7">
+                <div className="flex flex-wrap gap-2">
+                  <span className="cp-badge">{selectedActivity.date}</span>
+                  <span className="cp-badge cp-badge-blue">Payment: {selectedActivity.paymentStatus}</span>
+                  <span className={`cp-badge ${stateBadge[stateOf(selectedActivity)]}`}>{selectedActivity.statusLabel}</span>
                 </div>
-
-                <div className="mt-5 grid grid-cols-1 gap-2.5 border-t border-[#1e293b] pt-4 sm:grid-cols-3">
-                  {selectedActivity.highlights.map((h, i) => (
-                    <div
-                      key={i}
-                      className="flex items-start gap-2 rounded-xl border border-[#1e293b] bg-[#121724] p-3 text-xs text-slate-300"
-                    >
-                      <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-[#60a5fa]" />
-                      <span>{h}</span>
-                    </div>
+                <h1 className="mt-4 text-2xl font-semibold tracking-tight">{selectedActivity.title}</h1>
+                <p className="mt-3 max-w-3xl text-sm leading-relaxed text-slate-300">{selectedActivity.intro}</p>
+                <div className="mt-6">
+                  <div className="mb-2 flex justify-between text-xs">
+                    <span className="cp-muted">{selectedActivity.category}</span>
+                    <span className="cp-mono font-semibold">{selectedActivity.progress}% complete</span>
+                  </div>
+                  <Progress value={selectedActivity.progress} />
+                </div>
+                <ul className="mt-6 grid grid-cols-1 gap-3 md:grid-cols-3">
+                  {selectedActivity.highlights.map((h) => (
+                    <li key={h} className="cp-tile flex items-start gap-2.5 p-3.5 text-xs leading-relaxed text-slate-300">
+                      <CheckCircle2 className="cp-accent mt-0.5 h-4 w-4 shrink-0" />
+                      {h}
+                    </li>
                   ))}
-                </div>
+                </ul>
               </section>
 
-              {/* ============================================================
-                  OFFER TAB CONTENT (FOR ELECTRICAL WORK & FCU AC)
-                 ============================================================ */}
               {selectedActivity.hasOfferTab && activityDetailTab === 'offer' ? (
-                <section className="space-y-4 rounded-2xl border border-[#1e3a8a] bg-[#0e121b] p-6">
-                  <div className="flex flex-col justify-between gap-2 border-b border-[#1e293b] pb-3 sm:flex-row sm:items-center">
-                    <div>
-                      <h2 className="font-mono text-xs font-bold uppercase tracking-wider text-white">
-                        Offer — Uploaded Quotation Documents
-                      </h2>
-                      <p className="text-[11px] text-slate-400">
-                        Quotation files for {selectedActivity.title}
-                      </p>
-                    </div>
-                    <span className="inline-flex items-center gap-1.5 rounded-full border border-[#2563eb] bg-[#0b132b] px-3 py-1 font-mono text-[10px] font-bold text-[#60a5fa]">
-                      <AlertCircle className="h-3.5 w-3.5" />
-                      Quotation Expired
+                <section className="cp-card space-y-4 p-5 sm:p-6">
+                  <CardTitle icon={FileText} title="Offer" text={`Quotation files for ${selectedActivity.title}`}>
+                    <span className="cp-badge cp-badge-wait">
+                      <AlertCircle className="h-3.5 w-3.5" /> Quotation expired
                     </span>
-                  </div>
+                  </CardTitle>
 
-                  {/* Expiration Notice Banner */}
-                  <div className="flex items-start gap-3 rounded-xl border border-[#2563eb] bg-[#0b132b] p-4 text-xs text-white">
-                    <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-[#60a5fa]" />
+                  <div className="cp-tile-active flex items-start gap-3 p-4 text-xs leading-relaxed">
+                    <AlertCircle className="cp-accent mt-0.5 h-4 w-4 shrink-0" />
                     <div>
-                      <p className="font-bold text-white">
-                        Quotation expired, contact us for renew the quotation price and validity
-                      </p>
+                      <p className="font-semibold">To renew the price and validity, contact {lead.projectLead}.</p>
                       <p className="mt-1 text-slate-300">
-                        Reach out to{' '}
-                        <strong className="text-white">
-                          {CLIENT_INFO.contractorInfo.projectLead}
-                        </strong>{' '}
-                        at{' '}
-                        <span className="font-mono text-[#60a5fa]">
-                          {CLIENT_INFO.contractorInfo.email}
-                        </span>{' '}
-                        or WhatsApp{' '}
-                        <a
-                          href={CLIENT_INFO.contractorInfo.whatsappUrl}
-                          target="_blank"
-                          rel="noreferrer"
-                          className="font-mono text-[#60a5fa] underline"
-                        >
-                          {CLIENT_INFO.contractorInfo.whatsapp}
-                        </a>{' '}
-                        to request an updated quotation price and validity period.
+                        Email <a href={`mailto:${lead.email}`} className="cp-accent underline">{lead.email}</a> or
+                        WhatsApp <a href={lead.whatsappUrl} target="_blank" rel="noreferrer" className="cp-accent underline">{lead.whatsapp}</a>.
                       </p>
                     </div>
                   </div>
 
-                  {/* Uploaded Quotation Cards */}
-                  <div className="grid grid-cols-1 gap-4">
-                    {activeOffers.map((q) => (
-                      <div
-                        key={q.id}
-                        className="flex flex-col justify-between gap-4 rounded-2xl border border-[#1e293b] bg-[#121724] p-5 sm:flex-row sm:items-center"
-                      >
-                        <div className="space-y-1">
-                          <div className="flex flex-wrap items-center gap-2">
-                            <span className="rounded border border-[#1e3a8a] bg-[#0b132b] px-2 py-0.5 font-mono text-[10px] text-[#60a5fa]">
-                              Ref: {q.refCode}
-                            </span>
-                            <span className="rounded-full bg-white px-2.5 py-0.5 font-mono text-[10px] font-bold text-black">
-                              Expired
-                            </span>
-                          </div>
-                          <h3 className="text-sm font-bold text-white">{q.title}</h3>
-                          <p className="font-mono text-[11px] text-slate-400">
-                            File: {q.fileName}
-                          </p>
-                          <p className="text-xs font-semibold text-[#60a5fa]">{q.expiryNote}</p>
+                  {activeOffers.map((q) => (
+                    <div key={q.id} className="cp-tile flex flex-col gap-4 p-5">
+                      <div>
+                        <div className="flex flex-wrap gap-2">
+                          <span className="cp-badge">Ref: {q.refCode}</span>
+                          {q.expired && <span className="cp-badge cp-badge-wait">Expired</span>}
                         </div>
-
-                        <div className="flex shrink-0 items-center gap-2">
-                          <a
-                            href={q.fileUrl}
-                            target="_blank"
-                            rel="noreferrer"
-                            onClick={() => triggerToast(`Opening ${q.fileName}...`)}
-                            className="inline-flex items-center gap-1.5 rounded-lg border border-[#1e3a8a] bg-[#0b132b] px-3 py-2 text-xs font-semibold text-white transition hover:border-white"
-                          >
-                            <ExternalLink className="h-3.5 w-3.5" /> View Quotation
-                          </a>
-                          <a
-                            href={q.fileUrl}
-                            download={q.fileName}
-                            onClick={() => triggerToast(`Downloading ${q.fileName}...`)}
-                            className="inline-flex items-center gap-1.5 rounded-lg bg-[#1e3a8a] px-3 py-2 text-xs font-semibold text-white transition hover:bg-[#1d4ed8]"
-                          >
-                            <Download className="h-3.5 w-3.5" /> Download PDF
-                          </a>
-                        </div>
+                        <h3 className="mt-3 text-sm font-semibold">{q.title}</h3>
+                        <p className="cp-mono cp-muted mt-1 break-all text-[11px]">{q.fileName}</p>
+                        <p className="cp-accent mt-2 text-xs">{q.expiryNote}</p>
                       </div>
-                    ))}
-                  </div>
+                      {fileActions(q, 'View quotation')}
+                    </div>
+                  ))}
                 </section>
               ) : (
                 <>
-                  {/* Attached Documents */}
-                  <section className="rounded-2xl border border-[#1e293b] bg-[#0e121b] p-5">
-                    <h2 className="mb-3 font-mono text-xs font-bold uppercase tracking-wider text-white">
-                      Attached Documents for This Activity
-                    </h2>
-                    <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-                      {ALL_DOCUMENTS.filter((d) => d.activityId === selectedActivity.id).length > 0 ? (
-                        ALL_DOCUMENTS.filter((d) => d.activityId === selectedActivity.id).map((doc) => (
-                          <div
-                            key={doc.id}
-                            className="flex items-center justify-between rounded-xl border border-[#1e293b] bg-[#121724] p-3.5 text-xs"
-                          >
-                            <div className="min-w-0 pr-3">
-                              <span className="font-mono text-[10px] text-[#60a5fa]">
-                                {doc.category} • {doc.date}
-                              </span>
-                              <p className="truncate font-bold text-white">{doc.title}</p>
-                              <p className="truncate font-mono text-[10px] text-slate-400">
-                                {doc.fileName}
-                              </p>
-                            </div>
-                            <div className="flex shrink-0 items-center gap-1.5">
-                              <a
-                                href={doc.fileUrl}
-                                target="_blank"
-                                rel="noreferrer"
-                                onClick={() => triggerToast(`Opening ${doc.fileName}...`)}
-                                className="rounded-lg border border-[#1e3a8a] bg-[#0b132b] px-2.5 py-1.5 font-semibold text-white hover:border-white"
-                              >
-                                View
-                              </a>
-                              <a
-                                href={doc.fileUrl}
-                                download={doc.fileName}
-                                onClick={() => triggerToast(`Downloading ${doc.fileName}...`)}
-                                className="rounded-lg bg-white px-2.5 py-1.5 font-semibold text-black hover:bg-slate-200"
-                              >
-                                PDF
-                              </a>
-                            </div>
+                  <section className="cp-card p-5 sm:p-6">
+                    <CardTitle icon={FileCheck2} title="Attached documents" />
+                    <div className="mt-4 space-y-3">
+                      {activityDocs.map((doc) => (
+                        <div key={doc.id} className="cp-tile flex flex-col justify-between gap-3 p-4 sm:flex-row sm:items-center">
+                          <div className="min-w-0">
+                            <p className="cp-muted text-xs">{doc.category}, {doc.date}</p>
+                            <p className="mt-1 text-sm font-semibold">{doc.title}</p>
                           </div>
-                        ))
-                      ) : (
-                        <div className="flex flex-col justify-between gap-3 rounded-xl border border-[#1e293b] bg-[#121724] p-4 sm:col-span-2 sm:flex-row sm:items-center">
-                          <p className="text-xs text-slate-400">
+                          {fileActions(doc)}
+                        </div>
+                      ))}
+                      {activityDocs.length === 0 && (
+                        <div className="cp-tile flex flex-col justify-between gap-3 p-4 sm:flex-row sm:items-center">
+                          <p className="cp-muted text-xs">
                             {selectedActivity.hasOfferTab
-                              ? 'Quotation document is available inside the Offer tab above.'
-                              : 'Documents will be attached once PO & Down Payment for this scope are issued.'}
+                              ? 'The quotation is in the Offer tab.'
+                              : 'Documents will be attached once the PO and down payment for this scope are issued.'}
                           </p>
                           {selectedActivity.hasOfferTab && (
-                            <button
-                              type="button"
-                              onClick={() => setActivityDetailTab('offer')}
-                              className="inline-flex shrink-0 items-center gap-1.5 rounded-lg bg-[#1e3a8a] px-3.5 py-2 text-xs font-semibold text-white hover:bg-[#1d4ed8]"
-                            >
-                              <span>Open Offer Tab</span>
-                              <ChevronRight className="h-3.5 w-3.5" />
+                            <button type="button" onClick={() => setActivityDetailTab('offer')} className="cp-btn cp-btn-primary shrink-0 px-4 py-2 text-xs">
+                              Open Offer tab <ChevronRight className="h-3.5 w-3.5" />
                             </button>
                           )}
                         </div>
@@ -1681,447 +1505,204 @@ export default function App() {
                     </div>
                   </section>
 
-                  {/* ============================================================
-                      DETAILED PROCUREMENT VIEW (ONLY FOR NETWORK DEVICES & UPS)
-                     ============================================================ */}
                   {selectedActivity.id === 'act-procurement' && (
-                    <div className="space-y-6">
-                      <section className="rounded-2xl border border-[#1e293b] bg-[#0e121b] p-5">
-                        <div className="mb-4 flex items-center justify-between border-b border-[#1e293b] pb-3">
-                          <div>
-                            <h2 className="font-mono text-xs font-bold uppercase tracking-wider text-white">
-                              Procurement & Deployment Execution Flow (Phases 01 – 05)
-                            </h2>
-                            <p className="text-[11px] text-slate-400">
-                              Scroll horizontally to inspect each phase from distributor lock-in to final 50% settlement
-                            </p>
-                          </div>
-                          <div className="flex items-center gap-1.5">
-                            <button
-                              type="button"
-                              onClick={() => scrollPhases('left')}
-                              className="rounded-lg border border-[#1e293b] bg-[#121724] p-1.5 text-slate-300 hover:border-white hover:text-white"
-                              aria-label="Scroll left"
-                            >
+                    <>
+                      <section className="cp-card p-5 sm:p-6">
+                        <CardTitle title="Deployment flow" text="From distributor order to final 50% settlement">
+                          <div className="flex gap-2">
+                            <button type="button" onClick={() => scrollPhases('left')} className="cp-btn cp-btn-ghost p-2" aria-label="Previous phase">
                               <ChevronLeft className="h-4 w-4" />
                             </button>
-                            <button
-                              type="button"
-                              onClick={() => scrollPhases('right')}
-                              className="rounded-lg border border-[#1e293b] bg-[#121724] p-1.5 text-slate-300 hover:border-white hover:text-white"
-                              aria-label="Scroll right"
-                            >
+                            <button type="button" onClick={() => scrollPhases('right')} className="cp-btn cp-btn-ghost p-2" aria-label="Next phase">
                               <ChevronRight className="h-4 w-4" />
                             </button>
                           </div>
-                        </div>
-
-                        <div
-                          ref={phaseRailRef}
-                          onWheel={handleWheelHorizontal}
-                          className="horizontal-scroll-track flex snap-x snap-mandatory gap-4 overflow-x-auto pb-3"
-                        >
-                          {PROCUREMENT_WORKFLOW_PHASES.map((ph) => (
-                            <div
-                              key={ph.code}
-                              className={`flex w-[300px] shrink-0 snap-start flex-col justify-between rounded-2xl border p-4 sm:w-[340px] ${
-                                ph.status === 'active'
-                                  ? 'border-[#2563eb] bg-[#0b132b]'
-                                  : 'border-[#1e293b] bg-[#121724]'
-                              }`}
-                            >
-                              <div>
-                                <div className="flex items-center justify-between">
-                                  <span className="font-mono text-[10px] font-bold text-[#60a5fa]">
-                                    {ph.code}
-                                  </span>
-                                  <span className="rounded-full border border-[#1e3a8a] bg-[#0e121b] px-2.5 py-0.5 font-mono text-[9px] uppercase text-white">
-                                    {ph.status}
-                                  </span>
-                                </div>
-                                <h3 className="mt-2 text-xs font-bold leading-snug text-white">
-                                  {ph.title}
-                                </h3>
-                                <p className="mt-2 text-xs leading-relaxed text-slate-300">
-                                  {ph.description}
-                                </p>
+                        </CardTitle>
+                        <div ref={phaseRailRef} className="cp-scroll mt-6 flex snap-x overflow-x-auto pb-4">
+                          {PROCUREMENT_WORKFLOW_PHASES.map((ph, i) => (
+                            <div key={ph.code} className="flex w-[280px] shrink-0 snap-start flex-col sm:w-[320px]">
+                              <div className="flex items-center">
+                                <span className={`cp-node cp-mono text-sm ${ph.status === 'completed' ? 'cp-node-done' : ''} ${ph.status === 'active' ? 'cp-node-live' : ''}`} style={{ margin: '14px 0 14px 14px' }}>
+                                  {ph.status === 'completed' ? <Check className="h-5 w-5" /> : i + 1}
+                                </span>
+                                <span
+                                  aria-hidden="true"
+                                  className="h-0.5 flex-1"
+                                  style={{
+                                    background: ph.status === 'completed' ? '#3b82f6' : 'rgba(120,150,210,.22)',
+                                    visibility: i === PROCUREMENT_WORKFLOW_PHASES.length - 1 ? 'hidden' : 'visible',
+                                  }}
+                                />
+                              </div>
+                              <div className={`mr-4 flex-1 p-4 ${ph.status === 'active' ? 'cp-tile-active' : 'cp-tile'}`}>
+                                <span className={`cp-badge capitalize ${ph.status === 'completed' ? 'cp-badge-done' : ''} ${ph.status === 'active' ? 'cp-badge-blue' : ''}`}>
+                                  {ph.status}
+                                </span>
+                                <h3 className="mt-3 text-xs font-semibold leading-snug">{ph.title}</h3>
+                                <p className="cp-muted mt-2 text-xs leading-relaxed">{ph.description}</p>
                               </div>
                             </div>
                           ))}
                         </div>
                       </section>
 
-                      <section className="rounded-2xl border border-[#1e293b] bg-[#0e121b] p-5">
-                        <h2 className="border-b border-[#1e293b] pb-3 font-mono text-xs font-bold uppercase tracking-wider text-white">
-                          Site Readiness, Staging Sequence & Verification Testing Scope
-                        </h2>
+                      <section className="cp-card p-5 sm:p-6">
+                        <CardTitle icon={Wrench} title="Site readiness, staging and testing scope" />
                         <div className="mt-4 grid grid-cols-1 gap-3 md:grid-cols-2">
                           {STAGING_AND_TESTING_SCOPE.map((sc) => (
-                            <div
-                              key={sc.step}
-                              className="rounded-xl border border-[#1e293b] bg-[#121724] p-4"
-                            >
-                              <div className="flex items-center gap-2">
-                                <span className="flex h-6 w-6 items-center justify-center rounded-md bg-[#1e3a8a] font-mono text-[10px] font-bold text-white">
-                                  {sc.step}
-                                </span>
-                                <h3 className="text-xs font-bold text-white">{sc.title}</h3>
+                            <div key={sc.step} className="cp-tile p-4">
+                              <div className="flex items-start gap-3">
+                                <span className="cp-mono cp-accent text-sm font-semibold">{sc.step}</span>
+                                <h3 className="text-xs font-semibold leading-relaxed">{sc.title}</h3>
                               </div>
-                              <p className="mt-2 text-xs leading-relaxed text-slate-300">
-                                {sc.detail}
-                              </p>
+                              <p className="cp-muted mt-2 text-xs leading-relaxed">{sc.detail}</p>
                             </div>
                           ))}
                         </div>
                       </section>
 
-                      <section className="space-y-4 rounded-2xl border border-[#1e293b] bg-[#0e121b] p-5">
-                        <div className="flex flex-col justify-between gap-3 border-b border-[#1e293b] pb-4 sm:flex-row sm:items-center">
-                          <div>
-                            <h2 className="font-mono text-xs font-bold uppercase tracking-wider text-white">
-                              Invoiced Equipment & Distributor Delivery Schedule (PO Ref: Q-0146 / Q-0138)
-                            </h2>
-                            <p className="mt-0.5 text-[11px] text-slate-400">
-                              {deliveredCount} of {totalItemsCount} items delivered ({procurementProgress}%) • Live ETA tracking
-                            </p>
-                          </div>
-
+                      <section className="cp-card space-y-5 p-5 sm:p-6">
+                        <CardTitle
+                          icon={Package}
+                          title="Equipment delivery schedule"
+                          text={`${deliveredCount} of ${totalItemsCount} items delivered (${procurementProgress}%), PO Q-0146 / Q-0138`}
+                        >
                           <div className="flex flex-wrap items-center gap-2">
                             <div className="relative">
-                              <Search className="absolute left-2.5 top-2 h-3.5 w-3.5 text-slate-500" />
+                              <Search className="cp-muted absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2" />
                               <input
                                 type="text"
                                 value={itemSearch}
                                 onChange={(e) => setItemSearch(e.target.value)}
-                                placeholder="Filter equipment or ETA..."
-                                className="rounded-lg border border-[#1e293b] bg-[#121724] py-1.5 pl-8 pr-3 text-xs text-white placeholder-slate-500 focus:border-[#2563eb] focus:outline-none"
+                                placeholder="Search equipment or ETA"
+                                aria-label="Search equipment or ETA"
+                                className="cp-input py-2 pl-9 pr-3 text-xs"
                               />
                             </div>
-
-                            {['ALL', 'TIER 1', 'TIER 2'].map((tab) => (
-                              <button
-                                key={tab}
-                                type="button"
-                                onClick={() => setTierFilter(tab)}
-                                className={`rounded-lg px-2.5 py-1.5 font-mono text-[10px] font-semibold transition ${
-                                  tierFilter === tab
-                                    ? 'bg-[#1e3a8a] text-white'
-                                    : 'border border-[#1e293b] bg-[#121724] text-slate-400 hover:text-white'
-                                }`}
-                              >
-                                {tab}
-                              </button>
-                            ))}
-                          </div>
-                        </div>
-
-                        {(tierFilter === 'ALL' || tierFilter === 'TIER 1') && (
-                          <div className="space-y-2">
-                            <div className="flex items-center justify-between rounded-lg border border-[#1e3a8a] bg-[#0b132b] px-3.5 py-2">
-                              <span className="font-mono text-[11px] font-bold text-white">
-                                ■ TIER 1 — RAPID DELIVERY (LOCAL / READY-STOCK ITEMS)
-                              </span>
-                              <span className="font-mono text-[10px] text-[#60a5fa]">
-                                PO Ref: Q-0146 / Q-0138 • {tier1Delivered}/{TIER_1_RAPID_ITEMS.length} Delivered
-                              </span>
-                            </div>
-
-                            <div className="overflow-x-auto rounded-xl border border-[#1e293b]">
-                              <table className="w-full min-w-[720px] border-collapse text-left text-xs">
-                                <thead>
-                                  <tr className="border-b border-[#1e293b] bg-[#121724] font-mono text-[10px] uppercase text-slate-400">
-                                    <th className="px-4 py-3">Item / Equipment</th>
-                                    <th className="px-4 py-3">Part Number / Specification</th>
-                                    <th className="px-4 py-3">Qty</th>
-                                    <th className="px-4 py-3">Expected Delivery</th>
-                                  </tr>
-                                </thead>
-                                <tbody>
-                                  {filterItems(TIER_1_RAPID_ITEMS).map((row) => (
-                                    <tr
-                                      key={row.id}
-                                      className="border-b border-[#1e293b]/70 bg-[#0a0d14] last:border-0"
-                                    >
-                                      <td className="px-4 py-3 font-semibold text-white">{row.item}</td>
-                                      <td className="px-4 py-3 text-slate-300">{row.spec}</td>
-                                      <td className="px-4 py-3 font-mono text-slate-200">{row.qty}</td>
-                                      <td className="px-4 py-3">
-                                        <span
-                                          className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 font-mono text-[10px] font-semibold ${
-                                            row.delivered
-                                              ? 'bg-white text-black'
-                                              : 'border border-[#1e3a8a] bg-[#0b132b] text-slate-200'
-                                          }`}
-                                        >
-                                          {row.delivered && <Check className="h-3 w-3" />}
-                                          {row.eta}
-                                        </span>
-                                      </td>
-                                    </tr>
-                                  ))}
-                                </tbody>
-                              </table>
+                            <div className="cp-tile flex gap-1 p-1">
+                              {[['ALL', 'All'], ['TIER 1', 'Tier 1'], ['TIER 2', 'Tier 2']].map(([id, label]) => (
+                                <button
+                                  key={id}
+                                  type="button"
+                                  onClick={() => setTierFilter(id)}
+                                  aria-pressed={tierFilter === id}
+                                  className={`cp-nav px-3 py-1 text-xs font-medium ${tierFilter === id ? 'cp-nav-on' : ''}`}
+                                >
+                                  {label}
+                                </button>
+                              ))}
                             </div>
                           </div>
-                        )}
-
-                        {(tierFilter === 'ALL' || tierFilter === 'TIER 2') && (
-                          <div className="space-y-2 pt-2">
-                            <div className="flex items-center justify-between rounded-lg border border-[#1e3a8a] bg-[#0b132b] px-3.5 py-2">
-                              <span className="font-mono text-[11px] font-bold text-white">
-                                ■ TIER 2 — LONG DELIVERY (INDENT ENTERPRISE NETWORK DEVICES)
-                              </span>
-                              <span className="font-mono text-[10px] text-[#60a5fa]">
-                                PO Ref: Q-0146 / Q-0138 • {tier2Delivered}/{TIER_2_LONG_ITEMS.length} Delivered
-                              </span>
-                            </div>
-
-                            <div className="overflow-x-auto rounded-xl border border-[#1e293b]">
-                              <table className="w-full min-w-[720px] border-collapse text-left text-xs">
-                                <thead>
-                                  <tr className="border-b border-[#1e293b] bg-[#121724] font-mono text-[10px] uppercase text-slate-400">
-                                    <th className="px-4 py-3">Item / Equipment</th>
-                                    <th className="px-4 py-3">Part Number / Specification</th>
-                                    <th className="px-4 py-3">Qty</th>
-                                    <th className="px-4 py-3">Expected Delivery</th>
-                                  </tr>
-                                </thead>
-                                <tbody>
-                                  {filterItems(TIER_2_LONG_ITEMS).map((row) => (
-                                    <tr
-                                      key={row.id}
-                                      className="border-b border-[#1e293b]/70 bg-[#0a0d14] last:border-0"
-                                    >
-                                      <td className="px-4 py-3 font-semibold text-white">{row.item}</td>
-                                      <td className="px-4 py-3 text-slate-300">{row.spec}</td>
-                                      <td className="px-4 py-3 font-mono text-slate-200">{row.qty}</td>
-                                      <td className="px-4 py-3">
-                                        <span
-                                          className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 font-mono text-[10px] font-semibold ${
-                                            row.delivered
-                                              ? 'bg-white text-black'
-                                              : 'border border-[#1e3a8a] bg-[#0b132b] text-slate-200'
-                                          }`}
-                                        >
-                                          {row.delivered && <Check className="h-3 w-3" />}
-                                          {row.eta}
-                                        </span>
-                                      </td>
-                                    </tr>
-                                  ))}
-                                </tbody>
-                              </table>
-                            </div>
-                          </div>
-                        )}
+                        </CardTitle>
+                        {tierFilter !== 'TIER 2' && renderTier('Tier 1: rapid delivery (local / ready stock)', TIER_1_RAPID_ITEMS, tier1Delivered)}
+                        {tierFilter !== 'TIER 1' && renderTier('Tier 2: long delivery (indent enterprise devices)', TIER_2_LONG_ITEMS, tier2Delivered)}
                       </section>
-                    </div>
+                    </>
                   )}
                 </>
               )}
-            </div>
+            </>
           )}
 
-          {/* ================================================================
-              4. INVOICE & DOCUMENTS SIDEBAR VIEW
-             ================================================================ */}
+          {/* ===================== DOCUMENTS ===================== */}
           {activeNav === 'documents' && (
-            <div className="space-y-5">
-              <div>
-                <h1 className="text-xl font-bold text-white sm:text-2xl">
-                  Invoice & Project Documents
-                </h1>
-                <p className="mt-1 text-xs text-slate-400">
-                  Verified Purchase Orders, 50% Down Payment Invoices, and Technical Assessment Reports.
-                </p>
-              </div>
-
-              <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+            <>
+              <PageHeader title="Invoices & documents" text="Purchase orders, 50% down payment invoices and technical assessment reports." />
+              <div className="grid grid-cols-1 gap-4 xl:grid-cols-2">
                 {ALL_DOCUMENTS.map((doc) => (
-                  <div
-                    key={doc.id}
-                    className="flex flex-col justify-between rounded-2xl border border-[#1e293b] bg-[#0e121b] p-5 transition hover:border-[#3b82f6]"
-                  >
+                  <article key={doc.id} className="cp-card flex flex-col justify-between gap-5 p-5">
                     <div>
-                      <div className="flex items-center justify-between">
-                        <span className="rounded border border-[#1e3a8a] bg-[#0b132b] px-2.5 py-0.5 font-mono text-[10px] font-bold uppercase text-[#60a5fa]">
-                          {doc.category}
-                        </span>
-                        <span className="rounded-full bg-white px-2.5 py-0.5 font-mono text-[10px] font-semibold text-black">
-                          {doc.status}
-                        </span>
+                      <div className="flex items-center justify-between gap-2">
+                        <span className="cp-badge cp-badge-blue">{doc.category}</span>
+                        <span className="cp-badge cp-badge-done">{doc.status}</span>
                       </div>
-
-                      <h3 className="mt-3 text-sm font-bold text-white">{doc.title}</h3>
-                      <p className="mt-1 font-mono text-[11px] text-slate-400">
-                        Date: {doc.date} • File: {doc.fileName}
-                      </p>
+                      <h2 className="mt-4 text-sm font-semibold leading-relaxed">{doc.title}</h2>
+                      <p className="cp-muted mt-1.5 text-xs">{doc.date}</p>
+                      <p className="cp-mono cp-muted mt-1 break-all text-[11px]">{doc.fileName}</p>
                     </div>
-
-                    <div className="mt-4 flex items-center justify-end gap-2 border-t border-[#1e293b] pt-3.5">
-                      <a
-                        href={doc.fileUrl}
-                        target="_blank"
-                        rel="noreferrer"
-                        onClick={() => triggerToast(`Opening ${doc.fileName}...`)}
-                        className="inline-flex items-center gap-1.5 rounded-lg border border-[#1e3a8a] bg-[#0b132b] px-3 py-1.5 text-xs font-semibold text-white transition hover:border-white"
-                      >
-                        <ExternalLink className="h-3.5 w-3.5" /> View
-                      </a>
-                      <a
-                        href={doc.fileUrl}
-                        download={doc.fileName}
-                        onClick={() => triggerToast(`Downloading ${doc.fileName}...`)}
-                        className="inline-flex items-center gap-1.5 rounded-lg bg-[#1e3a8a] px-3 py-1.5 text-xs font-semibold text-white transition hover:bg-[#1d4ed8]"
-                      >
-                        <Download className="h-3.5 w-3.5" /> Download PDF
-                      </a>
-                    </div>
-                  </div>
+                    <div className="cp-line flex justify-end border-t pt-4">{fileActions(doc)}</div>
+                  </article>
                 ))}
               </div>
-            </div>
+            </>
           )}
 
-          {/* ================================================================
-              5. ABOUT US SIDEBAR VIEW
-             ================================================================ */}
+          {/* ===================== ABOUT US ===================== */}
           {activeNav === 'about-us' && (
-            <div className="space-y-6">
-              <section className="rounded-2xl border border-[#1e3a8a] bg-gradient-to-br from-[#0e172e] via-[#10131c] to-[#0a0f1d] p-6 sm:p-8">
-                <span className="font-mono text-[10px] font-bold uppercase tracking-widest text-[#60a5fa]">
-                  About Us
-                </span>
-                <h1 className="mt-1.5 text-xl font-extrabold text-white sm:text-2xl">
-                  PT ATRAS TEKNOLOGI INOVATIF
-                </h1>
-                <p className="mt-3 max-w-3xl text-sm leading-relaxed text-slate-300">
-                  {ABOUT_US_DATA.intro}
-                </p>
+            <>
+              <section className="cp-card relative overflow-hidden p-6 sm:p-9">
+                <CircuitTraces
+                  viewBox="0 0 260 200"
+                  className="pointer-events-none absolute right-0 top-0 hidden h-full xl:block"
+                  paths={['M260 50 H180 L130 100 H70', 'M260 90 H206 L170 126 V160 H120']}
+                  nodes={[[70, 100, true], [120, 160]]}
+                />
+                <div className="relative max-w-2xl">
+                  <Logo className="h-11" />
+                  <h1 className="mt-4 text-2xl font-semibold tracking-tight">PT Atras Teknologi Inovatif</h1>
+                  <p className="mt-3 text-sm leading-relaxed text-slate-300">{ABOUT_US_DATA.intro}</p>
+                </div>
               </section>
 
               <div className="grid grid-cols-1 gap-5 lg:grid-cols-2">
-                <section className="space-y-4 rounded-2xl border border-[#1e293b] bg-[#0e121b] p-6">
-                  <h2 className="border-b border-[#1e293b] pb-3 font-mono text-xs font-bold uppercase tracking-wider text-white">
-                    Company History
-                  </h2>
-                  <p className="text-xs leading-relaxed text-slate-300 sm:text-sm">
-                    {ABOUT_US_DATA.history}
-                  </p>
-                  <ul className="space-y-2 pt-1">
+                <section className="cp-card p-5 sm:p-6">
+                  <CardTitle title="Company history" />
+                  <p className="mt-4 text-sm leading-relaxed text-slate-300">{ABOUT_US_DATA.history}</p>
+                  <ul className="mt-4 space-y-2">
                     {ABOUT_US_DATA.competencies.map((item) => (
-                      <li
-                        key={item}
-                        className="flex items-center gap-2.5 rounded-xl border border-[#1e293b] bg-[#121724] px-3.5 py-2.5 text-xs font-semibold text-white"
-                      >
-                        <CheckCircle2 className="h-4 w-4 shrink-0 text-[#60a5fa]" />
-                        <span>{item}</span>
+                      <li key={item} className="cp-tile flex items-center gap-2.5 px-4 py-3 text-xs font-medium">
+                        <CheckCircle2 className="cp-accent h-4 w-4 shrink-0" /> {item}
                       </li>
                     ))}
                   </ul>
                 </section>
-
-                <section className="space-y-4 rounded-2xl border border-[#1e293b] bg-[#0e121b] p-6">
-                  <h2 className="border-b border-[#1e293b] pb-3 font-mono text-xs font-bold uppercase tracking-wider text-white">
-                    Business Overview
-                  </h2>
-                  <p className="text-xs leading-relaxed text-slate-300 sm:text-sm">
-                    {ABOUT_US_DATA.businessOverview}
-                  </p>
+                <section className="cp-card p-5 sm:p-6">
+                  <CardTitle title="Business overview" />
+                  <p className="mt-4 text-sm leading-relaxed text-slate-300">{ABOUT_US_DATA.businessOverview}</p>
                 </section>
               </div>
 
-              <section className="space-y-4 rounded-2xl border border-[#1e293b] bg-[#0e121b] p-6">
-                <h2 className="border-b border-[#1e293b] pb-3 font-mono text-xs font-bold uppercase tracking-wider text-white">
-                  Office & Warehouse Locations
-                </h2>
-                <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
-                  <div className="rounded-xl border border-[#1e293b] bg-[#121724] p-4">
-                    <div className="flex items-center gap-2.5">
-                      <div className="flex h-8 w-8 items-center justify-center rounded-lg border border-[#1e3a8a] bg-[#0b132b] text-[#60a5fa]">
-                        <Building2 className="h-4 w-4" />
-                      </div>
-                      <div>
-                        <span className="font-mono text-[10px] uppercase tracking-wider text-[#60a5fa]">
-                          {ABOUT_US_DATA.officeAddress.label}
-                        </span>
-                        <h3 className="text-sm font-bold text-white">
-                          {ABOUT_US_DATA.officeAddress.building}
-                        </h3>
+              <section className="cp-card p-5 sm:p-6">
+                <CardTitle icon={MapPin} title="Office & warehouse" />
+                <div className="mt-4 grid grid-cols-1 gap-3 md:grid-cols-2">
+                  {[[ABOUT_US_DATA.officeAddress, Building2], [ABOUT_US_DATA.warehouseAddress, Warehouse]].map(([place, Icon]) => (
+                    <div key={place.label} className="cp-tile flex gap-3 p-4">
+                      <Icon className="cp-accent h-5 w-5 shrink-0" />
+                      <div className="text-xs leading-relaxed">
+                        <p className="cp-muted">{place.label}</p>
+                        <p className="mt-1 text-sm font-semibold">{place.building}</p>
+                        {place.lines.map((line) => (
+                          <p key={line} className="text-slate-300">{line}</p>
+                        ))}
                       </div>
                     </div>
-                    <p className="mt-2.5 text-xs leading-relaxed text-slate-300">
-                      {ABOUT_US_DATA.officeAddress.lines.map((line, i) => (
-                        <span key={i} className="block">
-                          {line}
-                        </span>
-                      ))}
-                    </p>
-                  </div>
-
-                  <div className="rounded-xl border border-[#1e293b] bg-[#121724] p-4">
-                    <div className="flex items-center gap-2.5">
-                      <div className="flex h-8 w-8 items-center justify-center rounded-lg border border-[#1e3a8a] bg-[#0b132b] text-[#60a5fa]">
-                        <Warehouse className="h-4 w-4" />
-                      </div>
-                      <div>
-                        <span className="font-mono text-[10px] uppercase tracking-wider text-[#60a5fa]">
-                          {ABOUT_US_DATA.warehouseAddress.label}
-                        </span>
-                        <h3 className="text-sm font-bold text-white">
-                          {ABOUT_US_DATA.warehouseAddress.building}
-                        </h3>
-                      </div>
-                    </div>
-                    <p className="mt-2.5 text-xs leading-relaxed text-slate-300">
-                      {ABOUT_US_DATA.warehouseAddress.lines.map((line, i) => (
-                        <span key={i} className="block">
-                          {line}
-                        </span>
-                      ))}
-                    </p>
-                  </div>
+                  ))}
                 </div>
               </section>
 
-              <section className="space-y-4 rounded-2xl border border-[#1e293b] bg-[#0e121b] p-6">
-                <h2 className="border-b border-[#1e293b] pb-3 font-mono text-xs font-bold uppercase tracking-wider text-white">
-                  Why Choose Atras?
-                </h2>
-                <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-                  {ABOUT_US_DATA.whyChoose.map((item) => {
-                    const Icon = item.icon;
-                    return (
-                      <div
-                        key={item.title}
-                        className="rounded-xl border border-[#1e293b] bg-[#121724] p-4"
-                      >
-                        <div className="flex items-center gap-2.5">
-                          <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-[#1e3a8a] text-white">
-                            <Icon className="h-4 w-4" />
-                          </div>
-                          <h3 className="text-xs font-bold text-white sm:text-sm">
-                            {item.title}
-                          </h3>
-                        </div>
-                        <p className="mt-2.5 text-xs leading-relaxed text-slate-300">
-                          {item.desc}
-                        </p>
+              <section className="cp-card p-5 sm:p-6">
+                <CardTitle icon={Award} title="Why choose Atras?" />
+                <div className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2">
+                  {ABOUT_US_DATA.whyChoose.map(({ title, desc, icon: Icon }) => (
+                    <div key={title} className="cp-tile p-4">
+                      <div className="flex items-center gap-3">
+                        <Icon className="cp-accent h-5 w-5 shrink-0" />
+                        <h3 className="text-sm font-semibold">{title}</h3>
                       </div>
-                    );
-                  })}
+                      <p className="cp-muted mt-2 text-xs leading-relaxed">{desc}</p>
+                    </div>
+                  ))}
                 </div>
               </section>
-            </div>
+            </>
           )}
         </main>
       </div>
 
-      {/* Toast Notification */}
       {toastMsg && (
-        <div className="fixed bottom-5 right-5 z-50 flex items-center gap-2 rounded-xl border border-[#2563eb] bg-[#0e172e] px-4 py-3 text-xs font-medium text-white shadow-2xl">
-          <FileText className="h-4 w-4 text-[#60a5fa]" />
-          <span>{toastMsg}</span>
+        <div role="status" className="cp-card fixed bottom-5 right-5 z-50 flex max-w-[90vw] items-center gap-2 px-4 py-3 text-xs font-medium">
+          <FileText className="cp-accent h-4 w-4 shrink-0" />
+          <span className="break-all">{toastMsg}</span>
         </div>
       )}
     </div>
