@@ -314,7 +314,7 @@ const CLIENT_INFO = {
   city: 'South Jakarta, DKI Jakarta 12190, Indonesia',
   clientPics: [
     {
-      name: 'Mba Annisa',
+      name: 'Annisa Nurul Janah',
       role: 'Local Operations & Office PIC (Jakarta)',
       scope: 'Site access coordination, building work permits & local approvals',
     },
@@ -326,12 +326,12 @@ const CLIENT_INFO = {
   ],
   contractorInfo: {
     company: 'PT Atras Teknologi Inovatif',
-    role: 'Appointed System Integrator & Infrastructure Partner',
+    role: 'System Integrator & Infrastructure Partner',
     projectLead: 'Afif Bayulia',
     leadTitle: 'Project Lead & System Integrator',
     teamSize: '4–6 Field Technical Engineers',
-    whatsapp: '+62 812-0000-0000',
-    whatsappUrl: 'https://wa.me/6281200000000',
+    whatsapp: '+62 813-9511-568',
+    whatsappUrl: 'https://wa.me/628139511568',
     email: 'afif@atras.co.id',
   },
 };
