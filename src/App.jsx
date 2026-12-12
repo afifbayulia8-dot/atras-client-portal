@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import {
   ShieldCheck,
   Lock,
@@ -6,6 +6,7 @@ import {
   Eye,
   EyeOff,
   ChevronRight,
+  ChevronLeft,
   LogOut,
   CheckCircle2,
   Clock,
@@ -25,7 +26,10 @@ import {
   Activity,
   Phone,
   Mail,
-  Video
+  Video,
+  LayoutGrid,
+  Table as TableIcon,
+  ArrowRight
 } from 'lucide-react';
 
 // ============================================================================
@@ -249,9 +253,50 @@ export default function App() {
   const [loginError, setLoginError] = useState('');
   const [activeTab, setActiveTab] = useState('overview');
   const [docFilter, setDocFilter] = useState('All');
+  const [hardwareViewMode, setHardwareViewMode] = useState('horizontal');
   const [toastMsg, setToastMsg] = useState('');
 
+  // Parallax Scroll & Pointer State
+  const [scrollY, setScrollY] = useState(0);
+  const [mouseOffset, setMouseOffset] = useState({ x: 0, y: 0 });
+
+  // Horizontal Scroll Container Refs
+  const timelineRailRef = useRef(null);
+  const hardwareRailRef = useRef(null);
+
   const project = INITIAL_PROJECT_DATA;
+
+  useEffect(() => {
+    const handleScroll = () => {
+      setScrollY(window.scrollY || 0);
+    };
+    const handleMouseMove = (e) => {
+      const nx = (e.clientX / window.innerWidth - 0.5) * 2;
+      const ny = (e.clientY / window.innerHeight - 0.5) * 2;
+      setMouseOffset({ x: nx, y: ny });
+    };
+
+    window.addEventListener('scroll', handleScroll, { passive: true });
+    window.addEventListener('mousemove', handleMouseMove, { passive: true });
+    return () => {
+      window.removeEventListener('scroll', handleScroll);
+      window.removeEventListener('mousemove', handleMouseMove);
+    };
+  }, []);
+
+  const scrollHorizontal = (ref, direction) => {
+    if (!ref.current) return;
+    const distance = direction === 'left' ? -340 : 340;
+    ref.current.scrollBy({ left: distance, behavior: 'smooth' });
+  };
+
+  // Convert vertical wheel over horizontal rails into smooth horizontal scrolling
+  const handleHorizontalWheel = (e, ref) => {
+    if (!ref.current) return;
+    if (Math.abs(e.deltaY) > Math.abs(e.deltaX)) {
+      ref.current.scrollLeft += e.deltaY;
+    }
+  };
 
   const triggerToast = (msg) => {
     setToastMsg(msg);
@@ -266,6 +311,7 @@ export default function App() {
     ) {
       setLoginError('');
       setIsAuthenticated(true);
+      window.scrollTo({ top: 0, behavior: 'smooth' });
     } else {
       setLoginError('Invalid Client ID or Access Password. Please check your credentials.');
     }
@@ -282,26 +328,56 @@ export default function App() {
     setUsernameInput('');
     setPasswordInput('');
     setActiveTab('overview');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
   // ==========================================================================
-  // 1. LANDING & CLIENT ACCESS PORTAL LOGIN VIEW
+  // 1. LANDING & CLIENT ACCESS PORTAL LOGIN VIEW (WITH MULTI-LAYER PARALLAX)
   // ==========================================================================
   if (!isAuthenticated) {
     return (
-      <div className="relative flex min-h-screen flex-col justify-between overflow-hidden bg-[#060913] text-slate-100">
-        {/* Ambient Black & Blue Glows */}
-        <div className="pointer-events-none absolute inset-0 overflow-hidden">
-          <div className="absolute -left-24 -top-24 h-96 w-96 rounded-full bg-blue-600/15 blur-[130px]" />
-          <div className="absolute -bottom-32 right-0 h-[28rem] w-[28rem] rounded-full bg-sky-500/10 blur-[140px]" />
+      <div className="relative flex min-h-screen flex-col justify-between overflow-x-hidden bg-[#060913] text-slate-100">
+        {/* Multi-Layer Parallax Background */}
+        <div className="pointer-events-none fixed inset-0 overflow-hidden">
+          {/* Layer 1: Deep Blue Ambient Orb (Slow Parallax + Pointer Drift) */}
           <div
-            className="absolute inset-0 opacity-[0.04]"
+            className="absolute -left-24 -top-24 h-[28rem] w-[28rem] rounded-full bg-blue-600/20 blur-[130px] transition-transform duration-300 ease-out"
+            style={{
+              transform: `translate3d(${mouseOffset.x * -18}px, ${
+                scrollY * 0.18 + mouseOffset.y * -18
+              }px, 0)`,
+            }}
+          />
+          {/* Layer 2: Cyan Accent Orb (Reverse Parallax) */}
+          <div
+            className="absolute -bottom-32 right-0 h-[32rem] w-[32rem] rounded-full bg-sky-500/15 blur-[140px] transition-transform duration-300 ease-out"
+            style={{
+              transform: `translate3d(${mouseOffset.x * 24}px, ${
+                scrollY * -0.14 + mouseOffset.y * 24
+              }px, 0)`,
+            }}
+          />
+          {/* Layer 3: Parallax Architectural Grid */}
+          <div
+            className="absolute -inset-12 opacity-[0.055] transition-transform duration-200 ease-out"
             style={{
               backgroundImage:
                 'linear-gradient(to right, #38bdf8 1px, transparent 1px), linear-gradient(to bottom, #38bdf8 1px, transparent 1px)',
               backgroundSize: '48px 48px',
+              transform: `translate3d(${mouseOffset.x * -8}px, ${scrollY * 0.28}px, 0)`,
             }}
           />
+          {/* Layer 4: Subtle Giant Watermark Typography */}
+          <div
+            className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 select-none whitespace-nowrap font-mono text-[11vw] font-black uppercase tracking-[0.2em] text-sky-400/[0.025]"
+            style={{
+              transform: `translate3d(calc(-50% + ${mouseOffset.x * 14}px), calc(-50% + ${
+                scrollY * -0.12
+              }px), 0)`,
+            }}
+          >
+            ATRAS PORTAL
+          </div>
         </div>
 
         {/* Top Brand Bar */}
@@ -324,7 +400,7 @@ export default function App() {
             </div>
           </div>
 
-          <span className="hidden rounded-full border border-blue-500/30 bg-blue-500/10 px-3 py-1 font-mono text-[11px] text-sky-300 sm:inline-flex items-center gap-1.5">
+          <span className="hidden items-center gap-1.5 rounded-full border border-blue-500/30 bg-blue-500/10 px-3 py-1 font-mono text-[11px] text-sky-300 sm:inline-flex">
             <ShieldCheck className="h-3.5 w-3.5 text-sky-400" />
             Verified Client Workspace
           </span>
@@ -332,8 +408,11 @@ export default function App() {
 
         {/* Center Split: Portal Description + Login Box */}
         <main className="relative z-10 mx-auto grid w-full max-w-6xl grid-cols-1 items-center gap-10 px-6 py-8 lg:grid-cols-12">
-          {/* Left Column: Portal Description */}
-          <div className="space-y-6 lg:col-span-7">
+          {/* Left Column: Portal Description (Subtle Parallax Lift) */}
+          <div
+            className="space-y-6 transition-transform duration-200 ease-out lg:col-span-7"
+            style={{ transform: `translate3d(0, ${scrollY * -0.06}px, 0)` }}
+          >
             <div className="inline-flex items-center gap-2 rounded-full border border-sky-400/25 bg-sky-500/10 px-3.5 py-1 text-xs font-medium text-sky-300">
               <Sparkles className="h-3.5 w-3.5" />
               Post-Payment Project Transparency & Live Tracking
@@ -354,23 +433,23 @@ export default function App() {
               Purchase Orders, and settlement invoices in real time.
             </p>
 
-            {/* Key Capabilities Grid */}
-            <div className="grid grid-cols-1 gap-3 pt-2 sm:grid-cols-3">
-              <div className="rounded-xl border border-slate-800 bg-[#0b1120]/80 p-3.5">
+            {/* Horizontal-Scrollable Feature Strip on Mobile / 3-Col Grid on Desktop */}
+            <div className="horizontal-scroll-track flex snap-x snap-mandatory gap-3 overflow-x-auto pb-2 pt-2 sm:grid sm:grid-cols-3 sm:overflow-visible sm:pb-0">
+              <div className="min-w-[230px] snap-start rounded-xl border border-slate-800 bg-[#0b1120]/85 p-3.5 backdrop-blur transition hover:border-sky-500/40 sm:min-w-0">
                 <Layers className="mb-2 h-4 w-4 text-sky-400" />
                 <p className="text-xs font-semibold text-white">Sequential Progress</p>
                 <p className="mt-0.5 text-[11px] text-slate-400">
                   Phase-by-phase updates from indent to UAT handover.
                 </p>
               </div>
-              <div className="rounded-xl border border-slate-800 bg-[#0b1120]/80 p-3.5">
+              <div className="min-w-[230px] snap-start rounded-xl border border-slate-800 bg-[#0b1120]/85 p-3.5 backdrop-blur transition hover:border-sky-500/40 sm:min-w-0">
                 <FileCheck2 className="mb-2 h-4 w-4 text-sky-400" />
                 <p className="text-xs font-semibold text-white">Verified Documents</p>
                 <p className="mt-0.5 text-[11px] text-slate-400">
                   Instant access to approved Quotes, POs & DP Invoices.
                 </p>
               </div>
-              <div className="rounded-xl border border-slate-800 bg-[#0b1120]/80 p-3.5">
+              <div className="min-w-[230px] snap-start rounded-xl border border-slate-800 bg-[#0b1120]/85 p-3.5 backdrop-blur transition hover:border-sky-500/40 sm:min-w-0">
                 <Server className="mb-2 h-4 w-4 text-sky-400" />
                 <p className="text-xs font-semibold text-white">Hardware & Staging</p>
                 <p className="mt-0.5 text-[11px] text-slate-400">
@@ -380,8 +459,15 @@ export default function App() {
             </div>
           </div>
 
-          {/* Right Column: Login Card */}
-          <div className="lg:col-span-5">
+          {/* Right Column: Login Card (Foreground Parallax Layer) */}
+          <div
+            className="transition-transform duration-200 ease-out lg:col-span-5"
+            style={{
+              transform: `translate3d(${mouseOffset.x * 6}px, ${
+                scrollY * 0.04 + mouseOffset.y * 6
+              }px, 0)`,
+            }}
+          >
             <div className="rounded-2xl border border-blue-500/25 bg-[#0b1120]/90 p-6 shadow-[0_0_50px_-12px_rgba(37,99,235,0.45)] backdrop-blur-xl sm:p-8">
               <div className="mb-6 flex items-center justify-between border-b border-slate-800 pb-4">
                 <div>
@@ -494,7 +580,7 @@ export default function App() {
   }
 
   // ==========================================================================
-  // 2. AUTHENTICATED CLIENT PORTAL DASHBOARD
+  // 2. AUTHENTICATED CLIENT PORTAL DASHBOARD (PARALLAX HERO + HORIZONTAL RAILS)
   // ==========================================================================
   const filteredDocs =
     docFilter === 'All'
@@ -502,7 +588,19 @@ export default function App() {
       : project.documents.filter((d) => d.type.toLowerCase().includes(docFilter.toLowerCase()));
 
   return (
-    <div className="flex min-h-screen flex-col bg-[#060913] text-slate-100">
+    <div className="relative flex min-h-screen flex-col overflow-x-hidden bg-[#060913] text-slate-100">
+      {/* Subtle Fixed Parallax Ambient Backdrop */}
+      <div className="pointer-events-none fixed inset-0 overflow-hidden">
+        <div
+          className="absolute right-[-10%] top-[-10%] h-[26rem] w-[26rem] rounded-full bg-blue-600/10 blur-[130px]"
+          style={{ transform: `translate3d(0, ${scrollY * 0.15}px, 0)` }}
+        />
+        <div
+          className="absolute bottom-[-15%] left-[-5%] h-[24rem] w-[24rem] rounded-full bg-sky-500/10 blur-[130px]"
+          style={{ transform: `translate3d(0, ${scrollY * -0.1}px, 0)` }}
+        />
+      </div>
+
       {/* Top Navbar */}
       <header className="sticky top-0 z-30 flex h-16 items-center justify-between border-b border-slate-800/90 bg-[#060913]/85 px-4 backdrop-blur-xl sm:px-6">
         <div className="flex items-center gap-3.5">
@@ -542,10 +640,10 @@ export default function App() {
       </header>
 
       {/* Main Layout */}
-      <div className="mx-auto flex w-full max-w-7xl flex-1 flex-col gap-6 px-4 py-6 sm:px-6 lg:flex-row">
+      <div className="relative z-10 mx-auto flex w-full max-w-7xl flex-1 flex-col gap-6 px-4 py-6 sm:px-6 lg:flex-row">
         {/* Sidebar Navigation */}
         <aside className="flex shrink-0 flex-col gap-4 lg:w-64">
-          <nav className="flex gap-1.5 overflow-x-auto pb-1 lg:flex-col lg:overflow-visible lg:pb-0">
+          <nav className="horizontal-scroll-track flex gap-1.5 overflow-x-auto pb-1 lg:flex-col lg:overflow-visible lg:pb-0">
             {NAV_ITEMS.map(({ id, label, icon: Icon }) => {
               const active = activeTab === id;
               return (
@@ -566,7 +664,7 @@ export default function App() {
           </nav>
 
           {/* Project Lead Contact Card */}
-          <div className="mt-auto hidden rounded-2xl border border-slate-800 bg-[#0b1120]/90 p-4 lg:block">
+          <div className="mt-auto hidden rounded-2xl border border-slate-800 bg-[#0b1120]/90 p-4 backdrop-blur lg:block">
             <p className="font-mono text-[10px] uppercase tracking-wider text-sky-400">
               Dedicated Project Lead
             </p>
@@ -591,9 +689,28 @@ export default function App() {
 
         {/* Main Content Area */}
         <main className="min-w-0 flex-1 space-y-6">
-          {/* Persistent Project Hero Banner */}
+          {/* Parallax Project Hero Banner */}
           <section className="relative overflow-hidden rounded-2xl border border-blue-500/25 bg-gradient-to-br from-[#0d162c] via-[#0a1020] to-[#060913] p-5 shadow-[0_0_45px_-15px_rgba(37,99,235,0.45)] sm:p-6">
-            <div className="flex flex-col justify-between gap-4 lg:flex-row lg:items-center">
+            {/* Internal Parallax Layer inside Hero */}
+            <div
+              className="pointer-events-none absolute -right-12 -top-12 h-56 w-56 rounded-full bg-sky-400/10 blur-3xl transition-transform duration-200 ease-out"
+              style={{
+                transform: `translate3d(${mouseOffset.x * -15}px, ${
+                  scrollY * 0.22 + mouseOffset.y * -15
+                }px, 0)`,
+              }}
+            />
+            <div
+              className="pointer-events-none absolute inset-0 opacity-[0.06]"
+              style={{
+                backgroundImage:
+                  'radial-gradient(circle at 1px 1px, #38bdf8 1px, transparent 0)',
+                backgroundSize: '24px 24px',
+                transform: `translate3d(0, ${scrollY * 0.12}px, 0)`,
+              }}
+            />
+
+            <div className="relative z-10 flex flex-col justify-between gap-4 lg:flex-row lg:items-center">
               <div className="space-y-1.5">
                 <div className="flex flex-wrap items-center gap-2">
                   <span className="rounded-md border border-sky-400/30 bg-sky-500/10 px-2.5 py-0.5 font-mono text-[10px] font-semibold uppercase tracking-wider text-sky-300">
@@ -613,7 +730,7 @@ export default function App() {
               </div>
 
               {/* Overall Completion Gauge */}
-              <div className="w-full rounded-xl border border-slate-800 bg-[#060913]/80 p-3.5 lg:w-72">
+              <div className="w-full rounded-xl border border-slate-800 bg-[#060913]/85 p-3.5 backdrop-blur lg:w-72">
                 <div className="flex items-center justify-between text-xs">
                   <span className="text-slate-400">Overall Completion</span>
                   <span className="font-mono text-sm font-bold text-sky-300">
@@ -634,13 +751,13 @@ export default function App() {
           </section>
 
           {/* ================================================================
-              TAB 1: PROJECT OVERVIEW
+              TAB 1: PROJECT OVERVIEW (WITH HORIZONTAL SCROLL TIMELINE RAIL)
              ================================================================ */}
           {activeTab === 'overview' && (
             <div className="space-y-6">
               {/* 4 KPI Summary Cards */}
               <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
-                <div className="rounded-xl border border-slate-800 bg-[#0b1120]/90 p-4">
+                <div className="rounded-xl border border-slate-800 bg-[#0b1120]/90 p-4 transition hover:-translate-y-0.5 hover:border-sky-500/35">
                   <div className="flex items-center justify-between text-slate-400">
                     <span className="text-xs">Current Milestone</span>
                     <Clock className="h-4 w-4 text-sky-400" />
@@ -651,7 +768,7 @@ export default function App() {
                   </p>
                 </div>
 
-                <div className="rounded-xl border border-slate-800 bg-[#0b1120]/90 p-4">
+                <div className="rounded-xl border border-slate-800 bg-[#0b1120]/90 p-4 transition hover:-translate-y-0.5 hover:border-emerald-500/35">
                   <div className="flex items-center justify-between text-slate-400">
                     <span className="text-xs">Billing & Settlement</span>
                     <Receipt className="h-4 w-4 text-emerald-400" />
@@ -662,7 +779,7 @@ export default function App() {
                   </p>
                 </div>
 
-                <div className="rounded-xl border border-slate-800 bg-[#0b1120]/90 p-4">
+                <div className="rounded-xl border border-slate-800 bg-[#0b1120]/90 p-4 transition hover:-translate-y-0.5 hover:border-sky-500/35">
                   <div className="flex items-center justify-between text-slate-400">
                     <span className="text-xs">Project Documents</span>
                     <FileText className="h-4 w-4 text-sky-400" />
@@ -675,7 +792,7 @@ export default function App() {
                   </p>
                 </div>
 
-                <div className="rounded-xl border border-slate-800 bg-[#0b1120]/90 p-4">
+                <div className="rounded-xl border border-slate-800 bg-[#0b1120]/90 p-4 transition hover:-translate-y-0.5 hover:border-amber-500/35">
                   <div className="flex items-center justify-between text-slate-400">
                     <span className="text-xs">Logistics & Staging</span>
                     <Warehouse className="h-4 w-4 text-amber-400" />
@@ -687,51 +804,68 @@ export default function App() {
                 </div>
               </div>
 
-              {/* Active Phase Highlight + Quick Document Access */}
-              <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
-                <div className="space-y-4 rounded-2xl border border-slate-800 bg-[#0b1120]/90 p-5 lg:col-span-7">
-                  <div className="flex items-center justify-between border-b border-slate-800 pb-3">
+              {/* HORIZONTAL SCROLL: SEQUENTIAL MILESTONE RAIL */}
+              <section className="rounded-2xl border border-slate-800 bg-[#0b1120]/90 p-5">
+                <div className="mb-4 flex flex-wrap items-center justify-between gap-2 border-b border-slate-800 pb-3">
+                  <div>
                     <h2 className="text-sm font-bold uppercase tracking-wider text-white">
-                      Sequential Timeline Snapshot
+                      Sequential Phase Track (Horizontal Scroll)
                     </h2>
-                    <button
-                      onClick={() => setActiveTab('roadmap')}
-                      className="text-xs font-semibold text-sky-400 hover:underline"
-                    >
-                      View Full Roadmap →
-                    </button>
+                    <p className="text-[11px] text-slate-400">
+                      Scroll horizontally or use arrows to inspect Phases 01–05
+                    </p>
                   </div>
 
-                  <div className="space-y-3">
-                    {project.phases.map((phase) => (
-                      <div
-                        key={phase.id}
-                        className={`rounded-xl border p-3.5 transition ${
-                          phase.status === 'in-progress'
-                            ? 'border-sky-500/40 bg-sky-500/5'
-                            : phase.status === 'completed'
-                            ? 'border-emerald-500/25 bg-emerald-500/5'
-                            : 'border-slate-800 bg-[#060913]/60'
-                        }`}
-                      >
+                  <div className="flex items-center gap-2">
+                    <button
+                      type="button"
+                      onClick={() => scrollHorizontal(timelineRailRef, 'left')}
+                      className="rounded-lg border border-slate-700 bg-slate-900 p-1.5 text-slate-300 transition hover:border-sky-400/50 hover:text-white"
+                      aria-label="Scroll left"
+                    >
+                      <ChevronLeft className="h-4 w-4" />
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => scrollHorizontal(timelineRailRef, 'right')}
+                      className="rounded-lg border border-slate-700 bg-slate-900 p-1.5 text-slate-300 transition hover:border-sky-400/50 hover:text-white"
+                      aria-label="Scroll right"
+                    >
+                      <ChevronRight className="h-4 w-4" />
+                    </button>
+                    <button
+                      onClick={() => setActiveTab('roadmap')}
+                      className="ml-1 text-xs font-semibold text-sky-400 hover:underline"
+                    >
+                      Full Details →
+                    </button>
+                  </div>
+                </div>
+
+                {/* Horizontal Snap Carousel */}
+                <div
+                  ref={timelineRailRef}
+                  onWheel={(e) => handleHorizontalWheel(e, timelineRailRef)}
+                  className="horizontal-scroll-track flex snap-x snap-mandatory gap-4 overflow-x-auto pb-3"
+                >
+                  {project.phases.map((phase, index) => (
+                    <div
+                      key={phase.id}
+                      className={`group relative flex w-[290px] shrink-0 snap-start flex-col justify-between rounded-2xl border p-4 transition-all duration-300 hover:-translate-y-1 sm:w-[320px] ${
+                        phase.status === 'in-progress'
+                          ? 'border-sky-500/50 bg-gradient-to-b from-sky-500/10 to-[#060913] shadow-[0_0_28px_-10px_rgba(56,189,248,0.5)]'
+                          : phase.status === 'completed'
+                          ? 'border-emerald-500/35 bg-gradient-to-b from-emerald-500/10 to-[#060913]'
+                          : 'border-slate-800 bg-[#060913]/85 hover:border-slate-700'
+                      }`}
+                    >
+                      <div>
                         <div className="flex items-center justify-between gap-2">
-                          <div className="flex items-center gap-2.5">
-                            {phase.status === 'completed' ? (
-                              <CheckCircle2 className="h-4 w-4 shrink-0 text-emerald-400" />
-                            ) : phase.status === 'in-progress' ? (
-                              <CircleDot className="h-4 w-4 shrink-0 animate-pulse text-sky-400" />
-                            ) : (
-                              <Clock className="h-4 w-4 shrink-0 text-slate-500" />
-                            )}
-                            <div>
-                              <span className="font-mono text-[10px] font-bold text-sky-400">
-                                {phase.code} • {phase.period}
-                              </span>
-                              <p className="text-xs font-semibold text-white">{phase.title}</p>
-                            </div>
-                          </div>
+                          <span className="font-mono text-[10px] font-bold text-sky-400">
+                            {phase.code} • {phase.period}
+                          </span>
                           <span
-                            className={`shrink-0 rounded-full px-2.5 py-0.5 font-mono text-[10px] font-semibold ${
+                            className={`rounded-full px-2.5 py-0.5 font-mono text-[10px] font-semibold ${
                               phase.status === 'completed'
                                 ? 'bg-emerald-500/15 text-emerald-300'
                                 : phase.status === 'in-progress'
@@ -743,74 +877,102 @@ export default function App() {
                               ? 'Completed'
                               : phase.status === 'in-progress'
                               ? 'In Progress'
-                              : 'Scheduled'}
+                              : 'Upcoming'}
                           </span>
                         </div>
+
+                        <h3 className="mt-2.5 text-sm font-bold text-white">{phase.title}</h3>
+                        <p className="mt-2 line-clamp-3 text-xs leading-relaxed text-slate-400">
+                          {phase.summary}
+                        </p>
                       </div>
-                    ))}
+
+                      <div className="mt-4 border-t border-slate-800/80 pt-3">
+                        <div className="flex items-center justify-between font-mono text-[10px]">
+                          <span className="text-slate-400">Stage Progress</span>
+                          <span className="font-bold text-sky-300">{phase.progress}%</span>
+                        </div>
+                        <div className="mt-1.5 h-1.5 w-full overflow-hidden rounded-full bg-slate-800">
+                          <div
+                            className={`h-full rounded-full ${
+                              phase.status === 'completed'
+                                ? 'bg-emerald-400'
+                                : 'bg-gradient-to-r from-blue-500 to-sky-400'
+                            }`}
+                            style={{ width: `${phase.progress}%` }}
+                          />
+                        </div>
+                        {index < project.phases.length - 1 && (
+                          <div className="mt-2.5 flex items-center justify-end gap-1 font-mono text-[10px] text-slate-500">
+                            <span>Next: PHASE 0{index + 2}</span>
+                            <ArrowRight className="h-3 w-3" />
+                          </div>
+                        )}
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </section>
+
+              {/* Stakeholders & Quick Docs */}
+              <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
+                <div className="rounded-2xl border border-slate-800 bg-[#0b1120]/90 p-5 lg:col-span-5">
+                  <h2 className="border-b border-slate-800 pb-3 text-sm font-bold uppercase tracking-wider text-white">
+                    Project Stakeholders
+                  </h2>
+                  <div className="mt-3 space-y-3 text-xs">
+                    <div className="rounded-xl border border-slate-800 bg-[#060913]/70 p-3">
+                      <span className="font-mono text-[10px] uppercase text-sky-400">
+                        Client Representatives
+                      </span>
+                      {project.picClient.map((p, idx) => (
+                        <div key={idx} className="mt-1.5 flex items-center justify-between">
+                          <span className="font-semibold text-white">{p.name}</span>
+                          <span className="text-[11px] text-slate-400">{p.role}</span>
+                        </div>
+                      ))}
+                    </div>
+                    <div className="rounded-xl border border-slate-800 bg-[#060913]/70 p-3">
+                      <span className="font-mono text-[10px] uppercase text-sky-400">
+                        System Integrator Execution
+                      </span>
+                      <div className="mt-1.5 flex items-center justify-between">
+                        <span className="font-semibold text-white">{project.contractor}</span>
+                        <span className="text-[11px] text-slate-400">4–6 Field Engineers</span>
+                      </div>
+                    </div>
                   </div>
                 </div>
 
-                {/* Stakeholders & Quick Docs */}
-                <div className="space-y-4 lg:col-span-5">
-                  <div className="rounded-2xl border border-slate-800 bg-[#0b1120]/90 p-5">
-                    <h2 className="border-b border-slate-800 pb-3 text-sm font-bold uppercase tracking-wider text-white">
-                      Project Stakeholders
+                <div className="rounded-2xl border border-slate-800 bg-[#0b1120]/90 p-5 lg:col-span-7">
+                  <div className="flex items-center justify-between border-b border-slate-800 pb-3">
+                    <h2 className="text-sm font-bold uppercase tracking-wider text-white">
+                      Verified Project Files (/public/docs)
                     </h2>
-                    <div className="mt-3 space-y-3 text-xs">
-                      <div className="rounded-xl border border-slate-800 bg-[#060913]/70 p-3">
-                        <span className="font-mono text-[10px] uppercase text-sky-400">
-                          Client Representatives
-                        </span>
-                        {project.picClient.map((p, idx) => (
-                          <div key={idx} className="mt-1.5 flex items-center justify-between">
-                            <span className="font-semibold text-white">{p.name}</span>
-                            <span className="text-[11px] text-slate-400">{p.role}</span>
-                          </div>
-                        ))}
-                      </div>
-                      <div className="rounded-xl border border-slate-800 bg-[#060913]/70 p-3">
-                        <span className="font-mono text-[10px] uppercase text-sky-400">
-                          System Integrator Execution
-                        </span>
-                        <div className="mt-1.5 flex items-center justify-between">
-                          <span className="font-semibold text-white">{project.contractor}</span>
-                          <span className="text-[11px] text-slate-400">4–6 Field Engineers</span>
-                        </div>
-                      </div>
-                    </div>
+                    <button
+                      onClick={() => setActiveTab('documents')}
+                      className="text-xs font-semibold text-sky-400 hover:underline"
+                    >
+                      All Files →
+                    </button>
                   </div>
-
-                  <div className="rounded-2xl border border-slate-800 bg-[#0b1120]/90 p-5">
-                    <div className="flex items-center justify-between border-b border-slate-800 pb-3">
-                      <h2 className="text-sm font-bold uppercase tracking-wider text-white">
-                        Key Project Files
-                      </h2>
-                      <button
-                        onClick={() => setActiveTab('documents')}
-                        className="text-xs font-semibold text-sky-400 hover:underline"
+                  <div className="mt-3 grid grid-cols-1 gap-2.5 sm:grid-cols-2">
+                    {project.documents.map((doc) => (
+                      <a
+                        key={doc.id}
+                        href={doc.fileUrl}
+                        target="_blank"
+                        rel="noreferrer"
+                        onClick={() => triggerToast(`Opening ${doc.fileName}...`)}
+                        className="flex items-center justify-between rounded-xl border border-slate-800 bg-[#060913]/80 px-3.5 py-2.5 text-xs transition hover:border-sky-500/40"
                       >
-                        All Files →
-                      </button>
-                    </div>
-                    <div className="mt-3 space-y-2">
-                      {project.documents.slice(0, 3).map((doc) => (
-                        <a
-                          key={doc.id}
-                          href={doc.fileUrl}
-                          target="_blank"
-                          rel="noreferrer"
-                          onClick={() => triggerToast(`Opening ${doc.fileName}...`)}
-                          className="flex items-center justify-between rounded-xl border border-slate-800 bg-[#060913]/80 px-3.5 py-2.5 text-xs transition hover:border-sky-500/40"
-                        >
-                          <div className="min-w-0 pr-2">
-                            <p className="truncate font-semibold text-white">{doc.title}</p>
-                            <p className="font-mono text-[10px] text-slate-400">{doc.refNo}</p>
-                          </div>
-                          <ExternalLink className="h-3.5 w-3.5 shrink-0 text-sky-400" />
-                        </a>
-                      ))}
-                    </div>
+                        <div className="min-w-0 pr-2">
+                          <p className="truncate font-semibold text-white">{doc.title}</p>
+                          <p className="font-mono text-[10px] text-slate-400">{doc.refNo}</p>
+                        </div>
+                        <ExternalLink className="h-3.5 w-3.5 shrink-0 text-sky-400" />
+                      </a>
+                    ))}
                   </div>
                 </div>
               </div>
@@ -902,69 +1064,177 @@ export default function App() {
           )}
 
           {/* ================================================================
-              TAB 3: HARDWARE & INDENT TRACKER
+              TAB 3: HARDWARE & INDENT TRACKER (HORIZONTAL CARDS + TABLE)
              ================================================================ */}
           {activeTab === 'procurement' && (
             <div className="space-y-4">
-              <div>
-                <h2 className="text-lg font-bold text-white">
-                  Hardware Procurement & Distributor Lead-Time Tracker
-                </h2>
-                <p className="text-xs text-slate-400">
-                  Live status of ordered equipment across rapid, medium, and factory-indent lead-time tiers.
-                </p>
-              </div>
+              <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
+                <div>
+                  <h2 className="text-lg font-bold text-white">
+                    Hardware Procurement & Distributor Lead-Time Tracker
+                  </h2>
+                  <p className="text-xs text-slate-400">
+                    Swipe horizontally across hardware packages or switch to full table view.
+                  </p>
+                </div>
 
-              <div className="overflow-hidden rounded-2xl border border-slate-800 bg-[#0b1120]/90 shadow-xl">
-                <div className="overflow-x-auto">
-                  <table className="w-full min-w-[780px] border-collapse text-left text-xs">
-                    <thead>
-                      <tr className="border-b border-slate-800 bg-[#060913] font-mono text-[10px] uppercase tracking-wider text-slate-400">
-                        <th className="px-4 py-3.5">Code</th>
-                        <th className="px-4 py-3.5">Equipment / Infrastructure Item</th>
-                        <th className="px-4 py-3.5">Category</th>
-                        <th className="px-4 py-3.5">Lead-Time Tier</th>
-                        <th className="px-4 py-3.5">Current Fulfillment Status</th>
-                      </tr>
-                    </thead>
-                    <tbody>
-                      {project.procurementItems.map((hw) => (
-                        <tr
-                          key={hw.id}
-                          className="border-b border-slate-800/60 last:border-0 hover:bg-blue-500/[0.04]"
-                        >
-                          <td className="px-4 py-3.5 font-mono font-bold text-sky-400">{hw.id}</td>
-                          <td className="px-4 py-3.5 font-semibold text-white">{hw.item}</td>
-                          <td className="px-4 py-3.5 text-slate-400">{hw.category}</td>
-                          <td className="px-4 py-3.5 font-mono text-slate-300">{hw.tier}</td>
-                          <td className="px-4 py-3.5">
-                            <span
-                              className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-[11px] font-semibold ${
-                                hw.badge === 'emerald'
-                                  ? 'border-emerald-500/35 bg-emerald-500/15 text-emerald-300'
-                                  : hw.badge === 'sky'
-                                  ? 'border-sky-500/35 bg-sky-500/15 text-sky-300'
-                                  : 'border-amber-500/35 bg-amber-500/15 text-amber-300'
-                              }`}
-                            >
-                              <span
-                                className={`h-1.5 w-1.5 rounded-full ${
-                                  hw.badge === 'emerald'
-                                    ? 'bg-emerald-400'
-                                    : hw.badge === 'sky'
-                                    ? 'bg-sky-400'
-                                    : 'bg-amber-400'
-                                }`}
-                              />
-                              {hw.status}
-                            </span>
-                          </td>
-                        </tr>
-                      ))}
-                    </tbody>
-                  </table>
+                {/* View Mode Toggle + Horizontal Scroll Controls */}
+                <div className="flex items-center gap-2">
+                  {hardwareViewMode === 'horizontal' && (
+                    <div className="flex items-center gap-1">
+                      <button
+                        type="button"
+                        onClick={() => scrollHorizontal(hardwareRailRef, 'left')}
+                        className="rounded-lg border border-slate-700 bg-slate-900 p-1.5 text-slate-300 transition hover:border-sky-400/50 hover:text-white"
+                        aria-label="Scroll hardware left"
+                      >
+                        <ChevronLeft className="h-4 w-4" />
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => scrollHorizontal(hardwareRailRef, 'right')}
+                        className="rounded-lg border border-slate-700 bg-slate-900 p-1.5 text-slate-300 transition hover:border-sky-400/50 hover:text-white"
+                        aria-label="Scroll hardware right"
+                      >
+                        <ChevronRight className="h-4 w-4" />
+                      </button>
+                    </div>
+                  )}
+
+                  <div className="flex rounded-lg border border-slate-800 bg-[#0b1120] p-0.5 text-xs">
+                    <button
+                      type="button"
+                      onClick={() => setHardwareViewMode('horizontal')}
+                      className={`inline-flex items-center gap-1.5 rounded-md px-2.5 py-1.5 font-medium transition ${
+                        hardwareViewMode === 'horizontal'
+                          ? 'bg-sky-500/20 text-sky-300'
+                          : 'text-slate-400 hover:text-white'
+                      }`}
+                    >
+                      <LayoutGrid className="h-3.5 w-3.5" /> Cards
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setHardwareViewMode('table')}
+                      className={`inline-flex items-center gap-1.5 rounded-md px-2.5 py-1.5 font-medium transition ${
+                        hardwareViewMode === 'table'
+                          ? 'bg-sky-500/20 text-sky-300'
+                          : 'text-slate-400 hover:text-white'
+                      }`}
+                    >
+                      <TableIcon className="h-3.5 w-3.5" /> Table
+                    </button>
+                  </div>
                 </div>
               </div>
+
+              {hardwareViewMode === 'horizontal' ? (
+                <div
+                  ref={hardwareRailRef}
+                  onWheel={(e) => handleHorizontalWheel(e, hardwareRailRef)}
+                  className="horizontal-scroll-track flex snap-x snap-mandatory gap-4 overflow-x-auto pb-3"
+                >
+                  {project.procurementItems.map((hw) => (
+                    <div
+                      key={hw.id}
+                      className="flex w-[295px] shrink-0 snap-start flex-col justify-between rounded-2xl border border-slate-800 bg-[#0b1120]/95 p-5 transition duration-300 hover:-translate-y-1 hover:border-sky-500/45 sm:w-[320px]"
+                    >
+                      <div>
+                        <div className="flex items-center justify-between">
+                          <span className="rounded bg-blue-500/15 px-2 py-0.5 font-mono text-[10px] font-bold text-sky-300">
+                            {hw.id}
+                          </span>
+                          <span className="font-mono text-[11px] text-slate-400">{hw.category}</span>
+                        </div>
+                        <h3 className="mt-3 text-sm font-bold leading-snug text-white">
+                          {hw.item}
+                        </h3>
+                      </div>
+
+                      <div className="mt-5 space-y-2.5 border-t border-slate-800 pt-3.5 text-xs">
+                        <div className="flex items-center justify-between">
+                          <span className="text-slate-400">Lead-Time Tier</span>
+                          <span className="font-mono font-semibold text-slate-200">{hw.tier}</span>
+                        </div>
+                        <div className="flex items-center justify-between">
+                          <span className="text-slate-400">Status</span>
+                          <span
+                            className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-[10px] font-semibold ${
+                              hw.badge === 'emerald'
+                                ? 'border-emerald-500/35 bg-emerald-500/15 text-emerald-300'
+                                : hw.badge === 'sky'
+                                ? 'border-sky-500/35 bg-sky-500/15 text-sky-300'
+                                : 'border-amber-500/35 bg-amber-500/15 text-amber-300'
+                            }`}
+                          >
+                            <span
+                              className={`h-1.5 w-1.5 rounded-full ${
+                                hw.badge === 'emerald'
+                                  ? 'bg-emerald-400'
+                                  : hw.badge === 'sky'
+                                  ? 'bg-sky-400'
+                                  : 'bg-amber-400'
+                              }`}
+                            />
+                            {hw.status}
+                          </span>
+                        </div>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              ) : (
+                <div className="overflow-hidden rounded-2xl border border-slate-800 bg-[#0b1120]/90 shadow-xl">
+                  <div className="overflow-x-auto">
+                    <table className="w-full min-w-[780px] border-collapse text-left text-xs">
+                      <thead>
+                        <tr className="border-b border-slate-800 bg-[#060913] font-mono text-[10px] uppercase tracking-wider text-slate-400">
+                          <th className="px-4 py-3.5">Code</th>
+                          <th className="px-4 py-3.5">Equipment / Infrastructure Item</th>
+                          <th className="px-4 py-3.5">Category</th>
+                          <th className="px-4 py-3.5">Lead-Time Tier</th>
+                          <th className="px-4 py-3.5">Current Fulfillment Status</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        {project.procurementItems.map((hw) => (
+                          <tr
+                            key={hw.id}
+                            className="border-b border-slate-800/60 last:border-0 hover:bg-blue-500/[0.04]"
+                          >
+                            <td className="px-4 py-3.5 font-mono font-bold text-sky-400">{hw.id}</td>
+                            <td className="px-4 py-3.5 font-semibold text-white">{hw.item}</td>
+                            <td className="px-4 py-3.5 text-slate-400">{hw.category}</td>
+                            <td className="px-4 py-3.5 font-mono text-slate-300">{hw.tier}</td>
+                            <td className="px-4 py-3.5">
+                              <span
+                                className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-[11px] font-semibold ${
+                                  hw.badge === 'emerald'
+                                    ? 'border-emerald-500/35 bg-emerald-500/15 text-emerald-300'
+                                    : hw.badge === 'sky'
+                                    ? 'border-sky-500/35 bg-sky-500/15 text-sky-300'
+                                    : 'border-amber-500/35 bg-amber-500/15 text-amber-300'
+                                }`}
+                              >
+                                <span
+                                  className={`h-1.5 w-1.5 rounded-full ${
+                                    hw.badge === 'emerald'
+                                      ? 'bg-emerald-400'
+                                      : hw.badge === 'sky'
+                                      ? 'bg-sky-400'
+                                      : 'bg-amber-400'
+                                  }`}
+                                />
+                                {hw.status}
+                              </span>
+                            </td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
+                </div>
+              )}
 
               <div className="rounded-xl border border-blue-500/25 bg-blue-500/5 p-4 text-xs text-slate-300">
                 <strong className="text-sky-300">Logistics & Staging Policy:</strong> Ready-stock
@@ -1001,7 +1271,7 @@ export default function App() {
                       onClick={() => setDocFilter(cat)}
                       className={`rounded-lg px-3 py-1.5 text-xs font-medium transition ${
                         docFilter === cat
-                          ? 'bg-sky-500/20 text-sky-300 border border-sky-500/40'
+                          ? 'border border-sky-500/40 bg-sky-500/20 text-sky-300'
                           : 'border border-slate-800 bg-[#0b1120] text-slate-400 hover:text-white'
                       }`}
                     >
@@ -1015,7 +1285,7 @@ export default function App() {
                 {filteredDocs.map((doc) => (
                   <div
                     key={doc.id}
-                    className="flex flex-col justify-between rounded-2xl border border-slate-800 bg-[#0b1120]/90 p-5 transition hover:border-sky-500/40"
+                    className="flex flex-col justify-between rounded-2xl border border-slate-800 bg-[#0b1120]/90 p-5 transition hover:-translate-y-0.5 hover:border-sky-500/40"
                   >
                     <div>
                       <div className="flex items-center justify-between gap-2">
@@ -1025,8 +1295,8 @@ export default function App() {
                         <span
                           className={`rounded-full px-2.5 py-0.5 font-mono text-[10px] font-semibold ${
                             doc.status === 'Paid' || doc.status === 'Approved' || doc.status === 'Verified'
-                              ? 'bg-emerald-500/15 text-emerald-300 border border-emerald-500/30'
-                              : 'bg-sky-500/15 text-sky-300 border border-sky-500/30'
+                              ? 'border border-emerald-500/30 bg-emerald-500/15 text-emerald-300'
+                              : 'border border-sky-500/30 bg-sky-500/15 text-sky-300'
                           }`}
                         >
                           {doc.status}
