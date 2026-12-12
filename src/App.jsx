@@ -31,7 +31,8 @@ import {
   Info,
   Award,
   Layers,
-  Shield
+  Shield,
+  BarChart3
 } from 'lucide-react';
 
 // ============================================================================
@@ -46,7 +47,7 @@ const CLIENT_CREDENTIALS = {
 // 2. EDITABLE PROCUREMENT ITEMS (PO Ref: Q-0146 / Q-0138)
 // HOW TO UPDATE WHEN ITEMS DELIVER:
 // Change `delivered: false` -> `delivered: true` and `eta: 'Delivered'`.
-// The progress bar and item counters update automatically!
+// The progress bar, chart, and item counters update automatically!
 // ============================================================================
 const TIER_1_RAPID_ITEMS = [
   {
@@ -469,6 +470,11 @@ export default function App() {
   const totalItemsCount = allProcurementItems.length;
   const procurementProgress = Math.round((deliveredCount / totalItemsCount) * 100);
 
+  const tier1Delivered = TIER_1_RAPID_ITEMS.filter((i) => i.delivered).length;
+  const tier1Pct = Math.round((tier1Delivered / TIER_1_RAPID_ITEMS.length) * 100);
+  const tier2Delivered = TIER_2_LONG_ITEMS.filter((i) => i.delivered).length;
+  const tier2Pct = Math.round((tier2Delivered / TIER_2_LONG_ITEMS.length) * 100);
+
   // Build Activities List dynamically so progress updates automatically
   const ACTIVITIES = [
     {
@@ -617,7 +623,7 @@ export default function App() {
   // ==========================================================================
   if (!isAuthenticated) {
     return (
-      <div className="relative flex min-h-screen flex-col justify-between overflow-x-hidden bg-[#050811] text-white">
+      <div className="relative flex min-h-screen flex-col justify-between overflow-x-hidden bg-[#060911] text-white">
         {/* Subtle Parallax Dark-Blue Grid & Depth */}
         <div className="pointer-events-none fixed inset-0 overflow-hidden">
           <div
@@ -637,7 +643,7 @@ export default function App() {
             }}
           />
           <div
-            className="absolute -inset-12 opacity-[0.06]"
+            className="absolute -inset-12 opacity-[0.05]"
             style={{
               backgroundImage:
                 'linear-gradient(to right, #3b82f6 1px, transparent 1px), linear-gradient(to bottom, #3b82f6 1px, transparent 1px)',
@@ -675,7 +681,7 @@ export default function App() {
             className="space-y-5 lg:col-span-7"
             style={{ transform: `translate3d(0, ${scrollY * -0.05}px, 0)` }}
           >
-            <div className="inline-flex items-center gap-2 rounded-full border border-[#1e3a8a] bg-[#0a1124] px-3.5 py-1 font-mono text-[11px] uppercase tracking-wider text-slate-200">
+            <div className="inline-flex items-center gap-2 rounded-full border border-[#1e3a8a] bg-[#0b1226] px-3.5 py-1 font-mono text-[11px] uppercase tracking-wider text-slate-200">
               <span className="h-1.5 w-1.5 rounded-full bg-white" />
               Verified Client Workspace
             </div>
@@ -699,15 +705,15 @@ export default function App() {
               }px, 0)`,
             }}
           >
-            <div className="rounded-2xl border border-[#1e3a8a]/80 bg-[#0a0f1d]/95 p-6 shadow-[0_24px_60px_-15px_rgba(0,0,0,0.95)] sm:p-8">
-              <div className="mb-6 flex items-center justify-between border-b border-[#172554] pb-4">
+            <div className="rounded-2xl border border-[#1e293b] bg-[#10141d] p-6 shadow-[0_24px_60px_-15px_rgba(0,0,0,0.95)] sm:p-8">
+              <div className="mb-6 flex items-center justify-between border-b border-[#1e293b] pb-4">
                 <div>
                   <h2 className="text-lg font-bold text-white">Client Sign In</h2>
                   <p className="mt-0.5 text-xs text-slate-400">
                     Enter your Client ID and Access Password
                   </p>
                 </div>
-                <div className="flex h-10 w-10 items-center justify-center rounded-xl border border-[#1e3a8a] bg-[#0f172a] text-white">
+                <div className="flex h-10 w-10 items-center justify-center rounded-xl border border-[#1e3a8a] bg-[#0b132b] text-white">
                   <Lock className="h-5 w-5" />
                 </div>
               </div>
@@ -723,7 +729,7 @@ export default function App() {
                       onChange={(e) => setUsernameInput(e.target.value)}
                       placeholder="Enter Client ID"
                       required
-                      className="w-full rounded-xl border border-[#1e293b] bg-[#050811] py-2.5 pl-9 pr-3 text-sm text-white placeholder-slate-500 focus:border-[#3b82f6] focus:outline-none"
+                      className="w-full rounded-xl border border-[#1e293b] bg-[#080b12] py-2.5 pl-9 pr-3 text-sm text-white placeholder-slate-500 focus:border-[#3b82f6] focus:outline-none"
                     />
                   </div>
                 </div>
@@ -740,7 +746,7 @@ export default function App() {
                       onChange={(e) => setPasswordInput(e.target.value)}
                       placeholder="••••••••••••"
                       required
-                      className="w-full rounded-xl border border-[#1e293b] bg-[#050811] py-2.5 pl-9 pr-10 text-sm text-white placeholder-slate-500 focus:border-[#3b82f6] focus:outline-none"
+                      className="w-full rounded-xl border border-[#1e293b] bg-[#080b12] py-2.5 pl-9 pr-10 text-sm text-white placeholder-slate-500 focus:border-[#3b82f6] focus:outline-none"
                     />
                     <button
                       type="button"
@@ -754,7 +760,7 @@ export default function App() {
                 </div>
 
                 {loginError && (
-                  <div className="flex items-center gap-2 rounded-lg border border-white/25 bg-[#111827] px-3 py-2 text-xs text-white">
+                  <div className="flex items-center gap-2 rounded-lg border border-white/25 bg-[#0b132b] px-3 py-2 text-xs text-white">
                     <AlertCircle className="h-4 w-4 shrink-0 text-[#60a5fa]" />
                     <span>{loginError}</span>
                   </div>
@@ -773,7 +779,7 @@ export default function App() {
         </main>
 
         {/* Footer */}
-        <footer className="relative z-10 border-t border-[#172554]/70 py-4 text-center">
+        <footer className="relative z-10 border-t border-[#1e293b]/70 py-4 text-center">
           <p className="font-mono text-[11px] uppercase tracking-[0.2em] text-slate-500">
             Powered by <span className="font-semibold text-white">PT. Atras Teknologi Inovatif</span>
           </p>
@@ -783,24 +789,33 @@ export default function App() {
   }
 
   // ==========================================================================
-  // 2. AUTHENTICATED CLIENT PORTAL (BLACK, WHITE & DARK BLUE)
+  // 2. AUTHENTICATED CLIENT PORTAL (CRISP DARK DASHBOARD VIBE: BLACK, WHITE & DARK BLUE)
   // ==========================================================================
+  const chartWorkstreams = [
+    { label: 'Jul 29 Benchmark', value: 100, tag: '100% Done' },
+    { label: 'Sep 30 Fluke Audit', value: 100, tag: '100% Done' },
+    { label: 'Tier 1 Rapid Rack/UPS', value: tier1Pct, tag: `${tier1Delivered}/${TIER_1_RAPID_ITEMS.length}` },
+    { label: 'Tier 2 Indent Devices', value: tier2Pct, tag: `${tier2Delivered}/${TIER_2_LONG_ITEMS.length}` },
+    { label: 'Electrical & Tray', value: 0, tag: 'Awaiting PO' },
+    { label: 'FCU Server AC', value: 0, tag: 'Awaiting PO' },
+  ];
+
   return (
-    <div className="relative flex min-h-screen flex-col overflow-x-hidden bg-[#050811] text-white">
+    <div className="relative flex min-h-screen flex-col overflow-x-hidden bg-[#060911] text-white">
       {/* Subtle Parallax Background Depth */}
       <div className="pointer-events-none fixed inset-0 overflow-hidden">
         <div
-          className="absolute right-[-10%] top-[-10%] h-[26rem] w-[26rem] rounded-full bg-[#172554]/30 blur-[130px]"
+          className="absolute right-[-10%] top-[-10%] h-[26rem] w-[26rem] rounded-full bg-[#172554]/25 blur-[130px]"
           style={{ transform: `translate3d(0, ${scrollY * 0.14}px, 0)` }}
         />
         <div
-          className="absolute bottom-[-12%] left-[-6%] h-[24rem] w-[24rem] rounded-full bg-[#1e3a8a]/25 blur-[130px]"
+          className="absolute bottom-[-12%] left-[-6%] h-[24rem] w-[24rem] rounded-full bg-[#1e3a8a]/20 blur-[130px]"
           style={{ transform: `translate3d(0, ${scrollY * -0.1}px, 0)` }}
         />
       </div>
 
       {/* Top Header */}
-      <header className="sticky top-0 z-30 border-b border-[#172554] bg-[#050811]/90 backdrop-blur-xl">
+      <header className="sticky top-0 z-30 border-b border-[#1e293b] bg-[#060911]/90 backdrop-blur-xl">
         <div className="mx-auto flex h-16 max-w-7xl items-center justify-between px-4 sm:px-6">
           <div className="flex items-center gap-3.5">
             <div className="flex h-9 items-center justify-center rounded-lg border border-[#1e3a8a] bg-white px-2.5 py-1">
@@ -821,13 +836,13 @@ export default function App() {
           </div>
 
           <div className="flex items-center gap-3">
-            <span className="hidden items-center gap-2 rounded-full border border-[#1e3a8a] bg-[#0a1124] px-3 py-1 font-mono text-[10px] uppercase tracking-wider text-white sm:inline-flex">
+            <span className="hidden items-center gap-2 rounded-full border border-[#1e3a8a] bg-[#0b132b] px-3 py-1 font-mono text-[10px] uppercase tracking-wider text-white sm:inline-flex">
               <span className="h-1.5 w-1.5 rounded-full bg-white" />
               Live Project Space
             </span>
             <button
               onClick={handleLogout}
-              className="flex items-center gap-1.5 rounded-lg border border-[#1e293b] bg-[#0a0f1d] px-3 py-2 text-xs font-medium text-slate-300 transition hover:border-white/50 hover:text-white"
+              className="flex items-center gap-1.5 rounded-lg border border-[#1e293b] bg-[#10141d] px-3 py-2 text-xs font-medium text-slate-300 transition hover:border-white/50 hover:text-white"
             >
               <LogOut className="h-3.5 w-3.5" />
               <span>Sign Out</span>
@@ -852,8 +867,8 @@ export default function App() {
                   }}
                   className={`flex shrink-0 items-center gap-3 rounded-xl px-3.5 py-3 text-left text-xs font-medium transition-all ${
                     isActive
-                      ? 'border border-[#2563eb] bg-[#0f172a] font-semibold text-white'
-                      : 'border border-transparent text-slate-400 hover:bg-[#0a0f1d] hover:text-white'
+                      ? 'border border-[#2563eb] bg-[#0b132b] font-semibold text-white'
+                      : 'border border-transparent text-slate-400 hover:bg-[#10141d] hover:text-white'
                   }`}
                 >
                   <Icon className={`h-4 w-4 ${isActive ? 'text-[#60a5fa]' : 'text-slate-500'}`} />
@@ -864,7 +879,7 @@ export default function App() {
           </nav>
 
           {/* Project Lead Quick Contact */}
-          <div className="mt-auto hidden rounded-2xl border border-[#172554] bg-[#0a0f1d] p-4 lg:block">
+          <div className="mt-auto hidden rounded-2xl border border-[#1e293b] bg-[#10141d] p-4 lg:block">
             <p className="font-mono text-[10px] uppercase tracking-wider text-[#60a5fa]">
               Appointed Project Lead
             </p>
@@ -874,7 +889,7 @@ export default function App() {
             <p className="text-[11px] text-slate-400">
               {CLIENT_INFO.contractorInfo.company}
             </p>
-            <div className="mt-3 space-y-1.5 border-t border-[#172554] pt-3 font-mono text-[11px] text-slate-300">
+            <div className="mt-3 space-y-1.5 border-t border-[#1e293b] pt-3 font-mono text-[11px] text-slate-300">
               <a
                 href={CLIENT_INFO.contractorInfo.whatsappUrl}
                 target="_blank"
@@ -904,15 +919,15 @@ export default function App() {
           {activeNav === 'home' && (
             <div className="space-y-6">
               {/* Parallax Welcome & Thank You Hero */}
-              <section className="relative overflow-hidden rounded-2xl border border-[#1e3a8a]/80 bg-gradient-to-br from-[#0d1630] via-[#090e1d] to-[#050811] p-6 sm:p-8">
+              <section className="relative overflow-hidden rounded-2xl border border-[#1e3a8a]/70 bg-gradient-to-br from-[#0e1936] via-[#10141d] to-[#0a0d14] p-6 sm:p-8">
                 <div
-                  className="pointer-events-none absolute -right-12 -top-12 h-52 w-52 rounded-full bg-[#1e3a8a]/30 blur-3xl"
+                  className="pointer-events-none absolute -right-12 -top-12 h-52 w-52 rounded-full bg-[#1e3a8a]/25 blur-3xl"
                   style={{
                     transform: `translate3d(${mouseOffset.x * -14}px, ${scrollY * 0.15}px, 0)`,
                   }}
                 />
                 <div className="relative z-10 space-y-4">
-                  <div className="inline-flex items-center gap-2 rounded-full border border-[#1e3a8a] bg-[#0a1124] px-3.5 py-1 font-mono text-[10px] uppercase tracking-widest text-slate-200">
+                  <div className="inline-flex items-center gap-2 rounded-full border border-[#1e3a8a] bg-[#0b132b] px-3.5 py-1 font-mono text-[10px] uppercase tracking-widest text-slate-200">
                     <span className="h-1.5 w-1.5 rounded-full bg-white" />
                     PT Believe Music Indonesia • Dedicated Workspace
                   </div>
@@ -941,7 +956,7 @@ export default function App() {
                     </button>
                     <button
                       onClick={() => setActiveNav('documents')}
-                      className="inline-flex items-center gap-2 rounded-xl border border-[#1e3a8a] bg-[#0a0f1d] px-4 py-2.5 text-xs font-semibold text-slate-200 transition hover:border-white hover:text-white"
+                      className="inline-flex items-center gap-2 rounded-xl border border-[#1e3a8a] bg-[#0b132b] px-4 py-2.5 text-xs font-semibold text-slate-200 transition hover:border-white hover:text-white"
                     >
                       <span>Open Invoice & Documents</span>
                     </button>
@@ -949,96 +964,156 @@ export default function App() {
                 </div>
               </section>
 
-              {/* Quick Live Summary Cards */}
-              <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
-                <div className="rounded-2xl border border-[#172554] bg-[#0a0f1d] p-5">
-                  <p className="font-mono text-[10px] uppercase tracking-wider text-slate-400">
-                    Completed Assessments
-                  </p>
-                  <p className="mt-2 text-2xl font-extrabold text-white">2 / 2 Done</p>
-                  <p className="mt-1 text-xs text-slate-400">
-                    Jul 29 Benchmark & Sep 30 Fluke DSX-8000 Test (100%)
-                  </p>
-                </div>
-
-                <div className="rounded-2xl border border-[#172554] bg-[#0a0f1d] p-5">
-                  <p className="font-mono text-[10px] uppercase tracking-wider text-slate-400">
-                    Hardware & UPS Delivery (50% DP Paid)
-                  </p>
-                  <p className="mt-2 text-2xl font-extrabold text-white">
-                    {deliveredCount} / {totalItemsCount} Items
-                  </p>
-                  <div className="mt-2 h-1.5 w-full overflow-hidden rounded-full bg-[#111c33]">
-                    <div
-                      className="h-full rounded-full bg-white transition-all duration-500"
-                      style={{ width: `${procurementProgress}%` }}
-                    />
+              {/* 4-Card Summary Row (Clean Dashboard Stat Cards) */}
+              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
+                <div className="rounded-2xl border border-[#1e293b] bg-[#10141d] p-4">
+                  <div className="flex items-center justify-between">
+                    <span className="font-mono text-[10px] uppercase tracking-wider text-slate-400">
+                      Assessments
+                    </span>
+                    <CheckCircle2 className="h-4 w-4 text-[#60a5fa]" />
                   </div>
-                  <p className="mt-1.5 font-mono text-[10px] text-[#60a5fa]">
-                    {procurementProgress}% Delivered • Remainder in Indent
+                  <p className="mt-2.5 text-2xl font-extrabold text-white">2 / 2</p>
+                  <p className="mt-1 font-mono text-[11px] text-white">100% Completed</p>
+                </div>
+
+                <div className="rounded-2xl border border-[#1e293b] bg-[#10141d] p-4">
+                  <div className="flex items-center justify-between">
+                    <span className="font-mono text-[10px] uppercase tracking-wider text-slate-400">
+                      Items Delivered
+                    </span>
+                    <Package className="h-4 w-4 text-[#60a5fa]" />
+                  </div>
+                  <p className="mt-2.5 text-2xl font-extrabold text-white">
+                    {deliveredCount} / {totalItemsCount}
+                  </p>
+                  <p className="mt-1 font-mono text-[11px] text-[#60a5fa]">
+                    {procurementProgress}% of Invoiced List
                   </p>
                 </div>
 
-                <div className="rounded-2xl border border-[#172554] bg-[#0a0f1d] p-5">
-                  <p className="font-mono text-[10px] uppercase tracking-wider text-slate-400">
-                    Site Readiness (Electrical, Tray & FCU)
+                <div className="rounded-2xl border border-[#1e293b] bg-[#10141d] p-4">
+                  <div className="flex items-center justify-between">
+                    <span className="font-mono text-[10px] uppercase tracking-wider text-slate-400">
+                      Hardware & UPS DP
+                    </span>
+                    <FileCheck2 className="h-4 w-4 text-[#60a5fa]" />
+                  </div>
+                  <p className="mt-2.5 text-2xl font-extrabold text-white">50% Paid</p>
+                  <p className="mt-1 font-mono text-[11px] text-slate-400">
+                    PO Q-0146 & Q-0138
                   </p>
-                  <p className="mt-2 text-2xl font-extrabold text-white">Awaiting PO</p>
-                  <p className="mt-1 text-xs text-slate-400">
-                    Pending Believe PO & DP to initiate server room MEP works
+                </div>
+
+                <div className="rounded-2xl border border-[#1e293b] bg-[#10141d] p-4">
+                  <div className="flex items-center justify-between">
+                    <span className="font-mono text-[10px] uppercase tracking-wider text-slate-400">
+                      Electrical, Tray & FCU
+                    </span>
+                    <Wrench className="h-4 w-4 text-[#60a5fa]" />
+                  </div>
+                  <p className="mt-2.5 text-2xl font-extrabold text-white">Pending PO</p>
+                  <p className="mt-1 font-mono text-[11px] text-slate-400">
+                    Awaiting Client PO & DP
                   </p>
                 </div>
               </div>
 
-              {/* Quick Clickable Activity Preview */}
-              <section className="rounded-2xl border border-[#172554] bg-[#0a0f1d] p-5">
-                <div className="mb-4 flex items-center justify-between border-b border-[#172554] pb-3">
-                  <h2 className="font-mono text-xs font-bold uppercase tracking-wider text-white">
-                    Project Workstreams Snapshot (Click Any Activity for Full Details)
-                  </h2>
-                  <button
-                    onClick={() => setActiveNav('activities')}
-                    className="text-xs font-semibold text-[#60a5fa] hover:underline"
-                  >
-                    View All →
-                  </button>
-                </div>
-
-                <div className="space-y-2.5">
-                  {ACTIVITIES.map((act) => (
-                    <button
-                      key={act.id}
-                      type="button"
-                      onClick={() => {
-                        setActiveNav('activities');
-                        setSelectedActivityId(act.id);
-                      }}
-                      className="flex w-full flex-col justify-between gap-3 rounded-xl border border-[#172554] bg-[#070b16] p-4 text-left transition hover:border-[#3b82f6] sm:flex-row sm:items-center"
-                    >
-                      <div className="min-w-0">
-                        <span className="font-mono text-[10px] text-[#60a5fa]">{act.date}</span>
-                        <p className="mt-0.5 text-sm font-bold text-white">{act.title}</p>
+              {/* Visual Progress Chart + Workstream Breakdown Grid */}
+              <div className="grid grid-cols-1 gap-5 lg:grid-cols-12">
+                {/* Visual Workstream Progress Chart */}
+                <section className="flex flex-col justify-between rounded-2xl border border-[#1e293b] bg-[#10141d] p-5 lg:col-span-5">
+                  <div>
+                    <div className="flex items-center justify-between border-b border-[#1e293b] pb-3">
+                      <div>
+                        <h2 className="text-sm font-bold text-white">Workstream Completion</h2>
+                        <p className="text-[11px] text-slate-400">
+                          Live progress across audits, procurement & MEP
+                        </p>
                       </div>
+                      <BarChart3 className="h-4 w-4 text-[#60a5fa]" />
+                    </div>
 
-                      <div className="flex items-center gap-4 sm:w-64">
-                        <div className="flex-1">
-                          <div className="mb-1 flex justify-between font-mono text-[10px]">
-                            <span className="text-slate-400">{act.statusLabel}</span>
-                            <span className="font-bold text-white">{act.progress}%</span>
+                    <div className="mt-5 space-y-3.5">
+                      {chartWorkstreams.map((item) => (
+                        <div key={item.label} className="space-y-1.5">
+                          <div className="flex items-center justify-between text-xs">
+                            <span className="font-medium text-slate-200">{item.label}</span>
+                            <span className="font-mono text-[11px] font-semibold text-white">
+                              {item.tag}
+                            </span>
                           </div>
-                          <div className="h-1.5 w-full overflow-hidden rounded-full bg-[#111c33]">
+                          <div className="h-2 w-full overflow-hidden rounded-full bg-[#080b12]">
                             <div
-                              className="h-full rounded-full bg-white"
-                              style={{ width: `${act.progress}%` }}
+                              className="h-full rounded-full bg-gradient-to-r from-[#1e3a8a] via-[#3b82f6] to-white transition-all duration-500"
+                              style={{ width: `${item.value}%` }}
                             />
                           </div>
                         </div>
-                        <ChevronRight className="h-4 w-4 shrink-0 text-slate-400" />
-                      </div>
+                      ))}
+                    </div>
+                  </div>
+
+                  <div className="mt-5 rounded-xl border border-[#1e3a8a]/60 bg-[#0b132b] px-3.5 py-2.5 font-mono text-[10px] text-slate-300">
+                    Tip: Updating item delivery status in code automatically advances the bars above.
+                  </div>
+                </section>
+
+                {/* Quick Clickable Activity List */}
+                <section className="rounded-2xl border border-[#1e293b] bg-[#10141d] p-5 lg:col-span-7">
+                  <div className="mb-4 flex items-center justify-between border-b border-[#1e293b] pb-3">
+                    <div>
+                      <h2 className="text-sm font-bold text-white">Project Activities</h2>
+                      <p className="text-[11px] text-slate-400">
+                        Click any row to open introduction, status & attached documents
+                      </p>
+                    </div>
+                    <button
+                      onClick={() => setActiveNav('activities')}
+                      className="text-xs font-semibold text-[#60a5fa] hover:underline"
+                    >
+                      All Activities →
                     </button>
-                  ))}
-                </div>
-              </section>
+                  </div>
+
+                  <div className="space-y-2.5">
+                    {ACTIVITIES.map((act) => (
+                      <button
+                        key={act.id}
+                        type="button"
+                        onClick={() => {
+                          setActiveNav('activities');
+                          setSelectedActivityId(act.id);
+                        }}
+                        className="flex w-full flex-col justify-between gap-3 rounded-xl border border-[#1e293b] bg-[#0b0e14] p-3.5 text-left transition hover:border-[#3b82f6] sm:flex-row sm:items-center"
+                      >
+                        <div className="min-w-0">
+                          <span className="font-mono text-[10px] text-[#60a5fa]">{act.date}</span>
+                          <p className="mt-0.5 text-xs font-bold text-white sm:text-sm">
+                            {act.title}
+                          </p>
+                        </div>
+
+                        <div className="flex items-center gap-3 sm:w-52">
+                          <div className="flex-1">
+                            <div className="mb-1 flex justify-between font-mono text-[10px]">
+                              <span className="truncate text-slate-400">{act.statusLabel}</span>
+                              <span className="ml-1 font-bold text-white">{act.progress}%</span>
+                            </div>
+                            <div className="h-1.5 w-full overflow-hidden rounded-full bg-[#111c33]">
+                              <div
+                                className="h-full rounded-full bg-white"
+                                style={{ width: `${act.progress}%` }}
+                              />
+                            </div>
+                          </div>
+                          <ChevronRight className="h-4 w-4 shrink-0 text-slate-400" />
+                        </div>
+                      </button>
+                    ))}
+                  </div>
+                </section>
+              </div>
             </div>
           )}
 
@@ -1056,8 +1131,8 @@ export default function App() {
 
               <div className="grid grid-cols-1 gap-5 lg:grid-cols-2">
                 {/* Believe Music Corporate & Address */}
-                <div className="space-y-4 rounded-2xl border border-[#172554] bg-[#0a0f1d] p-5">
-                  <div className="flex items-center gap-2.5 border-b border-[#172554] pb-3">
+                <div className="space-y-4 rounded-2xl border border-[#1e293b] bg-[#10141d] p-5">
+                  <div className="flex items-center gap-2.5 border-b border-[#1e293b] pb-3">
                     <Building2 className="h-4 w-4 text-[#60a5fa]" />
                     <h2 className="font-mono text-xs font-bold uppercase tracking-wider text-white">
                       Client Organization & Office Address
@@ -1065,7 +1140,7 @@ export default function App() {
                   </div>
 
                   <div className="space-y-3 text-xs">
-                    <div className="rounded-xl border border-[#172554] bg-[#070b16] p-3.5">
+                    <div className="rounded-xl border border-[#1e293b] bg-[#080b12] p-3.5">
                       <span className="font-mono text-[10px] uppercase text-slate-400">
                         Company Name
                       </span>
@@ -1075,7 +1150,7 @@ export default function App() {
                       <p className="mt-0.5 text-slate-400">{CLIENT_INFO.industry}</p>
                     </div>
 
-                    <div className="rounded-xl border border-[#172554] bg-[#070b16] p-3.5">
+                    <div className="rounded-xl border border-[#1e293b] bg-[#080b12] p-3.5">
                       <span className="font-mono text-[10px] uppercase text-slate-400">
                         Deployment Site Address
                       </span>
@@ -1096,8 +1171,8 @@ export default function App() {
                 </div>
 
                 {/* Believe Music PICs */}
-                <div className="space-y-4 rounded-2xl border border-[#172554] bg-[#0a0f1d] p-5">
-                  <div className="flex items-center gap-2.5 border-b border-[#172554] pb-3">
+                <div className="space-y-4 rounded-2xl border border-[#1e293b] bg-[#10141d] p-5">
+                  <div className="flex items-center gap-2.5 border-b border-[#1e293b] pb-3">
                     <User className="h-4 w-4 text-[#60a5fa]" />
                     <h2 className="font-mono text-xs font-bold uppercase tracking-wider text-white">
                       Believe Music Persons in Charge (PIC)
@@ -1108,7 +1183,7 @@ export default function App() {
                     {CLIENT_INFO.clientPics.map((pic, idx) => (
                       <div
                         key={idx}
-                        className="rounded-xl border border-[#172554] bg-[#070b16] p-3.5"
+                        className="rounded-xl border border-[#1e293b] bg-[#080b12] p-3.5"
                       >
                         <p className="text-sm font-bold text-white">{pic.name}</p>
                         <p className="font-mono text-[11px] text-[#60a5fa]">{pic.role}</p>
@@ -1120,8 +1195,8 @@ export default function App() {
               </div>
 
               {/* Project Management (PT Atras Teknologi Inovatif) */}
-              <div className="rounded-2xl border border-[#172554] bg-[#0a0f1d] p-5">
-                <div className="flex items-center gap-2.5 border-b border-[#172554] pb-3">
+              <div className="rounded-2xl border border-[#1e293b] bg-[#10141d] p-5">
+                <div className="flex items-center gap-2.5 border-b border-[#1e293b] pb-3">
                   <ShieldCheck className="h-4 w-4 text-[#60a5fa]" />
                   <h2 className="font-mono text-xs font-bold uppercase tracking-wider text-white">
                     Project Management & System Integrator Team
@@ -1129,7 +1204,7 @@ export default function App() {
                 </div>
 
                 <div className="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-3 text-xs">
-                  <div className="rounded-xl border border-[#172554] bg-[#070b16] p-3.5">
+                  <div className="rounded-xl border border-[#1e293b] bg-[#080b12] p-3.5">
                     <span className="font-mono text-[10px] uppercase text-slate-400">
                       Appointed Contractor
                     </span>
@@ -1139,7 +1214,7 @@ export default function App() {
                     <p className="mt-0.5 text-slate-400">{CLIENT_INFO.contractorInfo.role}</p>
                   </div>
 
-                  <div className="rounded-xl border border-[#172554] bg-[#070b16] p-3.5">
+                  <div className="rounded-xl border border-[#1e293b] bg-[#080b12] p-3.5">
                     <span className="font-mono text-[10px] uppercase text-slate-400">
                       Project Lead & Field Team
                     </span>
@@ -1151,7 +1226,7 @@ export default function App() {
                     </p>
                   </div>
 
-                  <div className="rounded-xl border border-[#172554] bg-[#070b16] p-3.5">
+                  <div className="rounded-xl border border-[#1e293b] bg-[#080b12] p-3.5">
                     <span className="font-mono text-[10px] uppercase text-slate-400">
                       Direct Contact Channels
                     </span>
@@ -1193,16 +1268,16 @@ export default function App() {
                     <div
                       key={act.id}
                       onClick={() => setSelectedActivityId(act.id)}
-                      className="group cursor-pointer rounded-2xl border border-[#172554] bg-[#0a0f1d] p-5 transition hover:border-[#3b82f6]"
+                      className="group cursor-pointer rounded-2xl border border-[#1e293b] bg-[#10141d] p-5 transition hover:border-[#3b82f6]"
                     >
                       <div className="flex flex-col justify-between gap-4 lg:flex-row lg:items-center">
                         <div className="flex items-start gap-4">
-                          <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-[#1e3a8a] bg-[#0f172a] text-white">
+                          <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-[#1e3a8a] bg-[#0b132b] text-white">
                             <Icon className="h-5 w-5 text-[#60a5fa]" />
                           </div>
                           <div>
                             <div className="flex flex-wrap items-center gap-2">
-                              <span className="rounded border border-[#1e3a8a] bg-[#070b16] px-2 py-0.5 font-mono text-[10px] text-[#60a5fa]">
+                              <span className="rounded border border-[#1e3a8a] bg-[#080b12] px-2 py-0.5 font-mono text-[10px] text-[#60a5fa]">
                                 {act.date}
                               </span>
                               <span className="font-mono text-[10px] uppercase text-slate-400">
@@ -1218,12 +1293,12 @@ export default function App() {
                           </div>
                         </div>
 
-                        <div className="flex flex-col gap-2 border-t border-[#172554] pt-3 lg:w-72 lg:border-t-0 lg:pt-0">
+                        <div className="flex flex-col gap-2 border-t border-[#1e293b] pt-3 lg:w-72 lg:border-t-0 lg:pt-0">
                           <div className="flex items-center justify-between font-mono text-[11px]">
                             <span className="text-slate-300">{act.statusLabel}</span>
                             <span className="font-bold text-white">{act.progress}%</span>
                           </div>
-                          <div className="h-2 w-full overflow-hidden rounded-full bg-[#111c33]">
+                          <div className="h-2 w-full overflow-hidden rounded-full bg-[#080b12]">
                             <div
                               className="h-full rounded-full bg-white transition-all duration-500"
                               style={{ width: `${act.progress}%` }}
@@ -1252,21 +1327,21 @@ export default function App() {
               <button
                 type="button"
                 onClick={() => setSelectedActivityId(null)}
-                className="inline-flex items-center gap-2 rounded-xl border border-[#1e3a8a] bg-[#0a0f1d] px-3.5 py-2 text-xs font-semibold text-white transition hover:border-white"
+                className="inline-flex items-center gap-2 rounded-xl border border-[#1e3a8a] bg-[#10141d] px-3.5 py-2 text-xs font-semibold text-white transition hover:border-white"
               >
                 <ArrowLeft className="h-3.5 w-3.5" />
                 <span>Back to All Activities</span>
               </button>
 
               {/* Activity Header & Progress Card */}
-              <section className="rounded-2xl border border-[#1e3a8a] bg-[#0a0f1d] p-6">
+              <section className="rounded-2xl border border-[#1e3a8a] bg-[#10141d] p-6">
                 <div className="flex flex-col justify-between gap-4 lg:flex-row lg:items-center">
                   <div className="space-y-2">
                     <div className="flex flex-wrap items-center gap-2">
-                      <span className="rounded border border-[#1e3a8a] bg-[#070b16] px-2.5 py-0.5 font-mono text-[10px] font-bold text-[#60a5fa]">
+                      <span className="rounded border border-[#1e3a8a] bg-[#080b12] px-2.5 py-0.5 font-mono text-[10px] font-bold text-[#60a5fa]">
                         {selectedActivity.date}
                       </span>
-                      <span className="rounded-full border border-white/25 bg-[#0f172a] px-3 py-0.5 font-mono text-[10px] font-semibold text-white">
+                      <span className="rounded-full border border-white/25 bg-[#0b132b] px-3 py-0.5 font-mono text-[10px] font-semibold text-white">
                         {selectedActivity.isDone ? 'DONE • 100%' : selectedActivity.statusLabel}
                       </span>
                     </div>
@@ -1279,7 +1354,7 @@ export default function App() {
                   </div>
 
                   {/* Progress Box */}
-                  <div className="w-full rounded-xl border border-[#172554] bg-[#070b16] p-4 lg:w-72">
+                  <div className="w-full rounded-xl border border-[#1e293b] bg-[#080b12] p-4 lg:w-72">
                     <div className="flex items-center justify-between text-xs">
                       <span className="text-slate-400">Completion Status</span>
                       <span className="font-mono text-base font-extrabold text-white">
@@ -1299,11 +1374,11 @@ export default function App() {
                 </div>
 
                 {/* Key Highlights */}
-                <div className="mt-5 grid grid-cols-1 gap-2.5 border-t border-[#172554] pt-4 sm:grid-cols-3">
+                <div className="mt-5 grid grid-cols-1 gap-2.5 border-t border-[#1e293b] pt-4 sm:grid-cols-3">
                   {selectedActivity.highlights.map((h, i) => (
                     <div
                       key={i}
-                      className="flex items-start gap-2 rounded-xl border border-[#172554] bg-[#070b16] p-3 text-xs text-slate-300"
+                      className="flex items-start gap-2 rounded-xl border border-[#1e293b] bg-[#080b12] p-3 text-xs text-slate-300"
                     >
                       <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-[#60a5fa]" />
                       <span>{h}</span>
@@ -1313,7 +1388,7 @@ export default function App() {
               </section>
 
               {/* Attached Documents for This Activity */}
-              <section className="rounded-2xl border border-[#172554] bg-[#0a0f1d] p-5">
+              <section className="rounded-2xl border border-[#1e293b] bg-[#10141d] p-5">
                 <h2 className="mb-3 font-mono text-xs font-bold uppercase tracking-wider text-white">
                   Attached Documents for This Activity
                 </h2>
@@ -1322,7 +1397,7 @@ export default function App() {
                     ALL_DOCUMENTS.filter((d) => d.activityId === selectedActivity.id).map((doc) => (
                       <div
                         key={doc.id}
-                        className="flex items-center justify-between rounded-xl border border-[#172554] bg-[#070b16] p-3.5 text-xs"
+                        className="flex items-center justify-between rounded-xl border border-[#1e293b] bg-[#080b12] p-3.5 text-xs"
                       >
                         <div className="min-w-0 pr-3">
                           <span className="font-mono text-[10px] text-[#60a5fa]">
@@ -1340,7 +1415,7 @@ export default function App() {
                               target="_blank"
                               rel="noreferrer"
                               onClick={() => triggerToast(`Opening ${doc.fileName}...`)}
-                              className="rounded-lg border border-[#1e3a8a] bg-[#0f172a] px-2.5 py-1.5 font-semibold text-white hover:border-white"
+                              className="rounded-lg border border-[#1e3a8a] bg-[#0b132b] px-2.5 py-1.5 font-semibold text-white hover:border-white"
                             >
                               View
                             </a>
@@ -1354,7 +1429,7 @@ export default function App() {
                             </a>
                           </div>
                         ) : (
-                          <span className="shrink-0 rounded-full border border-[#1e3a8a] bg-[#0f172a] px-2.5 py-1 font-mono text-[10px] text-slate-300">
+                          <span className="shrink-0 rounded-full border border-[#1e3a8a] bg-[#0b132b] px-2.5 py-1 font-mono text-[10px] text-slate-300">
                             Pending Upload
                           </span>
                         )}
@@ -1374,8 +1449,8 @@ export default function App() {
               {selectedActivity.id === 'act-procurement' && (
                 <div className="space-y-6">
                   {/* Horizontal Scrollable 5-Phase Workflow */}
-                  <section className="rounded-2xl border border-[#172554] bg-[#0a0f1d] p-5">
-                    <div className="mb-4 flex items-center justify-between border-b border-[#172554] pb-3">
+                  <section className="rounded-2xl border border-[#1e293b] bg-[#10141d] p-5">
+                    <div className="mb-4 flex items-center justify-between border-b border-[#1e293b] pb-3">
                       <div>
                         <h2 className="font-mono text-xs font-bold uppercase tracking-wider text-white">
                           Procurement & Deployment Execution Flow (Phases 01 – 05)
@@ -1388,7 +1463,7 @@ export default function App() {
                         <button
                           type="button"
                           onClick={() => scrollPhases('left')}
-                          className="rounded-lg border border-[#1e293b] bg-[#070b16] p-1.5 text-slate-300 hover:border-white hover:text-white"
+                          className="rounded-lg border border-[#1e293b] bg-[#080b12] p-1.5 text-slate-300 hover:border-white hover:text-white"
                           aria-label="Scroll left"
                         >
                           <ChevronLeft className="h-4 w-4" />
@@ -1396,7 +1471,7 @@ export default function App() {
                         <button
                           type="button"
                           onClick={() => scrollPhases('right')}
-                          className="rounded-lg border border-[#1e293b] bg-[#070b16] p-1.5 text-slate-300 hover:border-white hover:text-white"
+                          className="rounded-lg border border-[#1e293b] bg-[#080b12] p-1.5 text-slate-300 hover:border-white hover:text-white"
                           aria-label="Scroll right"
                         >
                           <ChevronRight className="h-4 w-4" />
@@ -1414,8 +1489,8 @@ export default function App() {
                           key={ph.code}
                           className={`flex w-[300px] shrink-0 snap-start flex-col justify-between rounded-2xl border p-4 sm:w-[340px] ${
                             ph.status === 'active'
-                              ? 'border-[#3b82f6] bg-[#0f172a]'
-                              : 'border-[#172554] bg-[#070b16]'
+                              ? 'border-[#3b82f6] bg-[#0b132b]'
+                              : 'border-[#1e293b] bg-[#080b12]'
                           }`}
                         >
                           <div>
@@ -1423,7 +1498,7 @@ export default function App() {
                               <span className="font-mono text-[10px] font-bold text-[#60a5fa]">
                                 {ph.code}
                               </span>
-                              <span className="rounded-full border border-[#1e3a8a] bg-[#0a0f1d] px-2.5 py-0.5 font-mono text-[9px] uppercase text-white">
+                              <span className="rounded-full border border-[#1e3a8a] bg-[#10141d] px-2.5 py-0.5 font-mono text-[9px] uppercase text-white">
                                 {ph.status}
                               </span>
                             </div>
@@ -1440,18 +1515,18 @@ export default function App() {
                   </section>
 
                   {/* Site Readiness, Staging Sequence & Verification Testing Scope */}
-                  <section className="rounded-2xl border border-[#172554] bg-[#0a0f1d] p-5">
-                    <h2 className="border-b border-[#172554] pb-3 font-mono text-xs font-bold uppercase tracking-wider text-white">
+                  <section className="rounded-2xl border border-[#1e293b] bg-[#10141d] p-5">
+                    <h2 className="border-b border-[#1e293b] pb-3 font-mono text-xs font-bold uppercase tracking-wider text-white">
                       Site Readiness, Staging Sequence & Verification Testing Scope
                     </h2>
                     <div className="mt-4 grid grid-cols-1 gap-3 md:grid-cols-2">
                       {STAGING_AND_TESTING_SCOPE.map((sc) => (
                         <div
                           key={sc.step}
-                          className="rounded-xl border border-[#172554] bg-[#070b16] p-4"
+                          className="rounded-xl border border-[#1e293b] bg-[#080b12] p-4"
                         >
                           <div className="flex items-center gap-2">
-                            <span className="flex h-6 w-6 items-center justify-center rounded-md border border-[#1e3a8a] bg-[#0f172a] font-mono text-[10px] font-bold text-white">
+                            <span className="flex h-6 w-6 items-center justify-center rounded-md border border-[#1e3a8a] bg-[#0b132b] font-mono text-[10px] font-bold text-white">
                               {sc.step}
                             </span>
                             <h3 className="text-xs font-bold text-white">{sc.title}</h3>
@@ -1465,8 +1540,8 @@ export default function App() {
                   </section>
 
                   {/* Itemized Delivery Schedule: Tier 1 Rapid & Tier 2 Long Delivery */}
-                  <section className="space-y-4 rounded-2xl border border-[#172554] bg-[#0a0f1d] p-5">
-                    <div className="flex flex-col justify-between gap-3 border-b border-[#172554] pb-4 sm:flex-row sm:items-center">
+                  <section className="space-y-4 rounded-2xl border border-[#1e293b] bg-[#10141d] p-5">
+                    <div className="flex flex-col justify-between gap-3 border-b border-[#1e293b] pb-4 sm:flex-row sm:items-center">
                       <div>
                         <h2 className="font-mono text-xs font-bold uppercase tracking-wider text-white">
                           Invoiced Equipment & Distributor Delivery Schedule (PO Ref: Q-0146 / Q-0138)
@@ -1484,7 +1559,7 @@ export default function App() {
                             value={itemSearch}
                             onChange={(e) => setItemSearch(e.target.value)}
                             placeholder="Filter equipment or ETA..."
-                            className="rounded-lg border border-[#1e293b] bg-[#070b16] py-1.5 pl-8 pr-3 text-xs text-white placeholder-slate-500 focus:border-[#3b82f6] focus:outline-none"
+                            className="rounded-lg border border-[#1e293b] bg-[#080b12] py-1.5 pl-8 pr-3 text-xs text-white placeholder-slate-500 focus:border-[#3b82f6] focus:outline-none"
                           />
                         </div>
 
@@ -1496,7 +1571,7 @@ export default function App() {
                             className={`rounded-lg px-2.5 py-1.5 font-mono text-[10px] font-semibold transition ${
                               tierFilter === tab
                                 ? 'border border-[#3b82f6] bg-[#1e3a8a] text-white'
-                                : 'border border-[#1e293b] bg-[#070b16] text-slate-400 hover:text-white'
+                                : 'border border-[#1e293b] bg-[#080b12] text-slate-400 hover:text-white'
                             }`}
                           >
                             {tab}
@@ -1508,19 +1583,19 @@ export default function App() {
                     {/* TIER 1 TABLE */}
                     {(tierFilter === 'ALL' || tierFilter === 'TIER 1') && (
                       <div className="space-y-2">
-                        <div className="flex items-center justify-between rounded-lg border border-[#1e3a8a] bg-[#0f172a] px-3.5 py-2">
+                        <div className="flex items-center justify-between rounded-lg border border-[#1e3a8a] bg-[#0b132b] px-3.5 py-2">
                           <span className="font-mono text-[11px] font-bold text-white">
                             ■ TIER 1 — RAPID DELIVERY (LOCAL / READY-STOCK ITEMS)
                           </span>
                           <span className="font-mono text-[10px] text-[#60a5fa]">
-                            PO Ref: Q-0146 / Q-0138
+                            PO Ref: Q-0146 / Q-0138 • {tier1Delivered}/{TIER_1_RAPID_ITEMS.length} Delivered
                           </span>
                         </div>
 
-                        <div className="overflow-x-auto rounded-xl border border-[#172554]">
+                        <div className="overflow-x-auto rounded-xl border border-[#1e293b]">
                           <table className="w-full min-w-[720px] border-collapse text-left text-xs">
                             <thead>
-                              <tr className="border-b border-[#172554] bg-[#070b16] font-mono text-[10px] uppercase text-slate-400">
+                              <tr className="border-b border-[#1e293b] bg-[#080b12] font-mono text-[10px] uppercase text-slate-400">
                                 <th className="px-4 py-3">Item / Equipment</th>
                                 <th className="px-4 py-3">Part Number / Specification</th>
                                 <th className="px-4 py-3">Qty</th>
@@ -1531,7 +1606,7 @@ export default function App() {
                               {filterItems(TIER_1_RAPID_ITEMS).map((row) => (
                                 <tr
                                   key={row.id}
-                                  className="border-b border-[#172554]/60 bg-[#050811]/70 last:border-0"
+                                  className="border-b border-[#1e293b]/70 bg-[#060911]/70 last:border-0"
                                 >
                                   <td className="px-4 py-3 font-semibold text-white">{row.item}</td>
                                   <td className="px-4 py-3 text-slate-300">{row.spec}</td>
@@ -1541,7 +1616,7 @@ export default function App() {
                                       className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 font-mono text-[10px] font-semibold ${
                                         row.delivered
                                           ? 'border-white bg-[#1e3a8a] text-white'
-                                          : 'border-[#1e3a8a] bg-[#0a0f1d] text-slate-300'
+                                          : 'border-[#1e3a8a] bg-[#10141d] text-slate-300'
                                       }`}
                                     >
                                       {row.delivered && <Check className="h-3 w-3" />}
@@ -1559,19 +1634,19 @@ export default function App() {
                     {/* TIER 2 TABLE */}
                     {(tierFilter === 'ALL' || tierFilter === 'TIER 2') && (
                       <div className="space-y-2 pt-2">
-                        <div className="flex items-center justify-between rounded-lg border border-[#1e3a8a] bg-[#0f172a] px-3.5 py-2">
+                        <div className="flex items-center justify-between rounded-lg border border-[#1e3a8a] bg-[#0b132b] px-3.5 py-2">
                           <span className="font-mono text-[11px] font-bold text-white">
                             ■ TIER 2 — LONG DELIVERY (INDENT ENTERPRISE NETWORK DEVICES)
                           </span>
                           <span className="font-mono text-[10px] text-[#60a5fa]">
-                            PO Ref: Q-0146 / Q-0138
+                            PO Ref: Q-0146 / Q-0138 • {tier2Delivered}/{TIER_2_LONG_ITEMS.length} Delivered
                           </span>
                         </div>
 
-                        <div className="overflow-x-auto rounded-xl border border-[#172554]">
+                        <div className="overflow-x-auto rounded-xl border border-[#1e293b]">
                           <table className="w-full min-w-[720px] border-collapse text-left text-xs">
                             <thead>
-                              <tr className="border-b border-[#172554] bg-[#070b16] font-mono text-[10px] uppercase text-slate-400">
+                              <tr className="border-b border-[#1e293b] bg-[#080b12] font-mono text-[10px] uppercase text-slate-400">
                                 <th className="px-4 py-3">Item / Equipment</th>
                                 <th className="px-4 py-3">Part Number / Specification</th>
                                 <th className="px-4 py-3">Qty</th>
@@ -1582,7 +1657,7 @@ export default function App() {
                               {filterItems(TIER_2_LONG_ITEMS).map((row) => (
                                 <tr
                                   key={row.id}
-                                  className="border-b border-[#172554]/60 bg-[#050811]/70 last:border-0"
+                                  className="border-b border-[#1e293b]/70 bg-[#060911]/70 last:border-0"
                                 >
                                   <td className="px-4 py-3 font-semibold text-white">{row.item}</td>
                                   <td className="px-4 py-3 text-slate-300">{row.spec}</td>
@@ -1592,7 +1667,7 @@ export default function App() {
                                       className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 font-mono text-[10px] font-semibold ${
                                         row.delivered
                                           ? 'border-white bg-[#1e3a8a] text-white'
-                                          : 'border-[#1e3a8a] bg-[#0a0f1d] text-slate-300'
+                                          : 'border-[#1e3a8a] bg-[#10141d] text-slate-300'
                                       }`}
                                     >
                                       {row.delivered && <Check className="h-3 w-3" />}
@@ -1630,14 +1705,14 @@ export default function App() {
                 {ALL_DOCUMENTS.map((doc) => (
                   <div
                     key={doc.id}
-                    className="flex flex-col justify-between rounded-2xl border border-[#172554] bg-[#0a0f1d] p-5 transition hover:border-[#3b82f6]"
+                    className="flex flex-col justify-between rounded-2xl border border-[#1e293b] bg-[#10141d] p-5 transition hover:border-[#3b82f6]"
                   >
                     <div>
                       <div className="flex items-center justify-between">
-                        <span className="rounded border border-[#1e3a8a] bg-[#070b16] px-2.5 py-0.5 font-mono text-[10px] font-bold uppercase text-[#60a5fa]">
+                        <span className="rounded border border-[#1e3a8a] bg-[#080b12] px-2.5 py-0.5 font-mono text-[10px] font-bold uppercase text-[#60a5fa]">
                           {doc.category}
                         </span>
-                        <span className="rounded-full border border-white/25 bg-[#0f172a] px-2.5 py-0.5 font-mono text-[10px] font-semibold text-white">
+                        <span className="rounded-full border border-white/25 bg-[#0b132b] px-2.5 py-0.5 font-mono text-[10px] font-semibold text-white">
                           {doc.status}
                         </span>
                       </div>
@@ -1648,7 +1723,7 @@ export default function App() {
                       </p>
                     </div>
 
-                    <div className="mt-4 flex items-center justify-end gap-2 border-t border-[#172554] pt-3.5">
+                    <div className="mt-4 flex items-center justify-end gap-2 border-t border-[#1e293b] pt-3.5">
                       {doc.available ? (
                         <>
                           <a
@@ -1656,7 +1731,7 @@ export default function App() {
                             target="_blank"
                             rel="noreferrer"
                             onClick={() => triggerToast(`Opening ${doc.fileName}...`)}
-                            className="inline-flex items-center gap-1.5 rounded-lg border border-[#1e3a8a] bg-[#070b16] px-3 py-1.5 text-xs font-semibold text-white transition hover:border-white"
+                            className="inline-flex items-center gap-1.5 rounded-lg border border-[#1e3a8a] bg-[#080b12] px-3 py-1.5 text-xs font-semibold text-white transition hover:border-white"
                           >
                             <ExternalLink className="h-3.5 w-3.5" /> View
                           </a>
@@ -1670,7 +1745,7 @@ export default function App() {
                           </a>
                         </>
                       ) : (
-                        <span className="rounded-lg border border-[#1e3a8a] bg-[#070b16] px-3 py-1.5 font-mono text-[10px] text-slate-400">
+                        <span className="rounded-lg border border-[#1e3a8a] bg-[#080b12] px-3 py-1.5 font-mono text-[10px] text-slate-400">
                           Upload {doc.fileName} to /public/docs/ to enable
                         </span>
                       )}
@@ -1687,7 +1762,7 @@ export default function App() {
           {activeNav === 'about-us' && (
             <div className="space-y-6">
               {/* Hero About Us Card */}
-              <section className="rounded-2xl border border-[#1e3a8a] bg-[#0a0f1d] p-6 sm:p-8">
+              <section className="rounded-2xl border border-[#1e3a8a] bg-[#10141d] p-6 sm:p-8">
                 <span className="font-mono text-[10px] font-bold uppercase tracking-widest text-[#60a5fa]">
                   About Us
                 </span>
@@ -1701,8 +1776,8 @@ export default function App() {
 
               {/* Company History & Business Overview */}
               <div className="grid grid-cols-1 gap-5 lg:grid-cols-2">
-                <section className="space-y-4 rounded-2xl border border-[#172554] bg-[#0a0f1d] p-6">
-                  <h2 className="border-b border-[#172554] pb-3 font-mono text-xs font-bold uppercase tracking-wider text-white">
+                <section className="space-y-4 rounded-2xl border border-[#1e293b] bg-[#10141d] p-6">
+                  <h2 className="border-b border-[#1e293b] pb-3 font-mono text-xs font-bold uppercase tracking-wider text-white">
                     Company History
                   </h2>
                   <p className="text-xs leading-relaxed text-slate-300 sm:text-sm">
@@ -1712,7 +1787,7 @@ export default function App() {
                     {ABOUT_US_DATA.competencies.map((item) => (
                       <li
                         key={item}
-                        className="flex items-center gap-2.5 rounded-xl border border-[#172554] bg-[#070b16] px-3.5 py-2.5 text-xs font-semibold text-white"
+                        className="flex items-center gap-2.5 rounded-xl border border-[#1e293b] bg-[#080b12] px-3.5 py-2.5 text-xs font-semibold text-white"
                       >
                         <CheckCircle2 className="h-4 w-4 shrink-0 text-[#60a5fa]" />
                         <span>{item}</span>
@@ -1721,8 +1796,8 @@ export default function App() {
                   </ul>
                 </section>
 
-                <section className="space-y-4 rounded-2xl border border-[#172554] bg-[#0a0f1d] p-6">
-                  <h2 className="border-b border-[#172554] pb-3 font-mono text-xs font-bold uppercase tracking-wider text-white">
+                <section className="space-y-4 rounded-2xl border border-[#1e293b] bg-[#10141d] p-6">
+                  <h2 className="border-b border-[#1e293b] pb-3 font-mono text-xs font-bold uppercase tracking-wider text-white">
                     Business Overview
                   </h2>
                   <p className="text-xs leading-relaxed text-slate-300 sm:text-sm">
@@ -1732,8 +1807,8 @@ export default function App() {
               </div>
 
               {/* Why Choose Atras */}
-              <section className="space-y-4 rounded-2xl border border-[#172554] bg-[#0a0f1d] p-6">
-                <h2 className="border-b border-[#172554] pb-3 font-mono text-xs font-bold uppercase tracking-wider text-white">
+              <section className="space-y-4 rounded-2xl border border-[#1e293b] bg-[#10141d] p-6">
+                <h2 className="border-b border-[#1e293b] pb-3 font-mono text-xs font-bold uppercase tracking-wider text-white">
                   Why Choose Atras?
                 </h2>
                 <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
@@ -1742,10 +1817,10 @@ export default function App() {
                     return (
                       <div
                         key={item.title}
-                        className="rounded-xl border border-[#172554] bg-[#070b16] p-4"
+                        className="rounded-xl border border-[#1e293b] bg-[#080b12] p-4"
                       >
                         <div className="flex items-center gap-2.5">
-                          <div className="flex h-8 w-8 items-center justify-center rounded-lg border border-[#1e3a8a] bg-[#0f172a] text-[#60a5fa]">
+                          <div className="flex h-8 w-8 items-center justify-center rounded-lg border border-[#1e3a8a] bg-[#0b132b] text-[#60a5fa]">
                             <Icon className="h-4 w-4" />
                           </div>
                           <h3 className="text-xs font-bold text-white sm:text-sm">
@@ -1767,7 +1842,7 @@ export default function App() {
 
       {/* Toast Notification */}
       {toastMsg && (
-        <div className="fixed bottom-5 right-5 z-50 flex items-center gap-2 rounded-xl border border-[#2563eb] bg-[#0a0f1d] px-4 py-3 text-xs font-medium text-white shadow-2xl">
+        <div className="fixed bottom-5 right-5 z-50 flex items-center gap-2 rounded-xl border border-[#2563eb] bg-[#10141d] px-4 py-3 text-xs font-medium text-white shadow-2xl">
           <FileText className="h-4 w-4 text-[#60a5fa]" />
           <span>{toastMsg}</span>
         </div>
