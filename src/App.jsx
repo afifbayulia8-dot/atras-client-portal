@@ -21,6 +21,7 @@ import {
   Mail,
   Video,
   Building2,
+  Warehouse,
   Home,
   Wrench,
   Snowflake,
@@ -33,14 +34,15 @@ import {
   Award,
   Layers,
   Shield,
-  BarChart3
+  BarChart3,
+  CreditCard
 } from 'lucide-react';
 
 // ============================================================================
 // 1. CLIENT ACCESS CREDENTIALS
 // ============================================================================
 const CLIENT_CREDENTIALS = {
-  username: 'believemusic',
+  username: 'Believemusic',
   password: 'believetest22!',
 };
 
@@ -225,7 +227,35 @@ const TIER_2_LONG_ITEMS = [
 ];
 
 // ============================================================================
-// 3. ABOUT US, CLIENT INFO, ACTIVITIES, WORKFLOW PHASES & DOCUMENTS
+// 3. OFFER QUOTATIONS FOR ELECTRICAL & FCU AC
+// ============================================================================
+const OFFER_QUOTATIONS = {
+  'act-electrical': [
+    {
+      id: 'OFFER-ELEC-01',
+      title: 'Quotation — Electrical & Network Tray Works (Relocated Server Room)',
+      refCode: 'QUO-ELEC-TRAY-BMI-25F',
+      fileName: 'Quotation-Electrical-Network-Tray-Believe-25F.pdf',
+      fileUrl: '/docs/Quotation-Electrical-Network-Tray-Believe-25F.pdf',
+      expired: true,
+      expiryNote: 'Quotation expired, contact us for renew the quotation price and validity',
+    },
+  ],
+  'act-fcu': [
+    {
+      id: 'OFFER-FCU-01',
+      title: 'Quotation — FCU AC Installation for Server Room',
+      refCode: 'QUO-FCU-AC-BMI-25F',
+      fileName: 'Quotation-FCU-AC-Server-Room-Believe-25F.pdf',
+      fileUrl: '/docs/Quotation-FCU-AC-Server-Room-Believe-25F.pdf',
+      expired: true,
+      expiryNote: 'Quotation expired, contact us for renew the quotation price and validity',
+    },
+  ],
+};
+
+// ============================================================================
+// 4. ABOUT US, CLIENT INFO, WORKFLOW PHASES & DOCUMENTS
 // ============================================================================
 const ABOUT_US_DATA = {
   intro:
@@ -235,6 +265,23 @@ const ABOUT_US_DATA = {
   competencies: ['Network Installation', 'Software Development', 'Software & Hardware Maintenance'],
   businessOverview:
     'Our business focuses on the procurement and maintenance of hardware as well as software development, alongside supplying IT equipment and supporting software. Backed by deep industry insight and experienced specialists, we deliver optimal solutions for your company.',
+  officeAddress: {
+    label: 'Office Address',
+    building: 'Graha Mampang',
+    lines: [
+      'Jl. Mampang Prapatan. Raya No.KAV.100 Lt.1 suite 101,',
+      'RT.2/RW.1, Duren Tiga, Kec. Pancoran, Kota Jakarta Selatan,',
+      'Daerah Khusus Ibukota Jakarta 12760',
+    ],
+  },
+  warehouseAddress: {
+    label: 'Warehouse Address',
+    building: 'Graha Welly Sahat',
+    lines: [
+      'Jl. Kramat Lontar No. J 155, RT.6/RW.1, Paseban,',
+      'Kec. Senen, Kota Jakarta Pusat, DKI Jakarta 10440',
+    ],
+  },
   whyChoose: [
     {
       title: 'Experienced Specialists',
@@ -267,28 +314,24 @@ const CLIENT_INFO = {
   city: 'South Jakarta, DKI Jakarta 12190, Indonesia',
   clientPics: [
     {
-      name: 'Annisa Nurul Janah',
+      name: 'Mba Annisa',
       role: 'Local Operations & Office PIC (Jakarta)',
       scope: 'Site access coordination, building work permits & local approvals',
-      contact: '+62 896-8156-1869',
-      email: 'annisa-nurul.janah@believe.com',
     },
     {
       name: 'Feriel Khelfane',
       role: 'Global Site Management (Paris HQ)',
       scope: 'Global IT standards, commercial sign-offs & infrastructure roadmap',
-      contact: '-',
-      email: 'feriel.khelfane@believe.com',
     },
   ],
   contractorInfo: {
     company: 'PT Atras Teknologi Inovatif',
-    role: 'System Integrator & Infrastructure Partner',
+    role: 'Appointed System Integrator & Infrastructure Partner',
     projectLead: 'Afif Bayulia',
-    leadTitle: 'Project Lead',
+    leadTitle: 'Project Lead & System Integrator',
     teamSize: '4–6 Field Technical Engineers',
-    whatsapp: '+62 813-9511-568',
-    whatsappUrl: 'https://wa.me/628139511568',
+    whatsapp: '+62 812-0000-0000',
+    whatsappUrl: 'https://wa.me/6281200000000',
     email: 'afif@atras.co.id',
   },
 };
@@ -445,6 +488,7 @@ export default function App() {
   // Navigation & Activity Detail State
   const [activeNav, setActiveNav] = useState('home');
   const [selectedActivityId, setSelectedActivityId] = useState(null);
+  const [activityDetailTab, setActivityDetailTab] = useState('overview'); // 'overview' | 'offer'
   const [tierFilter, setTierFilter] = useState('ALL');
   const [itemSearch, setItemSearch] = useState('');
   const [toastMsg, setToastMsg] = useState('');
@@ -480,7 +524,7 @@ export default function App() {
   const tier2Delivered = TIER_2_LONG_ITEMS.filter((i) => i.delivered).length;
   const tier2Pct = Math.round((tier2Delivered / TIER_2_LONG_ITEMS.length) * 100);
 
-  // Build Activities List dynamically
+  // Build Activities List dynamically with Payment Status on every activity/project
   const ACTIVITIES = [
     {
       id: 'act-benchmark',
@@ -488,6 +532,8 @@ export default function App() {
       title: 'Network Benchmark Test',
       category: 'Site Assessment & Baseline',
       statusLabel: 'Completed',
+      paymentStatus: 'Paid 100%',
+      hasOfferTab: false,
       isDone: true,
       progress: 100,
       icon: Network,
@@ -505,6 +551,8 @@ export default function App() {
       title: 'Network Infrastructure Assessment & Fluke DSX-8000 Test',
       category: 'Physical Layer Certification',
       statusLabel: 'Completed',
+      paymentStatus: 'Paid 100%',
+      hasOfferTab: false,
       isDone: true,
       progress: 100,
       icon: ShieldCheck,
@@ -522,6 +570,8 @@ export default function App() {
       title: 'Network Devices & UPS Procurement (Indent & Delivery)',
       category: '50% DP Paid • Distributor Indent Active',
       statusLabel: `In Delivery (${deliveredCount}/${totalItemsCount} Items Delivered)`,
+      paymentStatus: '50% Down Payment',
+      hasOfferTab: false,
       isDone: deliveredCount === totalItemsCount,
       progress: procurementProgress,
       icon: Package,
@@ -539,6 +589,8 @@ export default function App() {
       title: 'Electrical & Network Tray Works (Relocated Server Room)',
       category: 'Prerequisite Infrastructure Scope',
       statusLabel: 'Waiting on PO',
+      paymentStatus: 'Pending Quotation / PO',
+      hasOfferTab: true,
       isDone: false,
       progress: 0,
       icon: Wrench,
@@ -556,6 +608,8 @@ export default function App() {
       title: 'FCU AC Installation for Server Room',
       category: 'Chilled-Water HVAC Cooling Scope',
       statusLabel: 'Waiting on PO',
+      paymentStatus: 'Pending Quotation / PO',
+      hasOfferTab: true,
       isDone: false,
       progress: 0,
       icon: Snowflake,
@@ -571,6 +625,12 @@ export default function App() {
 
   const selectedActivity =
     ACTIVITIES.find((a) => a.id === selectedActivityId) || null;
+
+  const openActivityDetail = (actId, tab = 'overview') => {
+    setActiveNav('activities');
+    setSelectedActivityId(actId);
+    setActivityDetailTab(tab);
+  };
 
   const triggerToast = (msg) => {
     setToastMsg(msg);
@@ -597,6 +657,7 @@ export default function App() {
     setPasswordInput('');
     setActiveNav('home');
     setSelectedActivityId(null);
+    setActivityDetailTab('overview');
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
@@ -631,7 +692,6 @@ export default function App() {
       <div className="grid min-h-screen w-full grid-cols-1 bg-[#080a0f] text-white lg:grid-cols-12">
         {/* LEFT COLUMN: Obsidian + Subtle Dark Blue Sign-In Panel */}
         <div className="relative z-10 flex flex-col justify-between border-b border-[#172554]/70 bg-gradient-to-b from-[#080a0f] via-[#0a0d16] to-[#080a0f] px-6 py-8 sm:px-12 lg:col-span-5 lg:border-b-0 lg:border-r lg:px-14 lg:py-12">
-          {/* Top Brand Logo + Full Company Title */}
           <div className="flex items-center gap-3.5">
             <img
               src="/atras-logo.png"
@@ -648,7 +708,6 @@ export default function App() {
             </div>
           </div>
 
-          {/* Center Sign-In Form */}
           <div className="mx-auto my-12 w-full max-w-sm lg:my-0">
             <h1 className="text-2xl font-bold tracking-tight text-white sm:text-[28px]">
               Login to your account
@@ -707,7 +766,6 @@ export default function App() {
                 </div>
               )}
 
-              {/* Crisp Solid White CTA Button */}
               <button
                 type="submit"
                 className="group mt-3 flex w-full items-center justify-center gap-2 rounded-xl bg-white px-4 py-3 text-sm font-semibold text-black shadow-[0_10px_30px_-10px_rgba(37,99,235,0.45)] transition hover:bg-slate-200"
@@ -718,7 +776,6 @@ export default function App() {
             </form>
           </div>
 
-          {/* Bottom Support Line */}
           <p className="text-xs text-slate-500">
             Need help? Contact{' '}
             <span className="font-medium text-slate-300">afif@atras.co.id</span>
@@ -727,9 +784,7 @@ export default function App() {
 
         {/* RIGHT COLUMN: Sculpted Graphite + Dark Blue Canvas with Moving Beaming Lights */}
         <div className="relative flex min-h-[380px] flex-col justify-end overflow-hidden bg-gradient-to-br from-[#0e1424] via-[#11131a] to-[#0a0f1d] p-8 sm:p-12 lg:col-span-7 lg:p-16">
-          {/* Moving Beaming Light Sweeps (White + Dark Blue) */}
           <div className="pointer-events-none absolute inset-0 overflow-hidden">
-            {/* Primary Diagonal Moving Beam */}
             <div
               className="animate-beam-slow absolute -left-1/4 -top-1/4 h-[150%] w-[45%]"
               style={{
@@ -739,7 +794,6 @@ export default function App() {
               }}
             />
 
-            {/* Secondary Cross Beaming Light */}
             <div
               className="animate-beam-reverse absolute -bottom-1/4 right-0 h-[140%] w-[38%]"
               style={{
@@ -749,7 +803,6 @@ export default function App() {
               }}
             />
 
-            {/* Top-Left Sculpted Sphere with Dark Blue Rim */}
             <div
               className="animate-orb-float absolute -left-20 -top-24 h-80 w-80 rounded-full"
               style={{
@@ -759,7 +812,6 @@ export default function App() {
               }}
             />
 
-            {/* Bottom-Right Sculpted 3D Sphere with Dark Blue & Silver Sheen */}
             <div
               className="animate-orb-float absolute -bottom-24 -right-16 h-[24rem] w-[24rem] rounded-full shadow-[inset_0_0_65px_rgba(59,130,246,0.22)]"
               style={{
@@ -769,7 +821,6 @@ export default function App() {
               }}
             />
 
-            {/* Fine Architectural Beam Grid */}
             <div
               className="absolute inset-0 opacity-[0.06]"
               style={{
@@ -780,7 +831,6 @@ export default function App() {
             />
           </div>
 
-          {/* Bottom-Left Hero Headline (Logo & Company Text Removed Above as Requested) */}
           <div
             className="relative z-10 max-w-lg space-y-4 transition-transform duration-200 ease-out"
             style={{
@@ -825,6 +875,10 @@ export default function App() {
     { label: 'Electrical & Tray', value: 0, tag: 'Awaiting PO' },
     { label: 'FCU Server AC', value: 0, tag: 'Awaiting PO' },
   ];
+
+  const activeOffers = selectedActivity
+    ? OFFER_QUOTATIONS[selectedActivity.id] || []
+    : [];
 
   return (
     <div className="relative flex min-h-screen flex-col overflow-x-hidden bg-[#080a0f] text-white">
@@ -894,6 +948,7 @@ export default function App() {
                   onClick={() => {
                     setActiveNav(id);
                     setSelectedActivityId(null);
+                    setActivityDetailTab('overview');
                   }}
                   className={`flex shrink-0 items-center gap-3 rounded-xl px-3.5 py-3 text-left text-xs font-medium transition-all ${
                     isActive
@@ -946,7 +1001,6 @@ export default function App() {
              ================================================================ */}
           {activeNav === 'home' && (
             <div className="space-y-6">
-              {/* Welcome & Thank You Card with Dark Blue + Graphite Sculpted Accent */}
               <section className="relative overflow-hidden rounded-2xl border border-[#1e3a8a]/80 bg-gradient-to-br from-[#0e172e] via-[#10131c] to-[#0a0f1d] p-6 sm:p-8">
                 <div
                   className="animate-beam-slow pointer-events-none absolute -left-10 -top-10 h-[140%] w-[35%] opacity-30"
@@ -1012,7 +1066,7 @@ export default function App() {
                     <CheckCircle2 className="h-4 w-4 text-[#60a5fa]" />
                   </div>
                   <p className="mt-2.5 text-2xl font-extrabold text-white">2 / 2</p>
-                  <p className="mt-1 font-mono text-[11px] text-[#60a5fa]">100% Completed</p>
+                  <p className="mt-1 font-mono text-[11px] text-[#60a5fa]">Paid 100% • Completed</p>
                 </div>
 
                 <div className="rounded-2xl border border-[#1e293b] bg-[#0e121b] p-4">
@@ -1033,11 +1087,11 @@ export default function App() {
                 <div className="rounded-2xl border border-[#1e293b] bg-[#0e121b] p-4">
                   <div className="flex items-center justify-between">
                     <span className="font-mono text-[10px] uppercase tracking-wider text-slate-400">
-                      Hardware & UPS DP
+                      Hardware & UPS Payment
                     </span>
                     <FileCheck2 className="h-4 w-4 text-[#60a5fa]" />
                   </div>
-                  <p className="mt-2.5 text-2xl font-extrabold text-white">50% Paid</p>
+                  <p className="mt-2.5 text-2xl font-extrabold text-white">50% Down Payment</p>
                   <p className="mt-1 font-mono text-[11px] text-slate-400">
                     PO Q-0146 & Q-0138
                   </p>
@@ -1052,7 +1106,7 @@ export default function App() {
                   </div>
                   <p className="mt-2.5 text-2xl font-extrabold text-white">Pending PO</p>
                   <p className="mt-1 font-mono text-[11px] text-slate-400">
-                    Awaiting Client PO & DP
+                    Offer Tab Available
                   </p>
                 </div>
               </div>
@@ -1102,7 +1156,7 @@ export default function App() {
                     <div>
                       <h2 className="text-sm font-bold text-white">Project Activities</h2>
                       <p className="text-[11px] text-slate-400">
-                        Click any row to open introduction, status & attached documents
+                        Click any row to open introduction, payment status & attached documents
                       </p>
                     </div>
                     <button
@@ -1118,15 +1172,17 @@ export default function App() {
                       <button
                         key={act.id}
                         type="button"
-                        onClick={() => {
-                          setActiveNav('activities');
-                          setSelectedActivityId(act.id);
-                        }}
+                        onClick={() => openActivityDetail(act.id, 'overview')}
                         className="flex w-full flex-col justify-between gap-3 rounded-xl border border-[#1e293b] bg-[#121724] p-3.5 text-left transition hover:border-[#3b82f6] sm:flex-row sm:items-center"
                       >
                         <div className="min-w-0">
-                          <span className="font-mono text-[10px] text-[#60a5fa]">{act.date}</span>
-                          <p className="mt-0.5 text-xs font-bold text-white sm:text-sm">
+                          <div className="flex flex-wrap items-center gap-2">
+                            <span className="font-mono text-[10px] text-[#60a5fa]">{act.date}</span>
+                            <span className="rounded-md border border-[#1e3a8a] bg-[#0b132b] px-2 py-0.5 font-mono text-[10px] font-semibold text-white">
+                              Payment: {act.paymentStatus}
+                            </span>
+                          </div>
+                          <p className="mt-1 text-xs font-bold text-white sm:text-sm">
                             {act.title}
                           </p>
                         </div>
@@ -1284,8 +1340,8 @@ export default function App() {
               <div>
                 <h1 className="text-xl font-bold text-white sm:text-2xl">Activity / Projects</h1>
                 <p className="mt-1 text-xs text-slate-400">
-                  Select any project activity below to view its introduction, live completion
-                  progress, attached documents, and itemized delivery schedule.
+                  Select any project activity below to view its introduction, payment status, live
+                  completion progress, attached documents, and quotation offers.
                 </p>
               </div>
 
@@ -1299,7 +1355,7 @@ export default function App() {
                   return (
                     <div
                       key={act.id}
-                      onClick={() => setSelectedActivityId(act.id)}
+                      onClick={() => openActivityDetail(act.id, 'overview')}
                       className="group cursor-pointer rounded-2xl border border-[#1e293b] bg-[#0e121b] p-5 transition hover:border-[#3b82f6]"
                     >
                       <div className="flex flex-col justify-between gap-4 lg:flex-row lg:items-center">
@@ -1311,6 +1367,10 @@ export default function App() {
                             <div className="flex flex-wrap items-center gap-2">
                               <span className="rounded border border-[#1e3a8a] bg-[#0b132b] px-2 py-0.5 font-mono text-[10px] text-[#60a5fa]">
                                 {act.date}
+                              </span>
+                              <span className="inline-flex items-center gap-1 rounded-md border border-[#2563eb] bg-[#1e3a8a]/60 px-2.5 py-0.5 font-mono text-[10px] font-bold text-white">
+                                <CreditCard className="h-3 w-3 text-[#60a5fa]" />
+                                Payment Status: {act.paymentStatus}
                               </span>
                               <span className="font-mono text-[10px] uppercase text-slate-400">
                                 {act.category}
@@ -1337,7 +1397,9 @@ export default function App() {
                             />
                           </div>
                           <div className="flex items-center justify-between pt-1 font-mono text-[10px] text-slate-400">
-                            <span>{attachedCount} Attached Doc(s)</span>
+                            <span>
+                              {act.hasOfferTab ? 'Overview + Offer Tab' : `${attachedCount} Attached Doc(s)`}
+                            </span>
                             <span className="inline-flex items-center gap-1 font-semibold text-white">
                               Open Details <ChevronRight className="h-3.5 w-3.5" />
                             </span>
@@ -1356,16 +1418,50 @@ export default function App() {
              ================================================================ */}
           {activeNav === 'activities' && selectedActivity && (
             <div className="space-y-6">
-              <button
-                type="button"
-                onClick={() => setSelectedActivityId(null)}
-                className="inline-flex items-center gap-2 rounded-xl border border-[#1e3a8a] bg-[#0e121b] px-3.5 py-2 text-xs font-semibold text-white transition hover:border-white"
-              >
-                <ArrowLeft className="h-3.5 w-3.5" />
-                <span>Back to All Activities</span>
-              </button>
+              <div className="flex flex-wrap items-center justify-between gap-3">
+                <button
+                  type="button"
+                  onClick={() => {
+                    setSelectedActivityId(null);
+                    setActivityDetailTab('overview');
+                  }}
+                  className="inline-flex items-center gap-2 rounded-xl border border-[#1e3a8a] bg-[#0e121b] px-3.5 py-2 text-xs font-semibold text-white transition hover:border-white"
+                >
+                  <ArrowLeft className="h-3.5 w-3.5" />
+                  <span>Back to All Activities</span>
+                </button>
 
-              {/* Activity Header & Progress Card */}
+                {/* Offer Tab Switcher for Electrical Work & FCU AC */}
+                {selectedActivity.hasOfferTab && (
+                  <div className="inline-flex rounded-xl border border-[#1e3a8a] bg-[#0e121b] p-1">
+                    <button
+                      type="button"
+                      onClick={() => setActivityDetailTab('overview')}
+                      className={`rounded-lg px-3.5 py-1.5 text-xs font-semibold transition ${
+                        activityDetailTab === 'overview'
+                          ? 'bg-[#1e3a8a] text-white'
+                          : 'text-slate-400 hover:text-white'
+                      }`}
+                    >
+                      Scope & Status
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setActivityDetailTab('offer')}
+                      className={`inline-flex items-center gap-1.5 rounded-lg px-3.5 py-1.5 text-xs font-semibold transition ${
+                        activityDetailTab === 'offer'
+                          ? 'bg-white text-black'
+                          : 'text-[#60a5fa] hover:text-white'
+                      }`}
+                    >
+                      <FileText className="h-3.5 w-3.5" />
+                      <span>Offer</span>
+                    </button>
+                  </div>
+                )}
+              </div>
+
+              {/* Activity Header, Payment Status & Progress Card */}
               <section className="rounded-2xl border border-[#1e3a8a] bg-[#0e121b] p-6">
                 <div className="flex flex-col justify-between gap-4 lg:flex-row lg:items-center">
                   <div className="space-y-2">
@@ -1373,7 +1469,11 @@ export default function App() {
                       <span className="rounded border border-[#1e3a8a] bg-[#0b132b] px-2.5 py-0.5 font-mono text-[10px] font-bold text-[#60a5fa]">
                         {selectedActivity.date}
                       </span>
-                      <span className="rounded-full border border-[#2563eb] bg-[#1e3a8a] px-3 py-0.5 font-mono text-[10px] font-semibold text-white">
+                      <span className="inline-flex items-center gap-1.5 rounded-full border border-[#2563eb] bg-[#1e3a8a] px-3 py-0.5 font-mono text-[10px] font-bold text-white">
+                        <CreditCard className="h-3 w-3 text-[#60a5fa]" />
+                        Payment Status: {selectedActivity.paymentStatus}
+                      </span>
+                      <span className="rounded-full border border-[#1e293b] bg-[#121724] px-3 py-0.5 font-mono text-[10px] font-semibold text-slate-200">
                         {selectedActivity.isDone ? 'DONE • 100%' : selectedActivity.statusLabel}
                       </span>
                     </div>
@@ -1385,7 +1485,6 @@ export default function App() {
                     </p>
                   </div>
 
-                  {/* Progress Box */}
                   <div className="w-full rounded-xl border border-[#1e293b] bg-[#121724] p-4 lg:w-72">
                     <div className="flex items-center justify-between text-xs">
                       <span className="text-slate-400">Completion Status</span>
@@ -1399,13 +1498,15 @@ export default function App() {
                         style={{ width: `${selectedActivity.progress}%` }}
                       />
                     </div>
-                    <p className="mt-2 font-mono text-[10px] text-slate-300">
-                      {selectedActivity.statusLabel}
-                    </p>
+                    <div className="mt-2.5 flex items-center justify-between border-t border-[#1e293b] pt-2 font-mono text-[10px]">
+                      <span className="text-slate-400">Payment Status:</span>
+                      <span className="font-bold text-[#60a5fa]">
+                        {selectedActivity.paymentStatus}
+                      </span>
+                    </div>
                   </div>
                 </div>
 
-                {/* Key Highlights */}
                 <div className="mt-5 grid grid-cols-1 gap-2.5 border-t border-[#1e293b] pt-4 sm:grid-cols-3">
                   {selectedActivity.highlights.map((h, i) => (
                     <div
@@ -1419,296 +1520,405 @@ export default function App() {
                 </div>
               </section>
 
-              {/* Attached Documents */}
-              <section className="rounded-2xl border border-[#1e293b] bg-[#0e121b] p-5">
-                <h2 className="mb-3 font-mono text-xs font-bold uppercase tracking-wider text-white">
-                  Attached Documents for This Activity
-                </h2>
-                <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-                  {ALL_DOCUMENTS.filter((d) => d.activityId === selectedActivity.id).length > 0 ? (
-                    ALL_DOCUMENTS.filter((d) => d.activityId === selectedActivity.id).map((doc) => (
+              {/* ============================================================
+                  OFFER TAB CONTENT (FOR ELECTRICAL WORK & FCU AC)
+                 ============================================================ */}
+              {selectedActivity.hasOfferTab && activityDetailTab === 'offer' ? (
+                <section className="space-y-4 rounded-2xl border border-[#1e3a8a] bg-[#0e121b] p-6">
+                  <div className="flex flex-col justify-between gap-2 border-b border-[#1e293b] pb-3 sm:flex-row sm:items-center">
+                    <div>
+                      <h2 className="font-mono text-xs font-bold uppercase tracking-wider text-white">
+                        Offer — Uploaded Quotation Documents
+                      </h2>
+                      <p className="text-[11px] text-slate-400">
+                        Quotation files for {selectedActivity.title}
+                      </p>
+                    </div>
+                    <span className="inline-flex items-center gap-1.5 rounded-full border border-[#2563eb] bg-[#0b132b] px-3 py-1 font-mono text-[10px] font-bold text-[#60a5fa]">
+                      <AlertCircle className="h-3.5 w-3.5" />
+                      Quotation Expired
+                    </span>
+                  </div>
+
+                  {/* Expiration Notice Banner */}
+                  <div className="flex items-start gap-3 rounded-xl border border-[#2563eb] bg-[#0b132b] p-4 text-xs text-white">
+                    <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-[#60a5fa]" />
+                    <div>
+                      <p className="font-bold text-white">
+                        Quotation expired, contact us for renew the quotation price and validity
+                      </p>
+                      <p className="mt-1 text-slate-300">
+                        Reach out to{' '}
+                        <strong className="text-white">
+                          {CLIENT_INFO.contractorInfo.projectLead}
+                        </strong>{' '}
+                        at{' '}
+                        <span className="font-mono text-[#60a5fa]">
+                          {CLIENT_INFO.contractorInfo.email}
+                        </span>{' '}
+                        or WhatsApp{' '}
+                        <a
+                          href={CLIENT_INFO.contractorInfo.whatsappUrl}
+                          target="_blank"
+                          rel="noreferrer"
+                          className="font-mono text-[#60a5fa] underline"
+                        >
+                          {CLIENT_INFO.contractorInfo.whatsapp}
+                        </a>{' '}
+                        to request an updated quotation price and validity period.
+                      </p>
+                    </div>
+                  </div>
+
+                  {/* Uploaded Quotation Cards */}
+                  <div className="grid grid-cols-1 gap-4">
+                    {activeOffers.map((q) => (
                       <div
-                        key={doc.id}
-                        className="flex items-center justify-between rounded-xl border border-[#1e293b] bg-[#121724] p-3.5 text-xs"
+                        key={q.id}
+                        className="flex flex-col justify-between gap-4 rounded-2xl border border-[#1e293b] bg-[#121724] p-5 sm:flex-row sm:items-center"
                       >
-                        <div className="min-w-0 pr-3">
-                          <span className="font-mono text-[10px] text-[#60a5fa]">
-                            {doc.category} • {doc.date}
-                          </span>
-                          <p className="truncate font-bold text-white">{doc.title}</p>
-                          <p className="truncate font-mono text-[10px] text-slate-400">
-                            {doc.fileName}
+                        <div className="space-y-1">
+                          <div className="flex flex-wrap items-center gap-2">
+                            <span className="rounded border border-[#1e3a8a] bg-[#0b132b] px-2 py-0.5 font-mono text-[10px] text-[#60a5fa]">
+                              Ref: {q.refCode}
+                            </span>
+                            <span className="rounded-full bg-white px-2.5 py-0.5 font-mono text-[10px] font-bold text-black">
+                              Expired
+                            </span>
+                          </div>
+                          <h3 className="text-sm font-bold text-white">{q.title}</h3>
+                          <p className="font-mono text-[11px] text-slate-400">
+                            File: {q.fileName}
                           </p>
+                          <p className="text-xs font-semibold text-[#60a5fa]">{q.expiryNote}</p>
                         </div>
-                        <div className="flex shrink-0 items-center gap-1.5">
+
+                        <div className="flex shrink-0 items-center gap-2">
                           <a
-                            href={doc.fileUrl}
+                            href={q.fileUrl}
                             target="_blank"
                             rel="noreferrer"
-                            onClick={() => triggerToast(`Opening ${doc.fileName}...`)}
-                            className="rounded-lg border border-[#1e3a8a] bg-[#0b132b] px-2.5 py-1.5 font-semibold text-white hover:border-white"
+                            onClick={() => triggerToast(`Opening ${q.fileName}...`)}
+                            className="inline-flex items-center gap-1.5 rounded-lg border border-[#1e3a8a] bg-[#0b132b] px-3 py-2 text-xs font-semibold text-white transition hover:border-white"
                           >
-                            View
+                            <ExternalLink className="h-3.5 w-3.5" /> View Quotation
                           </a>
                           <a
-                            href={doc.fileUrl}
-                            download={doc.fileName}
-                            onClick={() => triggerToast(`Downloading ${doc.fileName}...`)}
-                            className="rounded-lg bg-white px-2.5 py-1.5 font-semibold text-black hover:bg-slate-200"
+                            href={q.fileUrl}
+                            download={q.fileName}
+                            onClick={() => triggerToast(`Downloading ${q.fileName}...`)}
+                            className="inline-flex items-center gap-1.5 rounded-lg bg-[#1e3a8a] px-3 py-2 text-xs font-semibold text-white transition hover:bg-[#1d4ed8]"
                           >
-                            PDF
+                            <Download className="h-3.5 w-3.5" /> Download PDF
                           </a>
                         </div>
                       </div>
-                    ))
-                  ) : (
-                    <p className="text-xs text-slate-400">
-                      Documents will be attached once PO & Down Payment for this scope are issued.
-                    </p>
-                  )}
-                </div>
-              </section>
-
-              {/* ============================================================
-                  DETAILED PROCUREMENT VIEW (ONLY FOR NETWORK DEVICES & UPS)
-                 ============================================================ */}
-              {selectedActivity.id === 'act-procurement' && (
-                <div className="space-y-6">
-                  {/* Horizontal Scrollable 5-Phase Workflow */}
+                    ))}
+                  </div>
+                </section>
+              ) : (
+                <>
+                  {/* Attached Documents */}
                   <section className="rounded-2xl border border-[#1e293b] bg-[#0e121b] p-5">
-                    <div className="mb-4 flex items-center justify-between border-b border-[#1e293b] pb-3">
-                      <div>
-                        <h2 className="font-mono text-xs font-bold uppercase tracking-wider text-white">
-                          Procurement & Deployment Execution Flow (Phases 01 – 05)
-                        </h2>
-                        <p className="text-[11px] text-slate-400">
-                          Scroll horizontally to inspect each phase from distributor lock-in to final 50% settlement
-                        </p>
-                      </div>
-                      <div className="flex items-center gap-1.5">
-                        <button
-                          type="button"
-                          onClick={() => scrollPhases('left')}
-                          className="rounded-lg border border-[#1e293b] bg-[#121724] p-1.5 text-slate-300 hover:border-white hover:text-white"
-                          aria-label="Scroll left"
-                        >
-                          <ChevronLeft className="h-4 w-4" />
-                        </button>
-                        <button
-                          type="button"
-                          onClick={() => scrollPhases('right')}
-                          className="rounded-lg border border-[#1e293b] bg-[#121724] p-1.5 text-slate-300 hover:border-white hover:text-white"
-                          aria-label="Scroll right"
-                        >
-                          <ChevronRight className="h-4 w-4" />
-                        </button>
-                      </div>
-                    </div>
-
-                    <div
-                      ref={phaseRailRef}
-                      onWheel={handleWheelHorizontal}
-                      className="horizontal-scroll-track flex snap-x snap-mandatory gap-4 overflow-x-auto pb-3"
-                    >
-                      {PROCUREMENT_WORKFLOW_PHASES.map((ph) => (
-                        <div
-                          key={ph.code}
-                          className={`flex w-[300px] shrink-0 snap-start flex-col justify-between rounded-2xl border p-4 sm:w-[340px] ${
-                            ph.status === 'active'
-                              ? 'border-[#2563eb] bg-[#0b132b]'
-                              : 'border-[#1e293b] bg-[#121724]'
-                          }`}
-                        >
-                          <div>
-                            <div className="flex items-center justify-between">
-                              <span className="font-mono text-[10px] font-bold text-[#60a5fa]">
-                                {ph.code}
+                    <h2 className="mb-3 font-mono text-xs font-bold uppercase tracking-wider text-white">
+                      Attached Documents for This Activity
+                    </h2>
+                    <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                      {ALL_DOCUMENTS.filter((d) => d.activityId === selectedActivity.id).length > 0 ? (
+                        ALL_DOCUMENTS.filter((d) => d.activityId === selectedActivity.id).map((doc) => (
+                          <div
+                            key={doc.id}
+                            className="flex items-center justify-between rounded-xl border border-[#1e293b] bg-[#121724] p-3.5 text-xs"
+                          >
+                            <div className="min-w-0 pr-3">
+                              <span className="font-mono text-[10px] text-[#60a5fa]">
+                                {doc.category} • {doc.date}
                               </span>
-                              <span className="rounded-full border border-[#1e3a8a] bg-[#0e121b] px-2.5 py-0.5 font-mono text-[9px] uppercase text-white">
-                                {ph.status}
-                              </span>
+                              <p className="truncate font-bold text-white">{doc.title}</p>
+                              <p className="truncate font-mono text-[10px] text-slate-400">
+                                {doc.fileName}
+                              </p>
                             </div>
-                            <h3 className="mt-2 text-xs font-bold leading-snug text-white">
-                              {ph.title}
-                            </h3>
-                            <p className="mt-2 text-xs leading-relaxed text-slate-300">
-                              {ph.description}
+                            <div className="flex shrink-0 items-center gap-1.5">
+                              <a
+                                href={doc.fileUrl}
+                                target="_blank"
+                                rel="noreferrer"
+                                onClick={() => triggerToast(`Opening ${doc.fileName}...`)}
+                                className="rounded-lg border border-[#1e3a8a] bg-[#0b132b] px-2.5 py-1.5 font-semibold text-white hover:border-white"
+                              >
+                                View
+                              </a>
+                              <a
+                                href={doc.fileUrl}
+                                download={doc.fileName}
+                                onClick={() => triggerToast(`Downloading ${doc.fileName}...`)}
+                                className="rounded-lg bg-white px-2.5 py-1.5 font-semibold text-black hover:bg-slate-200"
+                              >
+                                PDF
+                              </a>
+                            </div>
+                          </div>
+                        ))
+                      ) : (
+                        <div className="flex flex-col justify-between gap-3 rounded-xl border border-[#1e293b] bg-[#121724] p-4 sm:col-span-2 sm:flex-row sm:items-center">
+                          <p className="text-xs text-slate-400">
+                            {selectedActivity.hasOfferTab
+                              ? 'Quotation document is available inside the Offer tab above.'
+                              : 'Documents will be attached once PO & Down Payment for this scope are issued.'}
+                          </p>
+                          {selectedActivity.hasOfferTab && (
+                            <button
+                              type="button"
+                              onClick={() => setActivityDetailTab('offer')}
+                              className="inline-flex shrink-0 items-center gap-1.5 rounded-lg bg-[#1e3a8a] px-3.5 py-2 text-xs font-semibold text-white hover:bg-[#1d4ed8]"
+                            >
+                              <span>Open Offer Tab</span>
+                              <ChevronRight className="h-3.5 w-3.5" />
+                            </button>
+                          )}
+                        </div>
+                      )}
+                    </div>
+                  </section>
+
+                  {/* ============================================================
+                      DETAILED PROCUREMENT VIEW (ONLY FOR NETWORK DEVICES & UPS)
+                     ============================================================ */}
+                  {selectedActivity.id === 'act-procurement' && (
+                    <div className="space-y-6">
+                      <section className="rounded-2xl border border-[#1e293b] bg-[#0e121b] p-5">
+                        <div className="mb-4 flex items-center justify-between border-b border-[#1e293b] pb-3">
+                          <div>
+                            <h2 className="font-mono text-xs font-bold uppercase tracking-wider text-white">
+                              Procurement & Deployment Execution Flow (Phases 01 – 05)
+                            </h2>
+                            <p className="text-[11px] text-slate-400">
+                              Scroll horizontally to inspect each phase from distributor lock-in to final 50% settlement
                             </p>
                           </div>
-                        </div>
-                      ))}
-                    </div>
-                  </section>
-
-                  {/* Site Readiness, Staging Sequence & Verification Testing Scope */}
-                  <section className="rounded-2xl border border-[#1e293b] bg-[#0e121b] p-5">
-                    <h2 className="border-b border-[#1e293b] pb-3 font-mono text-xs font-bold uppercase tracking-wider text-white">
-                      Site Readiness, Staging Sequence & Verification Testing Scope
-                    </h2>
-                    <div className="mt-4 grid grid-cols-1 gap-3 md:grid-cols-2">
-                      {STAGING_AND_TESTING_SCOPE.map((sc) => (
-                        <div
-                          key={sc.step}
-                          className="rounded-xl border border-[#1e293b] bg-[#121724] p-4"
-                        >
-                          <div className="flex items-center gap-2">
-                            <span className="flex h-6 w-6 items-center justify-center rounded-md bg-[#1e3a8a] font-mono text-[10px] font-bold text-white">
-                              {sc.step}
-                            </span>
-                            <h3 className="text-xs font-bold text-white">{sc.title}</h3>
+                          <div className="flex items-center gap-1.5">
+                            <button
+                              type="button"
+                              onClick={() => scrollPhases('left')}
+                              className="rounded-lg border border-[#1e293b] bg-[#121724] p-1.5 text-slate-300 hover:border-white hover:text-white"
+                              aria-label="Scroll left"
+                            >
+                              <ChevronLeft className="h-4 w-4" />
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => scrollPhases('right')}
+                              className="rounded-lg border border-[#1e293b] bg-[#121724] p-1.5 text-slate-300 hover:border-white hover:text-white"
+                              aria-label="Scroll right"
+                            >
+                              <ChevronRight className="h-4 w-4" />
+                            </button>
                           </div>
-                          <p className="mt-2 text-xs leading-relaxed text-slate-300">
-                            {sc.detail}
-                          </p>
                         </div>
-                      ))}
-                    </div>
-                  </section>
 
-                  {/* Itemized Delivery Schedule: Tier 1 Rapid & Tier 2 Long Delivery */}
-                  <section className="space-y-4 rounded-2xl border border-[#1e293b] bg-[#0e121b] p-5">
-                    <div className="flex flex-col justify-between gap-3 border-b border-[#1e293b] pb-4 sm:flex-row sm:items-center">
-                      <div>
-                        <h2 className="font-mono text-xs font-bold uppercase tracking-wider text-white">
-                          Invoiced Equipment & Distributor Delivery Schedule (PO Ref: Q-0146 / Q-0138)
+                        <div
+                          ref={phaseRailRef}
+                          onWheel={handleWheelHorizontal}
+                          className="horizontal-scroll-track flex snap-x snap-mandatory gap-4 overflow-x-auto pb-3"
+                        >
+                          {PROCUREMENT_WORKFLOW_PHASES.map((ph) => (
+                            <div
+                              key={ph.code}
+                              className={`flex w-[300px] shrink-0 snap-start flex-col justify-between rounded-2xl border p-4 sm:w-[340px] ${
+                                ph.status === 'active'
+                                  ? 'border-[#2563eb] bg-[#0b132b]'
+                                  : 'border-[#1e293b] bg-[#121724]'
+                              }`}
+                            >
+                              <div>
+                                <div className="flex items-center justify-between">
+                                  <span className="font-mono text-[10px] font-bold text-[#60a5fa]">
+                                    {ph.code}
+                                  </span>
+                                  <span className="rounded-full border border-[#1e3a8a] bg-[#0e121b] px-2.5 py-0.5 font-mono text-[9px] uppercase text-white">
+                                    {ph.status}
+                                  </span>
+                                </div>
+                                <h3 className="mt-2 text-xs font-bold leading-snug text-white">
+                                  {ph.title}
+                                </h3>
+                                <p className="mt-2 text-xs leading-relaxed text-slate-300">
+                                  {ph.description}
+                                </p>
+                              </div>
+                            </div>
+                          ))}
+                        </div>
+                      </section>
+
+                      <section className="rounded-2xl border border-[#1e293b] bg-[#0e121b] p-5">
+                        <h2 className="border-b border-[#1e293b] pb-3 font-mono text-xs font-bold uppercase tracking-wider text-white">
+                          Site Readiness, Staging Sequence & Verification Testing Scope
                         </h2>
-                        <p className="mt-0.5 text-[11px] text-slate-400">
-                          {deliveredCount} of {totalItemsCount} items delivered ({procurementProgress}%) • Live ETA tracking
-                        </p>
-                      </div>
+                        <div className="mt-4 grid grid-cols-1 gap-3 md:grid-cols-2">
+                          {STAGING_AND_TESTING_SCOPE.map((sc) => (
+                            <div
+                              key={sc.step}
+                              className="rounded-xl border border-[#1e293b] bg-[#121724] p-4"
+                            >
+                              <div className="flex items-center gap-2">
+                                <span className="flex h-6 w-6 items-center justify-center rounded-md bg-[#1e3a8a] font-mono text-[10px] font-bold text-white">
+                                  {sc.step}
+                                </span>
+                                <h3 className="text-xs font-bold text-white">{sc.title}</h3>
+                              </div>
+                              <p className="mt-2 text-xs leading-relaxed text-slate-300">
+                                {sc.detail}
+                              </p>
+                            </div>
+                          ))}
+                        </div>
+                      </section>
 
-                      <div className="flex flex-wrap items-center gap-2">
-                        <div className="relative">
-                          <Search className="absolute left-2.5 top-2 h-3.5 w-3.5 text-slate-500" />
-                          <input
-                            type="text"
-                            value={itemSearch}
-                            onChange={(e) => setItemSearch(e.target.value)}
-                            placeholder="Filter equipment or ETA..."
-                            className="rounded-lg border border-[#1e293b] bg-[#121724] py-1.5 pl-8 pr-3 text-xs text-white placeholder-slate-500 focus:border-[#2563eb] focus:outline-none"
-                          />
+                      <section className="space-y-4 rounded-2xl border border-[#1e293b] bg-[#0e121b] p-5">
+                        <div className="flex flex-col justify-between gap-3 border-b border-[#1e293b] pb-4 sm:flex-row sm:items-center">
+                          <div>
+                            <h2 className="font-mono text-xs font-bold uppercase tracking-wider text-white">
+                              Invoiced Equipment & Distributor Delivery Schedule (PO Ref: Q-0146 / Q-0138)
+                            </h2>
+                            <p className="mt-0.5 text-[11px] text-slate-400">
+                              {deliveredCount} of {totalItemsCount} items delivered ({procurementProgress}%) • Live ETA tracking
+                            </p>
+                          </div>
+
+                          <div className="flex flex-wrap items-center gap-2">
+                            <div className="relative">
+                              <Search className="absolute left-2.5 top-2 h-3.5 w-3.5 text-slate-500" />
+                              <input
+                                type="text"
+                                value={itemSearch}
+                                onChange={(e) => setItemSearch(e.target.value)}
+                                placeholder="Filter equipment or ETA..."
+                                className="rounded-lg border border-[#1e293b] bg-[#121724] py-1.5 pl-8 pr-3 text-xs text-white placeholder-slate-500 focus:border-[#2563eb] focus:outline-none"
+                              />
+                            </div>
+
+                            {['ALL', 'TIER 1', 'TIER 2'].map((tab) => (
+                              <button
+                                key={tab}
+                                type="button"
+                                onClick={() => setTierFilter(tab)}
+                                className={`rounded-lg px-2.5 py-1.5 font-mono text-[10px] font-semibold transition ${
+                                  tierFilter === tab
+                                    ? 'bg-[#1e3a8a] text-white'
+                                    : 'border border-[#1e293b] bg-[#121724] text-slate-400 hover:text-white'
+                                }`}
+                              >
+                                {tab}
+                              </button>
+                            ))}
+                          </div>
                         </div>
 
-                        {['ALL', 'TIER 1', 'TIER 2'].map((tab) => (
-                          <button
-                            key={tab}
-                            type="button"
-                            onClick={() => setTierFilter(tab)}
-                            className={`rounded-lg px-2.5 py-1.5 font-mono text-[10px] font-semibold transition ${
-                              tierFilter === tab
-                                ? 'bg-[#1e3a8a] text-white'
-                                : 'border border-[#1e293b] bg-[#121724] text-slate-400 hover:text-white'
-                            }`}
-                          >
-                            {tab}
-                          </button>
-                        ))}
-                      </div>
+                        {(tierFilter === 'ALL' || tierFilter === 'TIER 1') && (
+                          <div className="space-y-2">
+                            <div className="flex items-center justify-between rounded-lg border border-[#1e3a8a] bg-[#0b132b] px-3.5 py-2">
+                              <span className="font-mono text-[11px] font-bold text-white">
+                                ■ TIER 1 — RAPID DELIVERY (LOCAL / READY-STOCK ITEMS)
+                              </span>
+                              <span className="font-mono text-[10px] text-[#60a5fa]">
+                                PO Ref: Q-0146 / Q-0138 • {tier1Delivered}/{TIER_1_RAPID_ITEMS.length} Delivered
+                              </span>
+                            </div>
+
+                            <div className="overflow-x-auto rounded-xl border border-[#1e293b]">
+                              <table className="w-full min-w-[720px] border-collapse text-left text-xs">
+                                <thead>
+                                  <tr className="border-b border-[#1e293b] bg-[#121724] font-mono text-[10px] uppercase text-slate-400">
+                                    <th className="px-4 py-3">Item / Equipment</th>
+                                    <th className="px-4 py-3">Part Number / Specification</th>
+                                    <th className="px-4 py-3">Qty</th>
+                                    <th className="px-4 py-3">Expected Delivery</th>
+                                  </tr>
+                                </thead>
+                                <tbody>
+                                  {filterItems(TIER_1_RAPID_ITEMS).map((row) => (
+                                    <tr
+                                      key={row.id}
+                                      className="border-b border-[#1e293b]/70 bg-[#0a0d14] last:border-0"
+                                    >
+                                      <td className="px-4 py-3 font-semibold text-white">{row.item}</td>
+                                      <td className="px-4 py-3 text-slate-300">{row.spec}</td>
+                                      <td className="px-4 py-3 font-mono text-slate-200">{row.qty}</td>
+                                      <td className="px-4 py-3">
+                                        <span
+                                          className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 font-mono text-[10px] font-semibold ${
+                                            row.delivered
+                                              ? 'bg-white text-black'
+                                              : 'border border-[#1e3a8a] bg-[#0b132b] text-slate-200'
+                                          }`}
+                                        >
+                                          {row.delivered && <Check className="h-3 w-3" />}
+                                          {row.eta}
+                                        </span>
+                                      </td>
+                                    </tr>
+                                  ))}
+                                </tbody>
+                              </table>
+                            </div>
+                          </div>
+                        )}
+
+                        {(tierFilter === 'ALL' || tierFilter === 'TIER 2') && (
+                          <div className="space-y-2 pt-2">
+                            <div className="flex items-center justify-between rounded-lg border border-[#1e3a8a] bg-[#0b132b] px-3.5 py-2">
+                              <span className="font-mono text-[11px] font-bold text-white">
+                                ■ TIER 2 — LONG DELIVERY (INDENT ENTERPRISE NETWORK DEVICES)
+                              </span>
+                              <span className="font-mono text-[10px] text-[#60a5fa]">
+                                PO Ref: Q-0146 / Q-0138 • {tier2Delivered}/{TIER_2_LONG_ITEMS.length} Delivered
+                              </span>
+                            </div>
+
+                            <div className="overflow-x-auto rounded-xl border border-[#1e293b]">
+                              <table className="w-full min-w-[720px] border-collapse text-left text-xs">
+                                <thead>
+                                  <tr className="border-b border-[#1e293b] bg-[#121724] font-mono text-[10px] uppercase text-slate-400">
+                                    <th className="px-4 py-3">Item / Equipment</th>
+                                    <th className="px-4 py-3">Part Number / Specification</th>
+                                    <th className="px-4 py-3">Qty</th>
+                                    <th className="px-4 py-3">Expected Delivery</th>
+                                  </tr>
+                                </thead>
+                                <tbody>
+                                  {filterItems(TIER_2_LONG_ITEMS).map((row) => (
+                                    <tr
+                                      key={row.id}
+                                      className="border-b border-[#1e293b]/70 bg-[#0a0d14] last:border-0"
+                                    >
+                                      <td className="px-4 py-3 font-semibold text-white">{row.item}</td>
+                                      <td className="px-4 py-3 text-slate-300">{row.spec}</td>
+                                      <td className="px-4 py-3 font-mono text-slate-200">{row.qty}</td>
+                                      <td className="px-4 py-3">
+                                        <span
+                                          className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 font-mono text-[10px] font-semibold ${
+                                            row.delivered
+                                              ? 'bg-white text-black'
+                                              : 'border border-[#1e3a8a] bg-[#0b132b] text-slate-200'
+                                          }`}
+                                        >
+                                          {row.delivered && <Check className="h-3 w-3" />}
+                                          {row.eta}
+                                        </span>
+                                      </td>
+                                    </tr>
+                                  ))}
+                                </tbody>
+                              </table>
+                            </div>
+                          </div>
+                        )}
+                      </section>
                     </div>
-
-                    {/* TIER 1 TABLE */}
-                    {(tierFilter === 'ALL' || tierFilter === 'TIER 1') && (
-                      <div className="space-y-2">
-                        <div className="flex items-center justify-between rounded-lg border border-[#1e3a8a] bg-[#0b132b] px-3.5 py-2">
-                          <span className="font-mono text-[11px] font-bold text-white">
-                            ■ TIER 1 — RAPID DELIVERY (LOCAL / READY-STOCK ITEMS)
-                          </span>
-                          <span className="font-mono text-[10px] text-[#60a5fa]">
-                            PO Ref: Q-0146 / Q-0138 • {tier1Delivered}/{TIER_1_RAPID_ITEMS.length} Delivered
-                          </span>
-                        </div>
-
-                        <div className="overflow-x-auto rounded-xl border border-[#1e293b]">
-                          <table className="w-full min-w-[720px] border-collapse text-left text-xs">
-                            <thead>
-                              <tr className="border-b border-[#1e293b] bg-[#121724] font-mono text-[10px] uppercase text-slate-400">
-                                <th className="px-4 py-3">Item / Equipment</th>
-                                <th className="px-4 py-3">Part Number / Specification</th>
-                                <th className="px-4 py-3">Qty</th>
-                                <th className="px-4 py-3">Expected Delivery</th>
-                              </tr>
-                            </thead>
-                            <tbody>
-                              {filterItems(TIER_1_RAPID_ITEMS).map((row) => (
-                                <tr
-                                  key={row.id}
-                                  className="border-b border-[#1e293b]/70 bg-[#0a0d14] last:border-0"
-                                >
-                                  <td className="px-4 py-3 font-semibold text-white">{row.item}</td>
-                                  <td className="px-4 py-3 text-slate-300">{row.spec}</td>
-                                  <td className="px-4 py-3 font-mono text-slate-200">{row.qty}</td>
-                                  <td className="px-4 py-3">
-                                    <span
-                                      className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 font-mono text-[10px] font-semibold ${
-                                        row.delivered
-                                          ? 'bg-white text-black'
-                                          : 'border border-[#1e3a8a] bg-[#0b132b] text-slate-200'
-                                      }`}
-                                    >
-                                      {row.delivered && <Check className="h-3 w-3" />}
-                                      {row.eta}
-                                    </span>
-                                  </td>
-                                </tr>
-                              ))}
-                            </tbody>
-                          </table>
-                        </div>
-                      </div>
-                    )}
-
-                    {/* TIER 2 TABLE */}
-                    {(tierFilter === 'ALL' || tierFilter === 'TIER 2') && (
-                      <div className="space-y-2 pt-2">
-                        <div className="flex items-center justify-between rounded-lg border border-[#1e3a8a] bg-[#0b132b] px-3.5 py-2">
-                          <span className="font-mono text-[11px] font-bold text-white">
-                            ■ TIER 2 — LONG DELIVERY (INDENT ENTERPRISE NETWORK DEVICES)
-                          </span>
-                          <span className="font-mono text-[10px] text-[#60a5fa]">
-                            PO Ref: Q-0146 / Q-0138 • {tier2Delivered}/{TIER_2_LONG_ITEMS.length} Delivered
-                          </span>
-                        </div>
-
-                        <div className="overflow-x-auto rounded-xl border border-[#1e293b]">
-                          <table className="w-full min-w-[720px] border-collapse text-left text-xs">
-                            <thead>
-                              <tr className="border-b border-[#1e293b] bg-[#121724] font-mono text-[10px] uppercase text-slate-400">
-                                <th className="px-4 py-3">Item / Equipment</th>
-                                <th className="px-4 py-3">Part Number / Specification</th>
-                                <th className="px-4 py-3">Qty</th>
-                                <th className="px-4 py-3">Expected Delivery</th>
-                              </tr>
-                            </thead>
-                            <tbody>
-                              {filterItems(TIER_2_LONG_ITEMS).map((row) => (
-                                <tr
-                                  key={row.id}
-                                  className="border-b border-[#1e293b]/70 bg-[#0a0d14] last:border-0"
-                                >
-                                  <td className="px-4 py-3 font-semibold text-white">{row.item}</td>
-                                  <td className="px-4 py-3 text-slate-300">{row.spec}</td>
-                                  <td className="px-4 py-3 font-mono text-slate-200">{row.qty}</td>
-                                  <td className="px-4 py-3">
-                                    <span
-                                      className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 font-mono text-[10px] font-semibold ${
-                                        row.delivered
-                                          ? 'bg-white text-black'
-                                          : 'border border-[#1e3a8a] bg-[#0b132b] text-slate-200'
-                                      }`}
-                                    >
-                                      {row.delivered && <Check className="h-3 w-3" />}
-                                      {row.eta}
-                                    </span>
-                                  </td>
-                                </tr>
-                              ))}
-                            </tbody>
-                          </table>
-                        </div>
-                      </div>
-                    )}
-                  </section>
-                </div>
+                  )}
+                </>
               )}
             </div>
           )}
@@ -1821,6 +2031,59 @@ export default function App() {
                   </p>
                 </section>
               </div>
+
+              <section className="space-y-4 rounded-2xl border border-[#1e293b] bg-[#0e121b] p-6">
+                <h2 className="border-b border-[#1e293b] pb-3 font-mono text-xs font-bold uppercase tracking-wider text-white">
+                  Office & Warehouse Locations
+                </h2>
+                <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+                  <div className="rounded-xl border border-[#1e293b] bg-[#121724] p-4">
+                    <div className="flex items-center gap-2.5">
+                      <div className="flex h-8 w-8 items-center justify-center rounded-lg border border-[#1e3a8a] bg-[#0b132b] text-[#60a5fa]">
+                        <Building2 className="h-4 w-4" />
+                      </div>
+                      <div>
+                        <span className="font-mono text-[10px] uppercase tracking-wider text-[#60a5fa]">
+                          {ABOUT_US_DATA.officeAddress.label}
+                        </span>
+                        <h3 className="text-sm font-bold text-white">
+                          {ABOUT_US_DATA.officeAddress.building}
+                        </h3>
+                      </div>
+                    </div>
+                    <p className="mt-2.5 text-xs leading-relaxed text-slate-300">
+                      {ABOUT_US_DATA.officeAddress.lines.map((line, i) => (
+                        <span key={i} className="block">
+                          {line}
+                        </span>
+                      ))}
+                    </p>
+                  </div>
+
+                  <div className="rounded-xl border border-[#1e293b] bg-[#121724] p-4">
+                    <div className="flex items-center gap-2.5">
+                      <div className="flex h-8 w-8 items-center justify-center rounded-lg border border-[#1e3a8a] bg-[#0b132b] text-[#60a5fa]">
+                        <Warehouse className="h-4 w-4" />
+                      </div>
+                      <div>
+                        <span className="font-mono text-[10px] uppercase tracking-wider text-[#60a5fa]">
+                          {ABOUT_US_DATA.warehouseAddress.label}
+                        </span>
+                        <h3 className="text-sm font-bold text-white">
+                          {ABOUT_US_DATA.warehouseAddress.building}
+                        </h3>
+                      </div>
+                    </div>
+                    <p className="mt-2.5 text-xs leading-relaxed text-slate-300">
+                      {ABOUT_US_DATA.warehouseAddress.lines.map((line, i) => (
+                        <span key={i} className="block">
+                          {line}
+                        </span>
+                      ))}
+                    </p>
+                  </div>
+                </div>
+              </section>
 
               <section className="space-y-4 rounded-2xl border border-[#1e293b] bg-[#0e121b] p-6">
                 <h2 className="border-b border-[#1e293b] pb-3 font-mono text-xs font-bold uppercase tracking-wider text-white">
