@@ -372,7 +372,7 @@ const ALL_DOCUMENTS = [
     status: 'Completed',
     fileName: 'Network-Benchmark-Test-29-Jul-2026.pdf',
     fileUrl: '/docs/Network-Benchmark-Test-29-Jul-2026.pdf',
-    available: false, // Set to true once you upload Network-Benchmark-Test-29-Jul-2026.pdf into public/docs/
+    available: true, // Set to true once you upload Network-Benchmark-Test-29-Jul-2026.pdf into public/docs/
     activityId: 'act-benchmark',
   },
   {
@@ -383,7 +383,7 @@ const ALL_DOCUMENTS = [
     status: 'Completed',
     fileName: 'Network-Assessment-Fluke-Test-30-Sep-2026.pdf',
     fileUrl: '/docs/Network-Assessment-Fluke-Test-30-Sep-2026.pdf',
-    available: false, // Set to true once you upload Network-Assessment-Fluke-Test-30-Sep-2026.pdf into public/docs/
+    available: true, // Set to true once you upload Network-Assessment-Fluke-Test-30-Sep-2026.pdf into public/docs/
     activityId: 'act-fluke',
   },
 ];
