@@ -40,7 +40,7 @@ import {
 // 1. CLIENT ACCESS CREDENTIALS
 // ============================================================================
 const CLIENT_CREDENTIALS = {
-  username: 'Believemusic',
+  username: 'believemusic',
   password: 'believetest22!',
 };
 
@@ -267,24 +267,28 @@ const CLIENT_INFO = {
   city: 'South Jakarta, DKI Jakarta 12190, Indonesia',
   clientPics: [
     {
-      name: 'Mba Annisa',
+      name: 'Annisa Nurul Janah',
       role: 'Local Operations & Office PIC (Jakarta)',
       scope: 'Site access coordination, building work permits & local approvals',
+      contact: '+62 896-8156-1869',
+      email: 'annisa-nurul.janah@believe.com',
     },
     {
       name: 'Feriel Khelfane',
       role: 'Global Site Management (Paris HQ)',
       scope: 'Global IT standards, commercial sign-offs & infrastructure roadmap',
+      contact: '-',
+      email: 'feriel.khelfane@believe.com',
     },
   ],
   contractorInfo: {
     company: 'PT Atras Teknologi Inovatif',
-    role: 'Appointed System Integrator & Infrastructure Partner',
+    role: 'System Integrator & Infrastructure Partner',
     projectLead: 'Afif Bayulia',
-    leadTitle: 'Project Lead & System Integrator',
+    leadTitle: 'Project Lead',
     teamSize: '4–6 Field Technical Engineers',
-    whatsapp: '+62 812-0000-0000',
-    whatsappUrl: 'https://wa.me/6281200000000',
+    whatsapp: '+62 813-9511-568',
+    whatsappUrl: 'https://wa.me/628139511568',
     email: 'afif@atras.co.id',
   },
 };
