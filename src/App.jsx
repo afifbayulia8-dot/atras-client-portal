@@ -625,20 +625,18 @@ export default function App() {
   if (!isAuthenticated) {
     return (
       <div className="grid min-h-screen w-full grid-cols-1 bg-[#0b0b0c] text-white lg:grid-cols-12">
-        {/* LEFT COLUMN: Clean Obsidian Sign-In Panel (Matches Reference Left) */}
+        {/* LEFT COLUMN: Clean Obsidian Sign-In Panel */}
         <div className="relative z-10 flex flex-col justify-between border-b border-zinc-800/80 bg-[#0b0b0c] px-6 py-8 sm:px-12 lg:col-span-5 lg:border-b-0 lg:border-r lg:px-14 lg:py-12">
-          {/* Top Brand Logo */}
-          <div className="flex items-center gap-3">
-            <div className="flex h-10 items-center justify-center rounded-lg bg-white px-3 py-1.5 shadow-sm">
-              <img
-                src="/atras-logo.png"
-                alt="PT Atras Teknologi Inovatif"
-                className="h-6 w-auto object-contain"
-              />
-            </div>
+          {/* Top Brand Logo (No White Box) + Full Company Title */}
+          <div className="flex items-center gap-3.5">
+            <img
+              src="/atras-logo.png"
+              alt="PT ATRAS TEKNOLOGI INOVATIF"
+              className="h-9 w-auto object-contain brightness-0 invert"
+            />
             <div className="leading-tight">
-              <p className="text-[11px] font-bold uppercase tracking-[0.22em] text-white">
-                ATRAS
+              <p className="text-xs font-bold uppercase tracking-[0.18em] text-white">
+                PT ATRAS TEKNOLOGI INOVATIF
               </p>
               <p className="font-mono text-[9px] uppercase tracking-[0.2em] text-zinc-400">
                 CLIENT PORTAL
@@ -655,15 +653,7 @@ export default function App() {
               Enter your assigned Client ID and password to continue.
             </p>
 
-            {/* Clean Segmented Tab Header */}
-            <div className="mt-6 grid grid-cols-1 rounded-xl border border-zinc-800 bg-[#121214] p-1">
-              <div className="flex items-center justify-center gap-2 rounded-lg bg-[#1c1c1f] py-2 text-xs font-semibold text-white shadow-sm">
-                <Lock className="h-3.5 w-3.5 text-zinc-300" />
-                <span>Client Credentials</span>
-              </div>
-            </div>
-
-            <form onSubmit={handleLogin} className="mt-6 space-y-4">
+            <form onSubmit={handleLogin} className="mt-7 space-y-4">
               <div className="space-y-1.5">
                 <label className="block text-xs font-medium text-zinc-300">
                   Client ID
@@ -713,7 +703,7 @@ export default function App() {
                 </div>
               )}
 
-              {/* Crisp Solid White CTA Button (Matches Reference) */}
+              {/* Crisp Solid White CTA Button */}
               <button
                 type="submit"
                 className="group mt-3 flex w-full items-center justify-center gap-2 rounded-xl bg-white px-4 py-3 text-sm font-semibold text-black shadow-[0_10px_30px_-10px_rgba(255,255,255,0.45)] transition hover:bg-zinc-200"
@@ -735,7 +725,6 @@ export default function App() {
         <div className="relative flex min-h-[380px] flex-col justify-end overflow-hidden bg-[#121214] p-8 sm:p-12 lg:col-span-7 lg:p-16">
           {/* Moving Beaming Light Sweeps */}
           <div className="pointer-events-none absolute inset-0 overflow-hidden">
-            {/* Primary Diagonal Moving Beam */}
             <div
               className="animate-beam-slow absolute -left-1/4 -top-1/4 h-[150%] w-[45%]"
               style={{
@@ -745,7 +734,6 @@ export default function App() {
               }}
             />
 
-            {/* Secondary Cross Beaming Light */}
             <div
               className="animate-beam-reverse absolute -bottom-1/4 right-0 h-[140%] w-[35%]"
               style={{
@@ -755,7 +743,6 @@ export default function App() {
               }}
             />
 
-            {/* Top-Left Soft Matte Sphere (Matches Reference) */}
             <div
               className="animate-orb-float absolute -left-20 -top-24 h-80 w-80 rounded-full"
               style={{
@@ -765,7 +752,6 @@ export default function App() {
               }}
             />
 
-            {/* Bottom-Right Sculpted 3D Sphere (Matches Reference) */}
             <div
               className="animate-orb-float absolute -bottom-24 -right-16 h-[24rem] w-[24rem] rounded-full shadow-[inset_0_0_60px_rgba(255,255,255,0.12)]"
               style={{
@@ -775,7 +761,6 @@ export default function App() {
               }}
             />
 
-            {/* Fine Architectural Beam Lines */}
             <div
               className="absolute inset-0 opacity-[0.04]"
               style={{
@@ -786,29 +771,22 @@ export default function App() {
             />
           </div>
 
-          {/* Bottom-Left Hero Brand & Headline (Matches Reference Placement) */}
+          {/* Bottom-Left Hero Brand & Headline (No White Box Behind Logo) */}
           <div
             className="relative z-10 max-w-lg space-y-4 transition-transform duration-200 ease-out"
             style={{
               transform: `translate3d(${mouseOffset.x * -6}px, ${mouseOffset.y * -6}px, 0)`,
             }}
           >
-            <div className="inline-flex items-center gap-3">
-              <div className="flex h-9 items-center justify-center rounded-lg bg-white px-2.5 py-1">
-                <img
-                  src="/atras-logo.png"
-                  alt="PT Atras Teknologi Inovatif"
-                  className="h-5 w-auto object-contain"
-                />
-              </div>
-              <div className="leading-tight">
-                <p className="text-[11px] font-bold uppercase tracking-[0.22em] text-white">
-                  PT. ATRAS
-                </p>
-                <p className="font-mono text-[9px] uppercase tracking-[0.18em] text-zinc-400">
-                  TEKNOLOGI INOVATIF
-                </p>
-              </div>
+            <div className="inline-flex items-center gap-3.5">
+              <img
+                src="/atras-logo.png"
+                alt="PT ATRAS TEKNOLOGI INOVATIF"
+                className="h-8 w-auto object-contain brightness-0 invert"
+              />
+              <p className="text-xs font-bold uppercase tracking-[0.2em] text-white">
+                PT ATRAS TEKNOLOGI INOVATIF
+              </p>
             </div>
 
             <h2 className="text-3xl font-bold leading-[1.18] tracking-tight text-white sm:text-4xl">
@@ -871,16 +849,14 @@ export default function App() {
       <header className="sticky top-0 z-30 border-b border-zinc-800/90 bg-[#09090b]/90 backdrop-blur-xl">
         <div className="mx-auto flex h-16 max-w-7xl items-center justify-between px-4 sm:px-6">
           <div className="flex items-center gap-3.5">
-            <div className="flex h-9 items-center justify-center rounded-lg bg-white px-2.5 py-1">
-              <img
-                src="/atras-logo.png"
-                alt="PT Atras Teknologi Inovatif"
-                className="h-5 w-auto object-contain"
-              />
-            </div>
+            <img
+              src="/atras-logo.png"
+              alt="PT ATRAS TEKNOLOGI INOVATIF"
+              className="h-7 w-auto object-contain brightness-0 invert"
+            />
             <div>
-              <p className="text-xs font-extrabold uppercase tracking-[0.18em] text-white">
-                ATRAS <span className="text-zinc-400">CLIENT PORTAL</span>
+              <p className="text-xs font-extrabold uppercase tracking-[0.16em] text-white">
+                PT ATRAS TEKNOLOGI INOVATIF
               </p>
               <p className="font-mono text-[10px] text-zinc-400">{CLIENT_INFO.companyName}</p>
             </div>
@@ -967,7 +943,7 @@ export default function App() {
              ================================================================ */}
           {activeNav === 'home' && (
             <div className="space-y-6">
-              {/* Welcome & Thank You Card with Sculpted Sphere & Beam Accent */}
+              {/* Welcome & Thank You Card */}
               <section className="relative overflow-hidden rounded-2xl border border-zinc-800 bg-[#111113] p-6 sm:p-8">
                 <div
                   className="animate-beam-slow pointer-events-none absolute -left-10 -top-10 h-[140%] w-[35%] opacity-25"
@@ -1805,7 +1781,7 @@ export default function App() {
                   About Us
                 </span>
                 <h1 className="mt-1.5 text-xl font-extrabold text-white sm:text-2xl">
-                  PT Atras Teknologi Inovatif
+                  PT ATRAS TEKNOLOGI INOVATIF
                 </h1>
                 <p className="mt-3 max-w-3xl text-sm leading-relaxed text-zinc-300">
                   {ABOUT_US_DATA.intro}
