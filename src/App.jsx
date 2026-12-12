@@ -9,16 +9,13 @@ import {
   ChevronLeft,
   LogOut,
   CheckCircle2,
-  Clock,
   FileText,
   Download,
   ExternalLink,
-  Server,
   MapPin,
   Package,
   FileCheck2,
   AlertCircle,
-  Layers,
   Activity,
   Phone,
   Mail,
@@ -30,14 +27,18 @@ import {
   Network,
   ArrowLeft,
   Check,
-  Search
+  Search,
+  Info,
+  Award,
+  Layers,
+  Shield
 } from 'lucide-react';
 
 // ============================================================================
 // 1. CLIENT ACCESS CREDENTIALS
 // ============================================================================
 const CLIENT_CREDENTIALS = {
-  username: 'Believemusic',
+  username: 'believemusic',
   password: 'believetest22!',
 };
 
@@ -117,7 +118,7 @@ const TIER_1_RAPID_ITEMS = [
     item: 'APC Easy UPS On-Line 2000VA / 1800W + Rail Kit',
     spec: 'Model: SRV2KRIRK-E (2U Rackmount, Pure Sine Wave)',
     qty: '1 Unit',
-    eta: 'December 17th–18th, 2026',
+    eta: 'December 17th-18th, 2026',
     delivered: false,
   },
   {
@@ -125,7 +126,7 @@ const TIER_1_RAPID_ITEMS = [
     item: 'APC UPS Network Management Card',
     spec: 'Model: AP9544 (Gigabit Ethernet SNMP/Web Slot)',
     qty: '1 Lot',
-    eta: 'December 17th–18th, 2026',
+    eta: 'December 17th-18th, 2026',
     delivered: false,
   },
   {
@@ -133,7 +134,7 @@ const TIER_1_RAPID_ITEMS = [
     item: 'APC Power Cords C13 to C14 (0.5–1m)',
     spec: 'IEC Power Jumper Cords',
     qty: '10 Units',
-    eta: 'December 14th–15th, 2026',
+    eta: 'December 14th-15th, 2026',
     delivered: false,
   },
   {
@@ -141,7 +142,7 @@ const TIER_1_RAPID_ITEMS = [
     item: 'Rack Grounding Kit',
     spec: '33m Supreme Grounding Cable & 1 Copper Busbar',
     qty: '1 Lot',
-    eta: 'December 14th–15th, 2026',
+    eta: 'December 14th-15th, 2026',
     delivered: false,
   },
 ];
@@ -152,7 +153,7 @@ const TIER_2_LONG_ITEMS = [
     item: 'Cisco Catalyst 9200L 24-Port PoE+ Switch (w/ Meraki)',
     spec: 'C9200L-24P-4X-M (24x PoE+, 4x 10G Uplinks)',
     qty: '2 Units',
-    eta: 'March 22nd – April 13th, 2027',
+    eta: 'March 22nd – April 13th 2027',
     delivered: false,
   },
   {
@@ -160,7 +161,7 @@ const TIER_2_LONG_ITEMS = [
     item: 'Cisco C9200L Stack Kit & 50cm Stacking Cables',
     spec: 'C9200L-STA-KIT-M-O (2x) & STACK-T4-50CM-O (2x)',
     qty: '2 Sets',
-    eta: 'March 22nd – April 13th, 2027',
+    eta: 'March 22nd – April 13th 2027',
     delivered: false,
   },
   {
@@ -168,7 +169,7 @@ const TIER_2_LONG_ITEMS = [
     item: 'Cisco Meraki AC Power Cords (EU Plug)',
     spec: 'MA-PWR-CORD-EU-FR',
     qty: '4 Units',
-    eta: 'March 22nd – April 13th, 2027',
+    eta: 'March 22nd – April 13th 2027',
     delivered: false,
   },
   {
@@ -176,7 +177,7 @@ const TIER_2_LONG_ITEMS = [
     item: 'Meraki Essentials License for C9200L (3 Years)',
     spec: 'LIC-C9200L-24E-3Y (24-Port, 3-Year Term)',
     qty: '2 Units',
-    eta: 'March 22nd – April 13th, 2027',
+    eta: 'March 22nd– April 13th 2027',
     delivered: false,
   },
   {
@@ -184,7 +185,7 @@ const TIER_2_LONG_ITEMS = [
     item: 'Cisco Meraki Wi-Fi 7 Access Point (CW9172I)',
     spec: 'CW91721RTG — Tri-Radio, Tri-Band 2x2 Global',
     qty: '4 Units',
-    eta: 'March 22nd – April 13th, 2027',
+    eta: 'March 22nd – April 13th 2027',
     delivered: false,
   },
   {
@@ -192,7 +193,7 @@ const TIER_2_LONG_ITEMS = [
     item: 'Cisco Meraki MR Enterprise License (3 Years)',
     spec: 'LIC-ENT-3YR (3-Year Term)',
     qty: '4 Units',
-    eta: 'March 22nd – April 13th, 2027',
+    eta: 'March 22nd – April 13th 2027',
     delivered: false,
   },
   {
@@ -200,7 +201,7 @@ const TIER_2_LONG_ITEMS = [
     item: 'Netgate 4200 MAX pfSense+ Security Gateway',
     spec: 'Intel Atom C1110 4-Core, 4x 2.5GbE, 128GB NVMe, 4GB',
     qty: '2 Units',
-    eta: 'March 1st – March 13th, 2027',
+    eta: 'March 1st – March 13th 2027',
     delivered: false,
   },
   {
@@ -208,7 +209,7 @@ const TIER_2_LONG_ITEMS = [
     item: 'Netgate pfSense+ TAC Professional Support (1 Yr)',
     spec: 'TAC Professional Support License — 1 Year',
     qty: '2 Units',
-    eta: 'March 1st – March 13th, 2027',
+    eta: 'March 1st – March 13th 2027',
     delivered: false,
   },
   {
@@ -216,14 +217,46 @@ const TIER_2_LONG_ITEMS = [
     item: 'APC Switched Rack PDU 1U (16A, 208/230V)',
     spec: 'Model: AP7921B — (8) C13 Outlets',
     qty: '2 Units',
-    eta: 'March 22nd – April 13th, 2027',
+    eta: 'March 22nd– April 13th 2027',
     delivered: false,
   },
 ];
 
 // ============================================================================
-// 3. CLIENT INFO, ACTIVITIES, WORKFLOW PHASES & DOCUMENTS
+// 3. ABOUT US, CLIENT INFO, ACTIVITIES, WORKFLOW PHASES & DOCUMENTS
 // ============================================================================
+const ABOUT_US_DATA = {
+  intro:
+    'A strong system foundation is the key to achieving stable, scalable operations capable of sustainably supporting your business needs.',
+  history:
+    'Established in 2020, Atras Teknologi Inovatif provides tailored solutions for your business needs. Our core competencies include:',
+  competencies: ['Network Installation', 'Software Development', 'Software & Hardware Maintenance'],
+  businessOverview:
+    'Our business focuses on the procurement and maintenance of hardware as well as software development, alongside supplying IT equipment and supporting software. Backed by deep industry insight and experienced specialists, we deliver optimal solutions for your company.',
+  whyChoose: [
+    {
+      title: 'Experienced Specialists',
+      desc: 'Our team consists of skilled professionals who are experts in their respective fields.',
+      icon: Award,
+    },
+    {
+      title: 'Optimal Network Solutions',
+      desc: 'We deliver the best networking solutions tailored to your enterprise or business.',
+      icon: Layers,
+    },
+    {
+      title: 'Quality & Value',
+      desc: 'We use high-quality hardware and products at competitive prices.',
+      icon: ShieldCheck,
+    },
+    {
+      title: 'Service Warranty',
+      desc: 'We provide warranties to ensure your peace of mind and confidence in our services.',
+      icon: Shield,
+    },
+  ],
+};
+
 const CLIENT_INFO = {
   companyName: 'PT Believe Music Indonesia',
   industry: 'Global Digital Music Distribution & Artist Services',
@@ -232,7 +265,7 @@ const CLIENT_INFO = {
   city: 'South Jakarta, DKI Jakarta 12190, Indonesia',
   clientPics: [
     {
-      name: 'Mba Annisa',
+      name: 'Annisa Nurul Jannah',
       role: 'Local Operations & Office PIC (Jakarta)',
       scope: 'Site access coordination, building work permits & local approvals',
     },
@@ -248,8 +281,8 @@ const CLIENT_INFO = {
     projectLead: 'Afif Bayulia',
     leadTitle: 'Project Lead & System Integrator',
     teamSize: '4–6 Field Technical Engineers',
-    whatsapp: '+62 812-0000-0000',
-    whatsappUrl: 'https://wa.me/6281200000000',
+    whatsapp: '+62 8139511568',
+    whatsappUrl: 'https://wa.me/628139511568',
     email: 'afif@atras.co.id',
   },
 };
@@ -372,7 +405,7 @@ const ALL_DOCUMENTS = [
     status: 'Completed',
     fileName: 'Network-Benchmark-Test-29-Jul-2026.pdf',
     fileUrl: '/docs/Network-Benchmark-Test-29-Jul-2026.pdf',
-    available: true, // Set to true once you upload Network-Benchmark-Test-29-Jul-2026.pdf into public/docs/
+    available: true,
     activityId: 'act-benchmark',
   },
   {
@@ -383,7 +416,7 @@ const ALL_DOCUMENTS = [
     status: 'Completed',
     fileName: 'Network-Assessment-Fluke-Test-30-Sep-2026.pdf',
     fileUrl: '/docs/Network-Assessment-Fluke-Test-30-Sep-2026.pdf',
-    available: true, // Set to true once you upload Network-Assessment-Fluke-Test-30-Sep-2026.pdf into public/docs/
+    available: true,
     activityId: 'act-fluke',
   },
 ];
@@ -393,6 +426,7 @@ const NAV_ITEMS = [
   { id: 'client-info', label: 'Client Information', icon: Building2 },
   { id: 'activities', label: 'Activity / Projects', icon: Activity },
   { id: 'documents', label: 'Invoice & Documents', icon: FileCheck2 },
+  { id: 'about-us', label: 'About Us', icon: Info },
 ];
 
 export default function App() {
@@ -570,7 +604,6 @@ export default function App() {
     }
   };
 
-  // Filter items in Procurement Detail Table
   const filterItems = (list) =>
     list.filter(
       (row) =>
@@ -1645,6 +1678,88 @@ export default function App() {
                   </div>
                 ))}
               </div>
+            </div>
+          )}
+
+          {/* ================================================================
+              5. ABOUT US SIDEBAR VIEW
+             ================================================================ */}
+          {activeNav === 'about-us' && (
+            <div className="space-y-6">
+              {/* Hero About Us Card */}
+              <section className="rounded-2xl border border-[#1e3a8a] bg-[#0a0f1d] p-6 sm:p-8">
+                <span className="font-mono text-[10px] font-bold uppercase tracking-widest text-[#60a5fa]">
+                  About Us
+                </span>
+                <h1 className="mt-1.5 text-xl font-extrabold text-white sm:text-2xl">
+                  PT Atras Teknologi Inovatif
+                </h1>
+                <p className="mt-3 max-w-3xl text-sm leading-relaxed text-slate-300">
+                  {ABOUT_US_DATA.intro}
+                </p>
+              </section>
+
+              {/* Company History & Business Overview */}
+              <div className="grid grid-cols-1 gap-5 lg:grid-cols-2">
+                <section className="space-y-4 rounded-2xl border border-[#172554] bg-[#0a0f1d] p-6">
+                  <h2 className="border-b border-[#172554] pb-3 font-mono text-xs font-bold uppercase tracking-wider text-white">
+                    Company History
+                  </h2>
+                  <p className="text-xs leading-relaxed text-slate-300 sm:text-sm">
+                    {ABOUT_US_DATA.history}
+                  </p>
+                  <ul className="space-y-2 pt-1">
+                    {ABOUT_US_DATA.competencies.map((item) => (
+                      <li
+                        key={item}
+                        className="flex items-center gap-2.5 rounded-xl border border-[#172554] bg-[#070b16] px-3.5 py-2.5 text-xs font-semibold text-white"
+                      >
+                        <CheckCircle2 className="h-4 w-4 shrink-0 text-[#60a5fa]" />
+                        <span>{item}</span>
+                      </li>
+                    ))}
+                  </ul>
+                </section>
+
+                <section className="space-y-4 rounded-2xl border border-[#172554] bg-[#0a0f1d] p-6">
+                  <h2 className="border-b border-[#172554] pb-3 font-mono text-xs font-bold uppercase tracking-wider text-white">
+                    Business Overview
+                  </h2>
+                  <p className="text-xs leading-relaxed text-slate-300 sm:text-sm">
+                    {ABOUT_US_DATA.businessOverview}
+                  </p>
+                </section>
+              </div>
+
+              {/* Why Choose Atras */}
+              <section className="space-y-4 rounded-2xl border border-[#172554] bg-[#0a0f1d] p-6">
+                <h2 className="border-b border-[#172554] pb-3 font-mono text-xs font-bold uppercase tracking-wider text-white">
+                  Why Choose Atras?
+                </h2>
+                <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                  {ABOUT_US_DATA.whyChoose.map((item) => {
+                    const Icon = item.icon;
+                    return (
+                      <div
+                        key={item.title}
+                        className="rounded-xl border border-[#172554] bg-[#070b16] p-4"
+                      >
+                        <div className="flex items-center gap-2.5">
+                          <div className="flex h-8 w-8 items-center justify-center rounded-lg border border-[#1e3a8a] bg-[#0f172a] text-[#60a5fa]">
+                            <Icon className="h-4 w-4" />
+                          </div>
+                          <h3 className="text-xs font-bold text-white sm:text-sm">
+                            {item.title}
+                          </h3>
+                        </div>
+                        <p className="mt-2.5 text-xs leading-relaxed text-slate-300">
+                          {item.desc}
+                        </p>
+                      </div>
+                    );
+                  })}
+                </div>
+              </section>
             </div>
           )}
         </main>
