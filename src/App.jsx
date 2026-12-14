@@ -1382,7 +1382,7 @@ function AdminProjects({ store, onOpen, onAdd, onDelete, onRestore, onReset, onL
 
         {adding ? (
           <form onSubmit={submit} className="cp-card space-y-4 p-5 sm:p-6">
-            <CardTitle icon={Plus} title="New client" text="The client signs in with the ID and password you set here." />
+            <CardTitle icon={Plus} title="New client" text="The client signs in with the ID and  you set here." />
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
               {[['companyName', 'Company name'], ['shortName', 'Short name'], ['username', 'Client ID'], ['password', 'Client password']].map(([key, label]) => (
                 <label key={key} className="block text-xs font-medium">
