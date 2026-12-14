@@ -16,7 +16,7 @@ const WEBSITE_URL = 'https://atras.co.id';
 
 const CLIENT_CREDENTIALS = {
   username: 'Believemusic',
-  password: 'believeaja',
+  password: 'believetest22!',
 };
 
 // ============================================================================
