@@ -11,6 +11,9 @@ import {
 // ============================================================================
 // 1. CLIENT ACCESS CREDENTIALS
 // ============================================================================
+const SUPPORT_EMAIL = 'support@atras.co.id';
+const WEBSITE_URL = 'https://atras.co.id';
+
 const CLIENT_CREDENTIALS = {
   username: 'Believemusic',
   password: 'believetest22!',
@@ -697,7 +700,7 @@ function prepareLogo() {
   return logoCache;
 }
 
-function Logo({ className }) {
+function Logo({ className, align = 'items-center' }) {
   const [src, setSrc] = useState(null);
   useEffect(() => {
     let alive = true;
@@ -706,8 +709,18 @@ function Logo({ className }) {
       alive = false;
     };
   }, []);
-  if (!src) return <span className={`inline-block ${className}`} />;
-  return <img src={src} alt="Atras" className={`w-auto self-start object-contain ${className}`} />;
+  return (
+    <span className={`inline-flex shrink-0 flex-col gap-1 ${align}`}>
+      {src ? (
+        <img src={src} alt="Atras" className={`w-auto object-contain ${className}`} />
+      ) : (
+        <span className={`inline-block ${className}`} />
+      )}
+      <a href={WEBSITE_URL} target="_blank" rel="noreferrer" className="cp-mono cp-accent rounded text-[10px] leading-none tracking-wider hover:underline">
+        atras.co.id
+      </a>
+    </span>
+  );
 }
 
 // ---------- Opening animation ----------
@@ -746,7 +759,7 @@ function Intro({ onStart }) {
       <div className="relative flex flex-col items-center">
         <span className="cp-anim cp-ring" style={at(2.1)} aria-hidden="true" />
         <div className="cp-anim cp-logo-in relative" style={at(2.1)}>
-          <Logo className="h-20 !self-center sm:h-28" />
+          <Logo className="h-20 sm:h-28" />
         </div>
         <div className="cp-anim cp-beam mt-8 h-0.5 w-56" style={at(2.9)} />
         <p className="cp-anim cp-spread mt-7 text-xs font-bold sm:text-base" style={at(3.1)}>
@@ -791,7 +804,7 @@ function Transition({ type }) {
   }
   return (
     <div role="status" className="cp-portal fixed inset-0 z-[100] flex flex-col items-center justify-center text-white">
-      <Logo className="h-16 !self-center" />
+      <Logo className="h-16" />
       <div className="cp-track mt-8 w-56 overflow-hidden">
         <div className="cp-fill cp-load" />
       </div>
@@ -1100,6 +1113,158 @@ function LogoField({ field, value, onChange }) {
   );
 }
 
+// PDFs are too large for localStorage, so uploads go into IndexedDB
+const MAX_FILE_MB = 10;
+
+function fileStore(mode, action) {
+  return new Promise((resolve, reject) => {
+    const open = window.indexedDB.open('atras-portal-files', 1);
+    open.onupgradeneeded = () => open.result.createObjectStore('files');
+    open.onerror = () => reject(open.error);
+    open.onsuccess = () => {
+      const db = open.result;
+      const tx = db.transaction('files', mode);
+      const request = action(tx.objectStore('files'));
+      tx.oncomplete = () => {
+        db.close();
+        resolve(request.result);
+      };
+      tx.onerror = tx.onabort = () => {
+        db.close();
+        reject(tx.error);
+      };
+    };
+  });
+}
+
+const putFile = (id, blob) => fileStore('readwrite', (files) => files.put(blob, id));
+const getFile = (id) => fileStore('readonly', (files) => files.get(id));
+
+async function uploadFile(file) {
+  const allowed = file.type === 'application/pdf' || /^image\/(png|jpe?g|webp)$/.test(file.type);
+  if (!allowed) throw new Error('Choose a PDF, PNG or JPG file.');
+  if (file.size > MAX_FILE_MB * 1024 * 1024) throw new Error(`The file is larger than ${MAX_FILE_MB} MB.`);
+  const fileId = uid('file');
+  try {
+    await putFile(fileId, file);
+  } catch {
+    throw new Error('This browser could not store the file. It may be full or in private mode.');
+  }
+  return { fileId, fileName: file.name, fileUrl: '' };
+}
+
+// Returns a link for an uploaded file, or the typed link for files in /public
+function useFileLink({ fileId, fileUrl }) {
+  const [stored, setStored] = useState({ id: null, url: '' });
+  useEffect(() => {
+    if (!fileId) return undefined;
+    let url = '';
+    let alive = true;
+    getFile(fileId)
+      .catch(() => null)
+      .then((blob) => {
+        if (!alive) return;
+        url = blob ? URL.createObjectURL(blob) : '';
+        setStored({ id: fileId, url });
+      });
+    return () => {
+      alive = false;
+      if (url) URL.revokeObjectURL(url);
+    };
+  }, [fileId]);
+  if (!fileId) return { url: fileUrl, loading: false };
+  return { url: stored.id === fileId ? stored.url : '', loading: stored.id !== fileId };
+}
+
+function FileActions({ file, viewLabel = 'View', onToast = () => {} }) {
+  const { url, loading } = useFileLink(file);
+  if (loading) return <span className="cp-badge">Loading…</span>;
+  if (!url) return <span className="cp-badge">{file.fileId ? 'File is not on this device' : 'File not added yet'}</span>;
+  return (
+    <div className="flex shrink-0 flex-wrap items-center gap-2">
+      <a href={url} target="_blank" rel="noreferrer" onClick={() => onToast(`Opening ${file.fileName}...`)} className="cp-btn cp-btn-ghost px-3.5 py-2 text-xs">
+        <ExternalLink className="h-3.5 w-3.5" /> {viewLabel}
+      </a>
+      <a href={url} download={file.fileName} onClick={() => onToast(`Downloading ${file.fileName}...`)} className="cp-btn cp-btn-primary px-3.5 py-2 text-xs">
+        <Download className="h-3.5 w-3.5" /> Download
+      </a>
+    </div>
+  );
+}
+
+// A button that opens the file picker and hands back the stored file
+function UploadButton({ label, onDone, primary }) {
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState('');
+  const pick = async (e) => {
+    const file = e.target.files?.[0];
+    e.target.value = '';
+    if (!file) return;
+    setBusy(true);
+    setError('');
+    try {
+      onDone(await uploadFile(file));
+    } catch (err) {
+      setError(err.message);
+    }
+    setBusy(false);
+  };
+  return (
+    <span className="inline-flex flex-col gap-1">
+      <label className={`cp-btn cursor-pointer px-4 py-2 text-xs ${primary ? 'cp-btn-primary' : 'cp-btn-ghost'}`}>
+        <Upload className="h-3.5 w-3.5" /> {busy ? 'Uploading…' : label}
+        <input type="file" accept="application/pdf,image/png,image/jpeg,image/webp" onChange={pick} disabled={busy} className="sr-only" />
+      </label>
+      {error && <span role="alert" className="text-xs" style={{ color: '#ffd48a' }}>{error}</span>}
+    </span>
+  );
+}
+
+const DOCUMENT_TYPES = ['Quotation', 'Purchase Order', 'Invoice', 'Technical Report', 'Other'];
+const byType = (a, b) => {
+  const rank = (d) => (DOCUMENT_TYPES.indexOf(d.category) + 1 || DOCUMENT_TYPES.length + 1);
+  return rank(a) - rank(b);
+};
+
+// The three quick upload buttons on a project's Documents tab
+function DocumentUploads({ documents, onChange }) {
+  const add = (category, status) => (file) =>
+    onChange([
+      ...documents,
+      {
+        id: uid('doc'),
+        category,
+        status,
+        title: file.fileName.replace(/\.[^.]+$/, ''),
+        date: new Date().toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' }),
+        available: true,
+        ...file,
+      },
+    ]);
+  return (
+    <div className="flex flex-wrap items-start gap-3 sm:col-span-2">
+      <UploadButton primary label="Upload quotation" onDone={add('Quotation', 'Done')} />
+      <UploadButton primary label="Upload purchase order" onDone={add('Purchase Order', 'Received')} />
+      <UploadButton primary label="Upload invoice" onDone={add('Invoice', 'Issued')} />
+      <p className="cp-muted w-full text-[11px]">PDF, PNG or JPG up to {MAX_FILE_MB} MB. After uploading, press Save changes.</p>
+    </div>
+  );
+}
+
+// The file slot inside one document or quotation
+function FileField({ field, item, onChange }) {
+  return (
+    <div className="space-y-2 sm:col-span-2">
+      <p className="text-xs font-medium">{field.label}</p>
+      <div className="flex flex-wrap items-center gap-2">
+        {(item.fileId || item.fileUrl) && <FileActions file={item} />}
+        <UploadButton label={item.fileId || item.fileUrl ? 'Replace file' : 'Upload file'} onDone={onChange} />
+      </div>
+      {item.fileName && <p className="cp-mono cp-muted break-all text-[11px]">{item.fileName}</p>}
+    </div>
+  );
+}
+
 // ============================================================================
 // 7. ADMIN PAGES
 // ============================================================================
@@ -1108,7 +1273,7 @@ function AdminHeader({ subtitle, client, children }) {
     <header className="cp-line sticky top-0 z-30 border-b backdrop-blur-xl" style={{ background: 'rgba(3,8,19,.82)' }}>
       <div className="mx-auto flex min-h-16 max-w-7xl flex-wrap items-center justify-between gap-3 px-4 py-3 sm:px-6">
         <div className="flex min-w-0 items-center gap-4">
-          <Logo className="h-7 !self-center" />
+          <Logo className="h-7" />
           {client?.logo && <ClientLogo client={client} size="h-9 w-9" />}
           <div className="cp-line min-w-0 border-l pl-4">
             <p className="truncate text-xs font-semibold">{subtitle}</p>
@@ -1139,8 +1304,20 @@ function AdminProjects({ store, onOpen, onAdd, onDelete, onRestore, onReset, onL
     onAdd(emptyProject(values));
   };
 
-  const backup = () => {
-    const url = URL.createObjectURL(new Blob([JSON.stringify(store, null, 2)], { type: 'application/json' }));
+  const backup = async () => {
+    const files = {};
+    const ids = store.projects.flatMap((p) => [...p.documents, ...p.quotations].map((d) => d.fileId).filter(Boolean));
+    for (const id of ids) {
+      const blob = await getFile(id).catch(() => null);
+      if (blob) {
+        files[id] = await new Promise((resolve) => {
+          const reader = new FileReader();
+          reader.onload = () => resolve(reader.result);
+          reader.readAsDataURL(blob);
+        });
+      }
+    }
+    const url = URL.createObjectURL(new Blob([JSON.stringify({ ...store, files })], { type: 'application/json' }));
     const a = document.createElement('a');
     a.href = url;
     a.download = `atras-portal-backup-${new Date().toISOString().slice(0, 10)}.json`;
@@ -1155,7 +1332,12 @@ function AdminProjects({ store, onOpen, onAdd, onDelete, onRestore, onReset, onL
     try {
       const data = JSON.parse(await file.text());
       if (!isValidStore(data)) throw new Error('wrong shape');
-      if (window.confirm('Replace all current content with this backup?')) onRestore(upgradeStore(data));
+      if (!window.confirm('Replace all current content with this backup?')) return;
+      const { files = {}, ...content } = data;
+      for (const [id, dataUrl] of Object.entries(files)) {
+        await putFile(id, await (await fetch(dataUrl)).blob());
+      }
+      onRestore(upgradeStore(content));
     } catch {
       setMessage('That file is not a portal backup.');
     }
@@ -1246,6 +1428,8 @@ const group = (key, label, fields) => ({ key, label, type: 'group', fields });
 const list = (key, label, fields, make, name) => ({ key, label, type: 'list', fields, make, name });
 const logo = (key, label) => ({ key, label, type: 'logo' });
 const icons = (key, label) => ({ key, label, type: 'icon' });
+const fileSlot = { key: 'upload', label: 'File', type: 'file', apply: ({ upload, ...item }) => ({ ...item, ...upload }) };
+const fileLink = text('fileUrl', 'Or a file link', { wide: true, hint: 'Only for files already in public/docs on GitHub, for example /docs/YourFile.pdf', apply: (item) => (item.fileUrl ? { ...item, fileId: '' } : item) });
 
 const equipmentFields = [
   check('delivered', 'Delivered', { apply: (item) => (!item.delivered && item.eta === 'Delivered' ? { ...item, eta: '' } : item) }),
@@ -1320,11 +1504,12 @@ const PROJECT_TABS = [
   {
     id: 'documents', label: 'Documents', icon: FileCheck2, owned: 'documents',
     fields: [
-      list('documents', 'Invoices and documents', [
-        text('title', 'Title'), text('category', 'Category'), text('date', 'Date'), text('status', 'Status'),
-        text('fileName', 'File name'),
-        text('fileUrl', 'File link', { hint: 'Add the PDF to public/docs on GitHub and enter /docs/YourFile.pdf' }),
-      ], () => ({ id: uid('doc'), title: '', category: 'Invoice', date: '', status: '', fileName: '', fileUrl: '', available: true }), (d) => d.title),
+      { key: 'documents', label: 'Upload', type: 'uploads' },
+      list('documents', 'Quotations, purchase orders, invoices and reports', [
+        fileSlot,
+        text('title', 'Title'), select('category', 'Type', DOCUMENT_TYPES.map((t) => [t, t])), text('date', 'Date'), text('status', 'Status'),
+        text('fileName', 'File name'), fileLink,
+      ], () => ({ id: uid('doc'), title: '', category: 'Invoice', date: '', status: '', fileName: '', fileUrl: '', available: true }), (d) => `${d.category}: ${d.title}`),
     ],
   },
   {
@@ -1332,8 +1517,9 @@ const PROJECT_TABS = [
     fields: [
       list('quotations', 'Offer quotations', [
         text('title', 'Title'), text('refCode', 'Reference code'),
+        fileSlot,
         check('expired', 'Expired'), text('expiryNote', 'Note to client', { wide: true }),
-        text('fileName', 'File name'), text('fileUrl', 'File link', { hint: 'For example /docs/YourQuotation.pdf' }),
+        text('fileName', 'File name'), fileLink,
       ], () => ({ id: uid('quo'), title: '', refCode: '', expired: false, expiryNote: '', fileName: '', fileUrl: '' }), (q) => q.title),
     ],
   },
@@ -1445,7 +1631,8 @@ function ProjectEditor({ client, activity, tabId, onTab, onBack, onChange }) {
   );
 }
 
-function Field({ field, value, onChange }) {
+function Field({ field, item, value, onChange }) {
+  if (field.type === 'file') return <FileField field={field} item={item} onChange={onChange} />;
   if (field.type === 'group') {
     return (
       <fieldset className="cp-tile p-4 sm:col-span-2">
@@ -1455,6 +1642,7 @@ function Field({ field, value, onChange }) {
     );
   }
   if (field.type === 'list') return <ListField field={field} items={value || []} onChange={onChange} />;
+  if (field.type === 'uploads') return <DocumentUploads documents={value || []} onChange={onChange} />;
   if (field.type === 'logo') return <LogoField field={field} value={value} onChange={onChange} />;
   if (field.type === 'icon') {
     return (
@@ -1517,8 +1705,9 @@ function FieldGrid({ fields, value, onChange }) {
     <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
       {fields.map((field) => (
         <Field
-          key={field.key}
+          key={`${field.key}-${field.type}`}
           field={field}
+          item={value}
           value={value?.[field.key]}
           onChange={(next) => {
             const updated = { ...value, [field.key]: next };
@@ -1671,7 +1860,7 @@ function ClientPortal({ project, about, preview, onExit }) {
 
   const CLIENT_INFO = project.client;
   const ABOUT_US_DATA = about;
-  const ALL_DOCUMENTS = project.documents;
+  const ALL_DOCUMENTS = [...project.documents].sort(byType);
 
   // Totals across every project
   const allProcurementItems = project.activities.flatMap((a) =>
@@ -1779,29 +1968,7 @@ function ClientPortal({ project, about, preview, onExit }) {
     ? ALL_DOCUMENTS.filter((d) => d.activityId === selectedActivity.id)
     : [];
 
-  const fileActions = (file, viewLabel = 'View') => !file.fileUrl ? (
-    <span className="cp-badge">File not added yet</span>
-  ) : (
-    <div className="flex shrink-0 flex-wrap items-center gap-2">
-      <a
-        href={file.fileUrl}
-        target="_blank"
-        rel="noreferrer"
-        onClick={() => triggerToast(`Opening ${file.fileName}...`)}
-        className="cp-btn cp-btn-ghost px-3.5 py-2 text-xs"
-      >
-        <ExternalLink className="h-3.5 w-3.5" /> {viewLabel}
-      </a>
-      <a
-        href={file.fileUrl}
-        download={file.fileName}
-        onClick={() => triggerToast(`Downloading ${file.fileName}...`)}
-        className="cp-btn cp-btn-primary px-3.5 py-2 text-xs"
-      >
-        <Download className="h-3.5 w-3.5" /> Download PDF
-      </a>
-    </div>
-  );
+  const fileActions = (file, viewLabel) => <FileActions file={file} viewLabel={viewLabel} onToast={triggerToast} />;
 
   const renderTier = (title, rows, delivered) => {
     const visible = filterItems(rows);
@@ -1857,7 +2024,7 @@ function ClientPortal({ project, about, preview, onExit }) {
       <header className="cp-line sticky top-0 z-30 border-b backdrop-blur-xl" style={{ background: 'rgba(3,8,19,.78)' }}>
         <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-3 px-4 sm:px-6">
           <div className="flex min-w-0 items-center gap-4">
-            <Logo className="h-7 !self-center" />
+            <Logo className="h-7" />
             {CLIENT_INFO.logo && <ClientLogo client={CLIENT_INFO} size="h-9 w-9" />}
             <div className="cp-line min-w-0 border-l pl-4">
               <p className="truncate text-xs font-semibold">{CLIENT_INFO.companyName}</p>
@@ -2185,7 +2352,7 @@ function ClientPortal({ project, about, preview, onExit }) {
                 <button type="button" onClick={() => goTo('activities')} className="cp-btn cp-btn-ghost px-4 py-2.5 text-xs">
                   <ArrowLeft className="h-3.5 w-3.5" /> Back to all projects
                 </button>
-                {selectedActivity.hasOfferTab && (
+                {(selectedActivity.hasOfferTab || activeOffers.length > 0) && (
                   <div className="cp-tile flex gap-1 p-1">
                     {[['overview', 'Scope & status'], ['offer', 'Offer']].map(([id, label]) => (
                       <button
@@ -2227,7 +2394,7 @@ function ClientPortal({ project, about, preview, onExit }) {
                 </ul>
               </section>
 
-              {selectedActivity.hasOfferTab && activityDetailTab === 'offer' ? (
+              {activityDetailTab === 'offer' ? (
                 <section className="cp-card space-y-4 p-5 sm:p-6">
                   <CardTitle icon={FileText} title="Offer" text={`Quotation files for ${selectedActivity.title}`}>
                     {activeOffers.some((q) => q.expired) && (
@@ -2401,7 +2568,7 @@ function ClientPortal({ project, about, preview, onExit }) {
           {/* ===================== DOCUMENTS ===================== */}
           {activeNav === 'documents' && (
             <>
-              <PageHeader title="Invoices & documents" text="Purchase orders, 50% down payment invoices and technical assessment reports." />
+              <PageHeader title="Invoices & documents" text="Quotations, purchase orders, invoices and reports." />
 {ALL_DOCUMENTS.length === 0 && <p className="cp-card cp-muted p-5 text-sm">No documents have been added yet.</p>}
               <div className="grid grid-cols-1 gap-4 xl:grid-cols-2">
                 {ALL_DOCUMENTS.map((doc) => (
@@ -2409,7 +2576,7 @@ function ClientPortal({ project, about, preview, onExit }) {
                     <div>
                       <div className="flex items-center justify-between gap-2">
                         <span className="cp-badge cp-badge-blue">{doc.category}</span>
-                        <span className="cp-badge cp-badge-done">{doc.status}</span>
+                        {doc.status && <span className="cp-badge cp-badge-done">{doc.status}</span>}
                       </div>
                       <h2 className="mt-4 text-sm font-semibold leading-relaxed">{doc.title}</h2>
                       <p className="cp-muted mt-1.5 text-xs">{doc.date}</p>
@@ -2647,7 +2814,6 @@ export default function App() {
   }
 
   if (!session) {
-    const supportEmail = store.projects[0]?.client.contractorInfo.email || CLIENT_INFO.contractorInfo.email;
     return frame(
       <div key="login" className="cp-root relative min-h-screen w-full">
         <Backdrop />
@@ -2656,7 +2822,7 @@ export default function App() {
           {/* Sign-in card */}
           <div className="cp-card flex flex-col justify-center px-6 py-10 sm:px-12 lg:px-14">
             <div className="mx-auto flex w-full max-w-md flex-col">
-              <Logo className="h-14" />
+              <Logo className="h-14" align="items-start self-start" />
               <p className="mt-4 text-sm font-bold tracking-[0.16em]">PT. ATRAS TEKNOLOGI INOVATIF</p>
               <p className="cp-mono cp-accent mt-1 text-sm tracking-[0.3em]">CLIENT PORTAL</p>
 
@@ -2720,27 +2886,22 @@ export default function App() {
 
               <p className="cp-muted mt-12 text-sm">
                 Need help? Contact{' '}
-                <a href={`mailto:${supportEmail}`} className="cp-accent font-semibold hover:underline">
-                  {supportEmail}
+                <a href={`mailto:${SUPPORT_EMAIL}`} className="cp-accent font-semibold hover:underline">
+                  {SUPPORT_EMAIL}
                 </a>
               </p>
             </div>
           </div>
 
           {/* Headline */}
-          <div className="cp-rise flex flex-col justify-center px-2 pb-10 lg:pb-0">
-            <div className="cp-pill cp-mono self-start px-5 py-2.5 text-xs tracking-[0.12em]">
-              <span className="cp-dot" />
-              LIVE PROJECT WORKSPACE
-            </div>
-            <h2 className="mt-8 max-w-xl text-4xl font-medium leading-[1.18] tracking-tight xl:text-5xl">
-              <span className="xl:block">Client Portal – <span className="cp-glow-text">Track</span> </span>
-              <span className="xl:block">Every Milestone Of </span>
+          <div className="cp-rise flex flex-col justify-center px-2 pb-14 lg:pb-0">
+            <h2 className="max-w-2xl text-4xl font-medium leading-[1.18] tracking-tight xl:text-5xl">
+              <span className="xl:block"><span className="cp-glow-text">Track</span> Every Milestone Of </span>
               <span className="xl:block">Your Project With Us</span>
             </h2>
             <div className="mt-8 h-0.5 w-32" style={{ background: 'linear-gradient(90deg,#1d4ed8,#8ab8ff,#1d4ed8)', boxShadow: '0 0 12px #3b82f6' }} />
-            <p className="cp-muted mt-8 text-base">Powered By Atras Teknologi Inovatif</p>
           </div>
+          <p className="cp-muted absolute bottom-4 right-5 text-[11px]">Powered By Atras Teknologi Inovatif</p>
         </div>
       </div>
     );
