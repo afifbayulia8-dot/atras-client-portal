@@ -4,7 +4,8 @@ import {
   CheckCircle2, FileText, Download, ExternalLink, MapPin, Package, FileCheck2,
   AlertCircle, Activity, Phone, Mail, Video, Building2, Warehouse, Home, Wrench,
   Snowflake, Network, ArrowLeft, ArrowRight, Check, Search, Info, Award, Layers,
-  Shield, Truck, Plus, Trash2, ChevronUp, ChevronDown,
+  Shield, Truck, Plus, Trash2, ChevronUp, ChevronDown, Camera, Server, Wifi, Zap, Monitor,
+  Upload,
 } from 'lucide-react';
 
 // ============================================================================
@@ -442,7 +443,7 @@ const ALL_DOCUMENTS = [
 const NAV_ITEMS = [
   { id: 'home', label: 'Welcome & Overview', icon: Home },
   { id: 'client-info', label: 'Client Information', icon: Building2 },
-  { id: 'activities', label: 'Activity / Projects', icon: Activity },
+  { id: 'activities', label: 'Projects', icon: Activity },
   { id: 'documents', label: 'Invoice & Documents', icon: FileCheck2 },
   { id: 'about-us', label: 'About Us', icon: Info },
 ];
@@ -858,6 +859,48 @@ const STORE_KEY = 'atras-portal-data-v1';
 
 const uid = (prefix) => `${prefix}-${Math.random().toString(36).slice(2, 8)}`;
 
+// Icons an admin can pick for a project
+const ICON_CHOICES = [
+  ['network', 'Network', Network], ['shield', 'Shield', ShieldCheck], ['package', 'Package', Package],
+  ['wrench', 'Wrench', Wrench], ['snow', 'Cooling', Snowflake], ['server', 'Server', Server],
+  ['wifi', 'Wi-Fi', Wifi], ['camera', 'CCTV', Camera], ['power', 'Power', Zap],
+  ['monitor', 'Computer', Monitor], ['file', 'Document', FileText],
+];
+const ICONS = Object.fromEntries(ICON_CHOICES.map(([id, , Icon]) => [id, Icon]));
+
+// Every project owns its equipment, deployment flow and testing scope
+const projectExtras = (a = {}) => ({
+  poRef: a.poRef || '',
+  tier1Title: a.tier1Title || 'Tier 1: rapid delivery',
+  tier1Chart: a.tier1Chart || 'Tier 1 delivery',
+  tier1: a.tier1 || [],
+  tier2Title: a.tier2Title || 'Tier 2: long delivery',
+  tier2Chart: a.tier2Chart || 'Tier 2 delivery',
+  tier2: a.tier2 || [],
+  phases: a.phases || [],
+  steps: a.steps || [],
+});
+
+// Content saved by the previous version kept one equipment list per client.
+// Move it into the project that was following it, so no edits are lost.
+const OLD_KEYS = Object.keys(projectExtras());
+function upgradeClient(client) {
+  const { ...next } = client;
+  let activities = [...next.activities];
+  const hasOld = ['tier1', 'tier2', 'phases', 'steps'].some((k) => next[k]?.length);
+  if (hasOld && activities.length === 0) {
+    activities = [{ id: uid('act'), title: 'Devices procurement', shortName: 'Devices', icon: 'package', tracksDelivery: true, hasOfferTab: false, progress: 0, statusLabel: '', date: '', category: '', paymentStatus: '', intro: '', highlights: [] }];
+  }
+  const owner = Math.max(0, activities.findIndex((a) => a.tracksDelivery));
+  next.activities = activities.map((a, i) => ({
+    ...a,
+    ...projectExtras(hasOld && i === owner && !a.tier1?.length && !a.phases?.length ? next : a),
+  }));
+  OLD_KEYS.forEach((k) => delete next[k]);
+  return next;
+}
+const upgradeStore = (data) => ({ ...data, projects: data.projects.map(upgradeClient) });
+
 const believeProject = () => ({
   id: 'believe',
   shortName: 'Believe Music',
@@ -952,18 +995,17 @@ const emptyProject = ({ companyName, shortName, username, password }) => ({
   },
   welcome: 'Thank you for entrusting **PT Atras Teknologi Inovatif** with your project. This is your personal space to track progress and find your project documents.',
   cards: [{ label: 'Items delivered', value: '{delivered} / {total}', note: '{percent}% of the list' }],
-  poRef: '',
-  tier1Title: 'Tier 1: rapid delivery', tier1Chart: 'Tier 1 delivery', tier1: [],
-  tier2Title: 'Tier 2: long delivery', tier2Chart: 'Tier 2 delivery', tier2: [],
-  activities: [], quotations: [], documents: [], phases: [], steps: [],
+  activities: [], quotations: [], documents: [],
 });
 
 const defaultStore = () =>
-  JSON.parse(
-    JSON.stringify({
-      projects: [believeProject()],
-      about: { ...ABOUT_US_DATA, whyChoose: ABOUT_US_DATA.whyChoose.map(({ title, desc }) => ({ title, desc })) },
-    })
+  upgradeStore(
+    JSON.parse(
+      JSON.stringify({
+        projects: [believeProject()],
+        about: { ...ABOUT_US_DATA, whyChoose: ABOUT_US_DATA.whyChoose.map(({ title, desc }) => ({ title, desc })) },
+      })
+    )
   );
 
 const isValidStore = (data) =>
@@ -974,7 +1016,7 @@ const isValidStore = (data) =>
 function loadStore() {
   try {
     const saved = JSON.parse(window.localStorage.getItem(STORE_KEY));
-    if (isValidStore(saved)) return saved;
+    if (isValidStore(saved)) return upgradeStore(saved);
   } catch {
     /* storage unavailable or damaged: fall back to the starting content */
   }
@@ -990,15 +1032,84 @@ function saveStore(data) {
   }
 }
 
+// Shows a client's uploaded logo, or a building icon until one is added
+function ClientLogo({ client, size = 'h-11 w-11' }) {
+  return client.logo ? (
+    <span className={`flex shrink-0 items-center justify-center overflow-hidden rounded-xl p-1 ${size}`} style={{ background: '#fff' }}>
+      <img src={client.logo} alt={`${client.companyName} logo`} className="max-h-full max-w-full object-contain" />
+    </span>
+  ) : (
+    <span className={`cp-tile flex shrink-0 items-center justify-center ${size}`}>
+      <Building2 className="cp-accent h-1/2 w-1/2" />
+    </span>
+  );
+}
+
+// Shrinks the chosen picture so it fits in browser storage
+function readLogo(file) {
+  return new Promise((resolve, reject) => {
+    const url = URL.createObjectURL(file);
+    const img = new Image();
+    img.onload = () => {
+      const scale = Math.min(1, 400 / Math.max(img.width, img.height));
+      const canvas = document.createElement('canvas');
+      canvas.width = Math.max(1, Math.round(img.width * scale));
+      canvas.height = Math.max(1, Math.round(img.height * scale));
+      canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height);
+      URL.revokeObjectURL(url);
+      resolve(canvas.toDataURL('image/png'));
+    };
+    img.onerror = () => {
+      URL.revokeObjectURL(url);
+      reject(new Error('not an image'));
+    };
+    img.src = url;
+  });
+}
+
+function LogoField({ field, value, onChange }) {
+  const [error, setError] = useState('');
+  const pick = async (e) => {
+    const file = e.target.files?.[0];
+    e.target.value = '';
+    if (!file) return;
+    try {
+      setError('');
+      onChange(await readLogo(file));
+    } catch {
+      setError('That file is not a picture. Choose a PNG or JPG.');
+    }
+  };
+  return (
+    <div className="space-y-2 sm:col-span-2">
+      <p className="text-xs font-medium">{field.label}</p>
+      <div className="flex flex-wrap items-center gap-3">
+        <ClientLogo client={{ logo: value, companyName: 'Client' }} size="h-20 w-20" />
+        <label className="cp-btn cp-btn-ghost cursor-pointer px-4 py-2 text-xs">
+          <Upload className="h-3.5 w-3.5" /> {value ? 'Change logo' : 'Upload logo'}
+          <input type="file" accept="image/png,image/jpeg,image/webp,image/svg+xml" onChange={pick} className="sr-only" />
+        </label>
+        {value && (
+          <button type="button" onClick={() => onChange('')} className="cp-btn cp-btn-ghost px-4 py-2 text-xs">
+            <Trash2 className="h-3.5 w-3.5" /> Remove
+          </button>
+        )}
+      </div>
+      {error && <p role="alert" className="text-xs" style={{ color: '#ffd48a' }}>{error}</p>}
+    </div>
+  );
+}
+
 // ============================================================================
 // 7. ADMIN PAGES
 // ============================================================================
-function AdminHeader({ subtitle, children }) {
+function AdminHeader({ subtitle, client, children }) {
   return (
     <header className="cp-line sticky top-0 z-30 border-b backdrop-blur-xl" style={{ background: 'rgba(3,8,19,.82)' }}>
       <div className="mx-auto flex min-h-16 max-w-7xl flex-wrap items-center justify-between gap-3 px-4 py-3 sm:px-6">
         <div className="flex min-w-0 items-center gap-4">
           <Logo className="h-7 !self-center" />
+          {client?.logo && <ClientLogo client={client} size="h-9 w-9" />}
           <div className="cp-line min-w-0 border-l pl-4">
             <p className="truncate text-xs font-semibold">{subtitle}</p>
             <p className="cp-mono cp-accent text-[10px] tracking-[0.25em]">ADMIN</p>
@@ -1044,7 +1155,7 @@ function AdminProjects({ store, onOpen, onAdd, onDelete, onRestore, onReset, onL
     try {
       const data = JSON.parse(await file.text());
       if (!isValidStore(data)) throw new Error('wrong shape');
-      if (window.confirm('Replace all current content with this backup?')) onRestore(data);
+      if (window.confirm('Replace all current content with this backup?')) onRestore(upgradeStore(data));
     } catch {
       setMessage('That file is not a portal backup.');
     }
@@ -1060,19 +1171,19 @@ function AdminProjects({ store, onOpen, onAdd, onDelete, onRestore, onReset, onL
       </AdminHeader>
 
       <main className="cp-page relative z-10 mx-auto max-w-4xl space-y-6 px-4 py-10 sm:px-6">
-        <PageHeader title="Choose a project" text="Open a client project to edit what that client sees in their portal." />
+        <PageHeader title="Choose a client" text="Open a client to edit their logo, projects and portal." />
 
         <div className="space-y-4">
           {store.projects.map((p) => {
-            const items = [...p.tier1, ...p.tier2];
+            const items = p.activities.flatMap((a) => [...a.tier1, ...a.tier2]);
             return (
               <div key={p.id} className="cp-card cp-card-link flex items-center gap-3 p-2 pr-4">
                 <button type="button" onClick={() => onOpen(p.id)} className="flex min-w-0 flex-1 items-center gap-4 rounded-xl p-3 text-left">
-                  <span className="cp-node cp-node-done"><Building2 className="h-5 w-5" /></span>
+                  <ClientLogo client={p.client} size="h-12 w-12" />
                   <span className="min-w-0 flex-1">
                     <span className="block truncate text-base font-semibold">{p.client.companyName}</span>
                     <span className="cp-muted mt-1 block text-xs">
-                      Client ID: {p.login.username}. {p.activities.length} activities, {items.filter((i) => i.delivered).length}/{items.length} items delivered.
+                      Client ID: {p.login.username}. {p.activities.length} projects, {items.filter((i) => i.delivered).length}/{items.length} items delivered.
                     </span>
                   </span>
                   <ChevronRight className="cp-accent h-5 w-5 shrink-0" />
@@ -1089,7 +1200,7 @@ function AdminProjects({ store, onOpen, onAdd, onDelete, onRestore, onReset, onL
 
         {adding ? (
           <form onSubmit={submit} className="cp-card space-y-4 p-5 sm:p-6">
-            <CardTitle icon={Plus} title="New project" text="The client signs in with the ID and password you set here." />
+            <CardTitle icon={Plus} title="New client" text="The client signs in with the ID and password you set here." />
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
               {[['companyName', 'Company name'], ['shortName', 'Short name'], ['username', 'Client ID'], ['password', 'Client password']].map(([key, label]) => (
                 <label key={key} className="block text-xs font-medium">
@@ -1099,13 +1210,13 @@ function AdminProjects({ store, onOpen, onAdd, onDelete, onRestore, onReset, onL
               ))}
             </div>
             <div className="flex gap-3">
-              <button type="submit" className="cp-btn cp-btn-primary px-5 py-2.5 text-sm">Create project</button>
+              <button type="submit" className="cp-btn cp-btn-primary px-5 py-2.5 text-sm">Create client</button>
               <button type="button" onClick={() => setAdding(false)} className="cp-btn cp-btn-ghost px-5 py-2.5 text-sm">Cancel</button>
             </div>
           </form>
         ) : (
           <button type="button" onClick={() => setAdding(true)} className="cp-btn cp-btn-ghost w-full border-dashed py-5 text-sm">
-            <Plus className="h-4 w-4" /> Add project
+            <Plus className="h-4 w-4" /> Add client
           </button>
         )}
 
@@ -1116,7 +1227,7 @@ function AdminProjects({ store, onOpen, onAdd, onDelete, onRestore, onReset, onL
           <div className="flex flex-wrap gap-3">
             <button type="button" onClick={backup} className="cp-btn cp-btn-ghost px-4 py-2 text-xs"><Download className="h-3.5 w-3.5" /> Download backup</button>
             <button type="button" onClick={() => fileRef.current.click()} className="cp-btn cp-btn-ghost px-4 py-2 text-xs">Restore backup</button>
-            <button type="button" onClick={() => window.confirm('Discard every saved change and added project, and go back to the content written in App.jsx?') && onReset()} className="cp-btn cp-btn-ghost px-4 py-2 text-xs">Reset to original content</button>
+            <button type="button" onClick={() => window.confirm('Discard every saved change and added client, and go back to the content written in App.jsx?') && onReset()} className="cp-btn cp-btn-ghost px-4 py-2 text-xs">Reset to original content</button>
             <input ref={fileRef} type="file" accept=".json,application/json" onChange={restore} className="hidden" />
           </div>
         </section>
@@ -1133,6 +1244,8 @@ const check = (key, label, extra) => ({ key, label, type: 'checkbox', ...extra }
 const select = (key, label, options) => ({ key, label, type: 'select', options });
 const group = (key, label, fields) => ({ key, label, type: 'group', fields });
 const list = (key, label, fields, make, name) => ({ key, label, type: 'list', fields, make, name });
+const logo = (key, label) => ({ key, label, type: 'logo' });
+const icons = (key, label) => ({ key, label, type: 'icon' });
 
 const equipmentFields = [
   check('delivered', 'Delivered', { apply: (item) => (!item.delivered && item.eta === 'Delivered' ? { ...item, eta: '' } : item) }),
@@ -1145,97 +1258,191 @@ const newItem = () => ({ id: uid('item'), item: '', spec: '', qty: '1 Unit', eta
 
 const addressFields = [text('label', 'Label'), text('building', 'Building'), lines('lines', 'Address lines')];
 
-function editorSections(project) {
-  const activityOptions = project.activities.map((a) => [a.id, a.title || 'Untitled activity']);
-  const firstActivity = project.activities[0]?.id || '';
+const EDITOR_SECTIONS = [
+  { id: 'client', label: 'Client & logo', icon: Building2 },
+  { id: 'home', label: 'Home page', icon: Home },
+  { id: 'projects', label: 'Projects', icon: Activity },
+  { id: 'about', label: 'About Us', icon: Info },
+];
 
-  return [
-    {
-      id: 'client', label: 'Client & login', icon: Building2,
-      fields: [
-        text('shortName', 'Short name'),
-        group('login', 'Client login', [text('username', 'Client ID'), text('password', 'Password')]),
-        group('client', 'Company', [
-          text('companyName', 'Company name'), text('industry', 'Industry'), text('building', 'Building'),
-          text('streetAddress', 'Street address'), text('city', 'City'),
-          list('clientPics', 'Persons in charge', [text('name', 'Name'), text('role', 'Role'), area('scope', 'Responsibility')], () => ({ name: '', role: '', scope: '' }), (p) => p.name),
-          group('contractorInfo', 'Atras team', [
-            text('company', 'Company'), text('role', 'Role'), text('projectLead', 'Project lead'), text('leadTitle', 'Lead title'),
-            text('teamSize', 'Team size'), text('whatsapp', 'WhatsApp number'), text('whatsappUrl', 'WhatsApp link'), text('email', 'Email'),
-          ]),
-        ]),
-      ],
-    },
-    {
-      id: 'home', label: 'Home page', icon: Home,
-      fields: [
-        area('welcome', 'Welcome message', { hint: 'Put **two stars** around words to make them bold.' }),
-        list('cards', 'Summary cards', [text('label', 'Label'), text('value', 'Value'), text('note', 'Note')], () => ({ label: '', value: '', note: '' }), (c) => c.label),
-      ],
-    },
-    {
-      id: 'activities', label: 'Activities', icon: Activity,
-      fields: [
-        list('activities', 'Activities and milestones', [
-          text('title', 'Title'), text('shortName', 'Short name (milestone track)'), text('chartLabel', 'Chart label'),
-          text('date', 'Date'), text('category', 'Category'), text('paymentStatus', 'Payment status'),
-          text('statusLabel', 'Status text'),
-          { key: 'progress', label: 'Progress (%)', type: 'number' },
-          select('icon', 'Icon', [['network', 'Network'], ['shield', 'Shield'], ['package', 'Package'], ['wrench', 'Wrench'], ['snow', 'Snowflake'], ['file', 'Document']]),
-          check('tracksDelivery', 'Follow the equipment list', { hint: 'Progress and status come from the Equipment page. Use on one activity.' }),
-          check('hasOfferTab', 'Show the Offer tab'),
-          area('intro', 'Introduction'), lines('highlights', 'Highlights'),
-        ], () => ({ id: uid('act'), title: '', shortName: '', chartLabel: '', date: '', category: '', paymentStatus: '', statusLabel: 'Not started', progress: 0, icon: 'file', tracksDelivery: false, hasOfferTab: false, intro: '', highlights: [] }), (a) => a.title),
-      ],
-    },
-    {
-      id: 'equipment', label: 'Equipment', icon: Package,
-      fields: [
-        text('poRef', 'PO reference'),
-        text('tier1Title', 'Tier 1 heading'), text('tier1Chart', 'Tier 1 chart label'),
-        list('tier1', 'Tier 1 items', equipmentFields, newItem, (i) => `${i.delivered ? '✓ ' : ''}${i.item}`),
-        text('tier2Title', 'Tier 2 heading'), text('tier2Chart', 'Tier 2 chart label'),
-        list('tier2', 'Tier 2 items', equipmentFields, newItem, (i) => `${i.delivered ? '✓ ' : ''}${i.item}`),
-      ],
-    },
-    {
-      id: 'documents', label: 'Documents', icon: FileCheck2,
-      fields: [
-        list('documents', 'Invoices and documents', [
-          text('title', 'Title'), text('category', 'Category'), text('date', 'Date'), text('status', 'Status'),
-          select('activityId', 'Belongs to activity', activityOptions),
-          text('fileName', 'File name'),
-          text('fileUrl', 'File link', { wide: true, hint: 'Add the PDF to public/docs on GitHub and enter /docs/YourFile.pdf' }),
-        ], () => ({ id: uid('doc'), title: '', category: 'Invoice', date: '', status: '', activityId: firstActivity, fileName: '', fileUrl: '', available: true }), (d) => d.title),
-      ],
-    },
-    {
-      id: 'quotations', label: 'Quotations', icon: FileText,
-      fields: [
-        list('quotations', 'Offer quotations', [
-          text('title', 'Title'), text('refCode', 'Reference code'),
-          select('activityId', 'Belongs to activity', activityOptions),
-          check('expired', 'Expired'), text('expiryNote', 'Note to client', { wide: true }),
-          text('fileName', 'File name'), text('fileUrl', 'File link', { hint: 'For example /docs/YourQuotation.pdf' }),
-        ], () => ({ id: uid('quo'), title: '', refCode: '', activityId: firstActivity, expired: false, expiryNote: '', fileName: '', fileUrl: '' }), (q) => q.title),
-      ],
-    },
-    {
-      id: 'flow', label: 'Deployment flow', icon: Truck,
-      fields: [
-        list('phases', 'Phases', [text('code', 'Code'), select('status', 'Status', [['completed', 'Completed'], ['active', 'Active'], ['upcoming', 'Upcoming']]), text('title', 'Title', { wide: true }), area('description', 'Description')], () => ({ code: 'PHASE', title: '', status: 'upcoming', description: '' }), (p) => `${p.code} ${p.title}`),
-        list('steps', 'Site readiness and testing steps', [text('step', 'Number'), text('title', 'Title'), area('detail', 'Detail')], () => ({ step: '', title: '', detail: '' }), (s) => `${s.step} ${s.title}`),
-      ],
-    },
-    {
-      id: 'about', label: 'About Us', icon: Info, shared: true,
-      fields: [
-        area('intro', 'Introduction'), area('history', 'Company history'), lines('competencies', 'Core competencies'), area('businessOverview', 'Business overview'),
-        group('officeAddress', 'Office', addressFields), group('warehouseAddress', 'Warehouse', addressFields),
-        list('whyChoose', 'Why choose Atras', [text('title', 'Title'), area('desc', 'Description')], () => ({ title: '', desc: '' }), (w) => w.title),
-      ],
-    },
-  ];
+const CLIENT_FIELDS = [
+  group('client', 'Company', [
+    logo('logo', 'Company logo'),
+    text('companyName', 'Company name'), text('industry', 'Industry'), text('building', 'Building'),
+    text('streetAddress', 'Street address'), text('city', 'City'),
+    list('clientPics', 'Persons in charge', [text('name', 'Name'), text('role', 'Role'), area('scope', 'Responsibility')], () => ({ name: '', role: '', scope: '' }), (p) => p.name),
+    group('contractorInfo', 'Atras team', [
+      text('company', 'Company'), text('role', 'Role'), text('projectLead', 'Project lead'), text('leadTitle', 'Lead title'),
+      text('teamSize', 'Team size'), text('whatsapp', 'WhatsApp number'), text('whatsappUrl', 'WhatsApp link'), text('email', 'Email'),
+    ]),
+  ]),
+  text('shortName', 'Short name'),
+  group('login', 'Client login', [text('username', 'Client ID'), text('password', 'Password')]),
+];
+
+const HOME_FIELDS = [
+  area('welcome', 'Welcome message', { hint: 'Put **two stars** around words to make them bold.' }),
+  list('cards', 'Summary cards', [text('label', 'Label'), text('value', 'Value'), text('note', 'Note')], () => ({ label: '', value: '', note: '' }), (c) => c.label),
+];
+
+const ABOUT_FIELDS = [
+  area('intro', 'Introduction'), area('history', 'Company history'), lines('competencies', 'Core competencies'), area('businessOverview', 'Business overview'),
+  group('officeAddress', 'Office', addressFields), group('warehouseAddress', 'Warehouse', addressFields),
+  list('whyChoose', 'Why choose Atras', [text('title', 'Title'), area('desc', 'Description')], () => ({ title: '', desc: '' }), (w) => w.title),
+];
+
+// ---------- One project: its own tabs ----------
+const equipmentName = (i) => `${i.delivered ? '✓ ' : ''}${i.item}`;
+
+const PROJECT_TABS = [
+  {
+    id: 'details', label: 'Details', icon: Info,
+    fields: [
+      icons('icon', 'Icon'),
+      text('title', 'Title'), text('shortName', 'Short name (milestone track)'),
+      text('date', 'Date'), text('category', 'Category'), text('paymentStatus', 'Payment status'),
+      text('statusLabel', 'Status text'), { key: 'progress', label: 'Progress (%)', type: 'number' }, text('chartLabel', 'Chart label'),
+      check('tracksDelivery', 'Calculate progress from this project’s equipment', { hint: 'Replaces the status text and progress number above.' }),
+      check('hasOfferTab', 'Show the Offer tab to the client'),
+      area('intro', 'Introduction'), lines('highlights', 'Highlights'),
+    ],
+  },
+  {
+    id: 'equipment', label: 'Equipment', icon: Package,
+    fields: [
+      text('poRef', 'PO reference'),
+      text('tier1Title', 'Tier 1 heading'), text('tier1Chart', 'Tier 1 chart label'),
+      list('tier1', 'Tier 1 items', equipmentFields, newItem, equipmentName),
+      text('tier2Title', 'Tier 2 heading'), text('tier2Chart', 'Tier 2 chart label'),
+      list('tier2', 'Tier 2 items', equipmentFields, newItem, equipmentName),
+    ],
+  },
+  {
+    id: 'documents', label: 'Documents', icon: FileCheck2, owned: 'documents',
+    fields: [
+      list('documents', 'Invoices and documents', [
+        text('title', 'Title'), text('category', 'Category'), text('date', 'Date'), text('status', 'Status'),
+        text('fileName', 'File name'),
+        text('fileUrl', 'File link', { hint: 'Add the PDF to public/docs on GitHub and enter /docs/YourFile.pdf' }),
+      ], () => ({ id: uid('doc'), title: '', category: 'Invoice', date: '', status: '', fileName: '', fileUrl: '', available: true }), (d) => d.title),
+    ],
+  },
+  {
+    id: 'quotations', label: 'Quotations', icon: FileText, owned: 'quotations',
+    fields: [
+      list('quotations', 'Offer quotations', [
+        text('title', 'Title'), text('refCode', 'Reference code'),
+        check('expired', 'Expired'), text('expiryNote', 'Note to client', { wide: true }),
+        text('fileName', 'File name'), text('fileUrl', 'File link', { hint: 'For example /docs/YourQuotation.pdf' }),
+      ], () => ({ id: uid('quo'), title: '', refCode: '', expired: false, expiryNote: '', fileName: '', fileUrl: '' }), (q) => q.title),
+    ],
+  },
+  {
+    id: 'flow', label: 'Deployment flow', icon: Truck,
+    fields: [
+      list('phases', 'Phases', [text('code', 'Code'), select('status', 'Status', [['completed', 'Completed'], ['active', 'Active'], ['upcoming', 'Upcoming']]), text('title', 'Title', { wide: true }), area('description', 'Description')], () => ({ code: 'PHASE', title: '', status: 'upcoming', description: '' }), (p) => `${p.code} ${p.title}`),
+      list('steps', 'Site readiness and testing steps', [text('step', 'Number'), text('title', 'Title'), area('detail', 'Detail')], () => ({ step: '', title: '', detail: '' }), (s) => `${s.step} ${s.title}`),
+    ],
+  },
+];
+
+const newActivity = () => ({
+  id: uid('act'), title: 'New project', shortName: '', chartLabel: '', date: '', category: '', paymentStatus: '',
+  statusLabel: 'Not started', progress: 0, icon: 'file', tracksDelivery: false, hasOfferTab: false, intro: '', highlights: [],
+  ...projectExtras(),
+});
+
+// Puts edited entries back without disturbing the order of other projects' entries
+function mergeOwned(all, activityId, edited) {
+  const queue = edited.map((entry) => ({ ...entry, activityId }));
+  const merged = all.flatMap((entry) => (entry.activityId !== activityId ? [entry] : queue.length ? [queue.shift()] : []));
+  return [...merged, ...queue];
+}
+
+function ProjectList({ client, onChange, onOpen }) {
+  const { activities } = client;
+  const move = (from, to) => {
+    const next = [...activities];
+    [next[from], next[to]] = [next[to], next[from]];
+    onChange({ ...client, activities: next });
+  };
+  const remove = (act) => {
+    if (!window.confirm(`Remove "${act.title}" with its equipment, documents and quotations?`)) return;
+    onChange({
+      ...client,
+      activities: activities.filter((a) => a.id !== act.id),
+      documents: client.documents.filter((d) => d.activityId !== act.id),
+      quotations: client.quotations.filter((q) => q.activityId !== act.id),
+    });
+  };
+  const add = () => {
+    const act = newActivity();
+    onChange({ ...client, activities: [...activities, act] });
+    onOpen(act.id);
+  };
+
+  return (
+    <div className="space-y-3">
+      {activities.map((act, index) => {
+        const Icon = ICONS[act.icon] || FileText;
+        const items = act.tier1.length + act.tier2.length;
+        const docs = client.documents.filter((d) => d.activityId === act.id).length;
+        return (
+          <div key={act.id} className="cp-card cp-card-link flex flex-wrap items-center gap-2 p-2 sm:flex-nowrap sm:pr-4">
+            <button type="button" onClick={() => onOpen(act.id)} className="flex w-full min-w-0 items-center gap-4 rounded-xl p-3 text-left sm:flex-1">
+              <span className="cp-node cp-node-done"><Icon className="h-5 w-5" /></span>
+              <span className="min-w-0 flex-1">
+                <span className="block text-sm font-semibold">{act.title || 'Untitled project'}</span>
+                <span className="cp-muted mt-1 block text-xs">{items} equipment, {docs} documents, {act.phases.length} phases</span>
+              </span>
+              <ChevronRight className="cp-accent h-5 w-5 shrink-0" />
+            </button>
+            <div className="ml-auto flex">
+              <button type="button" disabled={index === 0} onClick={() => move(index, index - 1)} className="cp-nav p-1.5 disabled:opacity-30" aria-label={`Move ${act.title} up`}><ChevronUp className="h-4 w-4" /></button>
+              <button type="button" disabled={index === activities.length - 1} onClick={() => move(index, index + 1)} className="cp-nav p-1.5 disabled:opacity-30" aria-label={`Move ${act.title} down`}><ChevronDown className="h-4 w-4" /></button>
+              <button type="button" onClick={() => remove(act)} className="cp-nav p-1.5" aria-label={`Remove ${act.title}`}><Trash2 className="h-4 w-4" /></button>
+            </div>
+          </div>
+        );
+      })}
+      <button type="button" onClick={add} className="cp-btn cp-btn-ghost w-full border-dashed py-4 text-sm"><Plus className="h-4 w-4" /> Add project</button>
+    </div>
+  );
+}
+
+function ProjectEditor({ client, activity, tabId, onTab, onBack, onChange }) {
+  const tab = PROJECT_TABS.find((t) => t.id === tabId) || PROJECT_TABS[0];
+  const Icon = ICONS[activity.icon] || FileText;
+  const value = tab.owned
+    ? { [tab.owned]: client[tab.owned].filter((entry) => entry.activityId === activity.id) }
+    : activity;
+
+  const change = (next) =>
+    onChange(
+      tab.owned
+        ? { ...client, [tab.owned]: mergeOwned(client[tab.owned], activity.id, next[tab.owned]) }
+        : { ...client, activities: client.activities.map((a) => (a.id === activity.id ? next : a)) }
+    );
+
+  return (
+    <div className="space-y-4">
+      <button type="button" onClick={onBack} className="cp-btn cp-btn-ghost px-4 py-2 text-xs"><ArrowLeft className="h-3.5 w-3.5" /> All projects</button>
+      <div className="flex items-center gap-4">
+        <span className="cp-node cp-node-done"><Icon className="h-5 w-5" /></span>
+        <h2 className="min-w-0 text-lg font-semibold">{activity.title || 'Untitled project'}</h2>
+      </div>
+      <div className="cp-tile cp-scroll flex gap-1 overflow-x-auto p-1">
+        {PROJECT_TABS.map(({ id, label, icon: TabIcon }) => (
+          <button key={id} type="button" onClick={() => onTab(id)} aria-pressed={tab.id === id} className={`cp-nav flex shrink-0 items-center gap-2 px-3.5 py-2 text-xs font-semibold ${tab.id === id ? 'cp-nav-on' : ''}`}>
+            <TabIcon className="h-3.5 w-3.5" /> {label}
+          </button>
+        ))}
+      </div>
+      <section key={`${activity.id}-${tab.id}`} className="cp-card p-4 sm:p-6">
+        <FieldGrid fields={tab.fields} value={value} onChange={change} />
+      </section>
+    </div>
+  );
 }
 
 function Field({ field, value, onChange }) {
@@ -1248,6 +1455,21 @@ function Field({ field, value, onChange }) {
     );
   }
   if (field.type === 'list') return <ListField field={field} items={value || []} onChange={onChange} />;
+  if (field.type === 'logo') return <LogoField field={field} value={value} onChange={onChange} />;
+  if (field.type === 'icon') {
+    return (
+      <div className="sm:col-span-2">
+        <p className="text-xs font-medium">{field.label}</p>
+        <div className="mt-2 flex flex-wrap gap-2">
+          {ICON_CHOICES.map(([id, label, Icon]) => (
+            <button key={id} type="button" onClick={() => onChange(id)} aria-pressed={value === id} className={`flex w-[4.75rem] flex-col items-center gap-1.5 py-3 text-[11px] ${value === id ? 'cp-tile-active' : 'cp-tile cp-muted'}`}>
+              <Icon className="h-5 w-5" /> {label}
+            </button>
+          ))}
+        </div>
+      </div>
+    );
+  }
 
   const hint = field.hint && <span className="cp-muted mt-1 block text-[11px] font-normal">{field.hint}</span>;
   if (field.type === 'checkbox') {
@@ -1364,15 +1586,16 @@ function ListField({ field, items, onChange }) {
   );
 }
 
-function AdminEditor({ draft, dirty, section, onSection, onChange, onSave, onDiscard, onBack, onPreview, onLogout, notice }) {
-  const sections = editorSections(draft.project);
-  const current = sections.find((s) => s.id === section) || sections[0];
-  const target = current.shared ? 'about' : 'project';
+function AdminEditor({ draft, dirty, section, openId, tabId, onOpenProject, onTab, onSection, onChange, onSave, onDiscard, onBack, onPreview, onLogout, notice }) {
+  const current = EDITOR_SECTIONS.find((s) => s.id === section) || EDITOR_SECTIONS[0];
+  const client = draft.project;
+  const setClient = (project) => onChange({ ...draft, project });
+  const activity = current.id === 'projects' ? client.activities.find((a) => a.id === openId) : null;
 
   return (
     <div key="admin-editor" className="cp-root relative min-h-screen">
       <Backdrop calm />
-      <AdminHeader subtitle={draft.project.client.companyName}>
+      <AdminHeader subtitle={draft.project.client.companyName} client={draft.project.client}>
         <button type="button" onClick={onBack} className="cp-btn cp-btn-ghost px-3 py-2 text-xs"><ArrowLeft className="h-3.5 w-3.5" /> Projects</button>
         <button type="button" onClick={onPreview} className="cp-btn cp-btn-ghost px-3 py-2 text-xs"><Eye className="h-3.5 w-3.5" /> Preview</button>
         <button type="button" onClick={onSave} disabled={!dirty} className="cp-btn cp-btn-primary px-4 py-2 text-xs disabled:opacity-40">{dirty ? 'Save changes' : 'Saved'}</button>
@@ -1382,7 +1605,7 @@ function AdminEditor({ draft, dirty, section, onSection, onChange, onSave, onDis
       <div className="relative z-10 mx-auto flex max-w-7xl flex-col gap-6 px-4 py-6 sm:px-6 lg:flex-row">
         <aside className="shrink-0 lg:w-60">
           <nav className="cp-card cp-scroll flex gap-1 overflow-x-auto p-2 lg:sticky lg:top-[5.5rem] lg:flex-col">
-            {sections.map(({ id, label, icon: Icon }) => (
+            {EDITOR_SECTIONS.map(({ id, label, icon: Icon }) => (
               <button key={id} type="button" onClick={() => onSection(id)} className={`cp-nav flex shrink-0 items-center gap-3 px-3.5 py-3 text-left text-[13px] font-medium ${current.id === id ? 'cp-nav-on' : ''}`}>
                 <Icon className="h-4 w-4 shrink-0" /> {label}
               </button>
@@ -1391,11 +1614,30 @@ function AdminEditor({ draft, dirty, section, onSection, onChange, onSave, onDis
         </aside>
 
         <main key={current.id} className="cp-page min-w-0 flex-1 space-y-5">
-          <PageHeader title={current.label} text={current.shared ? 'This page is the same for every client.' : 'Edit below, then press Save changes.'} />
+          {!activity && (
+            <PageHeader
+              title={current.label}
+              text={
+                current.id === 'about' ? 'This page is the same for every client.'
+                  : current.id === 'projects' ? 'Open a project to edit its details, equipment, documents, quotations and deployment flow.'
+                    : 'Edit below, then press Save changes.'
+              }
+            />
+          )}
           {notice && <p role="status" className="cp-tile-active px-4 py-3 text-xs">{notice}</p>}
-          <section className="cp-card p-4 sm:p-6">
-            <FieldGrid fields={current.fields} value={draft[target]} onChange={(next) => onChange({ ...draft, [target]: next })} />
-          </section>
+          {current.id === 'projects' ? (
+            activity ? (
+              <ProjectEditor client={client} activity={activity} tabId={tabId} onTab={onTab} onBack={() => onOpenProject(null)} onChange={setClient} />
+            ) : (
+              <ProjectList client={client} onChange={setClient} onOpen={onOpenProject} />
+            )
+          ) : (
+            <section className="cp-card p-4 sm:p-6">
+              {current.id === 'client' && <FieldGrid fields={CLIENT_FIELDS} value={client} onChange={setClient} />}
+              {current.id === 'home' && <FieldGrid fields={HOME_FIELDS} value={client} onChange={setClient} />}
+              {current.id === 'about' && <FieldGrid fields={ABOUT_FIELDS} value={draft.about} onChange={(about) => onChange({ ...draft, about })} />}
+            </section>
+          )}
           {dirty && (
             <div className="flex gap-3">
               <button type="button" onClick={onSave} className="cp-btn cp-btn-primary px-5 py-2.5 text-sm">Save changes</button>
@@ -1411,7 +1653,6 @@ function AdminEditor({ draft, dirty, section, onSection, onChange, onSave, onDis
 // ============================================================================
 // 8. CLIENT PORTAL (shows one project)
 // ============================================================================
-const ICONS = { network: Network, shield: ShieldCheck, package: Package, wrench: Wrench, snow: Snowflake, file: FileText };
 const percent = (part, whole) => (whole ? Math.round((part / whole) * 100) : 0);
 
 function ClientPortal({ project, about, preview, onExit }) {
@@ -1431,44 +1672,41 @@ function ClientPortal({ project, about, preview, onExit }) {
   const CLIENT_INFO = project.client;
   const ABOUT_US_DATA = about;
   const ALL_DOCUMENTS = project.documents;
-  const PROCUREMENT_WORKFLOW_PHASES = project.phases;
-  const STAGING_AND_TESTING_SCOPE = project.steps;
-  const TIER_1_RAPID_ITEMS = project.tier1;
-  const TIER_2_LONG_ITEMS = project.tier2;
 
-  const allProcurementItems = [...TIER_1_RAPID_ITEMS, ...TIER_2_LONG_ITEMS];
+  // Totals across every project
+  const allProcurementItems = project.activities.flatMap((a) =>
+    [...a.tier1, ...a.tier2].map((row) => ({ ...row, activityId: a.id }))
+  );
   const deliveredCount = allProcurementItems.filter((i) => i.delivered).length;
   const totalItemsCount = allProcurementItems.length;
-  const procurementProgress = percent(deliveredCount, totalItemsCount);
-  const tier1Delivered = TIER_1_RAPID_ITEMS.filter((i) => i.delivered).length;
-  const tier2Delivered = TIER_2_LONG_ITEMS.filter((i) => i.delivered).length;
+  const countDelivered = (rows) => rows.filter((i) => i.delivered).length;
 
   // Fills {delivered}, {total} and {percent} in texts written by the admin
-  const fill = (value = '') =>
+  const fill = (value = '', done = deliveredCount, total = totalItemsCount) =>
     value
-      .replaceAll('{delivered}', deliveredCount)
-      .replaceAll('{total}', totalItemsCount)
-      .replaceAll('{percent}', procurementProgress);
+      .replaceAll('{delivered}', done)
+      .replaceAll('{total}', total)
+      .replaceAll('{percent}', percent(done, total));
 
   const ACTIVITIES = project.activities.map((a) => {
-    const progress = a.tracksDelivery ? procurementProgress : a.progress;
+    const items = [...a.tier1, ...a.tier2];
+    const done = countDelivered(items);
+    const progress = a.tracksDelivery ? percent(done, items.length) : a.progress;
     return {
       ...a,
       progress,
       isDone: progress >= 100,
-      statusLabel: a.tracksDelivery ? `In Delivery (${deliveredCount}/${totalItemsCount} Items Delivered)` : a.statusLabel,
-      highlights: a.highlights.filter(Boolean).map(fill),
+      statusLabel: a.tracksDelivery ? `In Delivery (${done}/${items.length} Items Delivered)` : a.statusLabel,
+      highlights: a.highlights.filter(Boolean).map((h) => fill(h, done, items.length)),
       icon: ICONS[a.icon] || FileText,
     };
   });
-  const deliveryActivity = ACTIVITIES.find((a) => a.tracksDelivery);
 
   const chartWorkstreams = ACTIVITIES.flatMap((a) =>
-    a.tracksDelivery
-      ? [
-          [project.tier1Chart, tier1Delivered, TIER_1_RAPID_ITEMS.length],
-          [project.tier2Chart, tier2Delivered, TIER_2_LONG_ITEMS.length],
-        ].map(([label, done, total]) => ({ label, value: percent(done, total), tag: `${done}/${total}` }))
+    a.tracksDelivery && a.tier1.length + a.tier2.length > 0
+      ? [[a.tier1Chart, a.tier1], [a.tier2Chart, a.tier2]]
+          .filter(([, rows]) => rows.length > 0)
+          .map(([label, rows]) => ({ label, value: percent(countDelivered(rows), rows.length), tag: `${countDelivered(rows)}/${rows.length}` }))
       : [{
           label: a.chartLabel || a.shortName || a.title,
           value: a.progress,
@@ -1478,10 +1716,19 @@ function ClientPortal({ project, about, preview, onExit }) {
 
   const selectedActivity = ACTIVITIES.find((a) => a.id === selectedActivityId) || null;
 
+  // The open project's own equipment and deployment flow
+  const TIER_1_RAPID_ITEMS = selectedActivity?.tier1 || [];
+  const TIER_2_LONG_ITEMS = selectedActivity?.tier2 || [];
+  const PROCUREMENT_WORKFLOW_PHASES = selectedActivity?.phases || [];
+  const STAGING_AND_TESTING_SCOPE = selectedActivity?.steps || [];
+  const projectItems = [...TIER_1_RAPID_ITEMS, ...TIER_2_LONG_ITEMS];
+
   const openActivityDetail = (actId, tab = 'overview') => {
     setActiveNav('activities');
     setSelectedActivityId(actId);
     setActivityDetailTab(tab);
+    setTierFilter('ALL');
+    setItemSearch('');
   };
 
   const triggerToast = (msg) => {
@@ -1611,6 +1858,7 @@ function ClientPortal({ project, about, preview, onExit }) {
         <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-3 px-4 sm:px-6">
           <div className="flex min-w-0 items-center gap-4">
             <Logo className="h-7 !self-center" />
+            {CLIENT_INFO.logo && <ClientLogo client={CLIENT_INFO} size="h-9 w-9" />}
             <div className="cp-line min-w-0 border-l pl-4">
               <p className="truncate text-xs font-semibold">{CLIENT_INFO.companyName}</p>
               <p className="cp-mono cp-accent whitespace-nowrap text-[10px] tracking-[0.08em] sm:tracking-[0.25em]">CLIENT PORTAL</p>
@@ -1682,6 +1930,9 @@ function ClientPortal({ project, about, preview, onExit }) {
                   nodes={[[60, 90, true], [100, 168], [184, 168]]}
                 />
                 <div className="relative max-w-2xl">
+                  {CLIENT_INFO.logo && (
+                    <div className="mb-5"><ClientLogo client={CLIENT_INFO} size="h-20 w-20" /></div>
+                  )}
                   <h1 className="text-3xl font-semibold leading-tight tracking-tight sm:text-4xl">
                     Welcome,<br />
                     <span className="cp-glow-text">{CLIENT_INFO.companyName}</span>
@@ -1787,7 +2038,7 @@ function ClientPortal({ project, about, preview, onExit }) {
                         <button
                           type="button"
                           key={group.eta}
-                          onClick={() => deliveryActivity && openActivityDetail(deliveryActivity.id)}
+                          onClick={() => openActivityDetail(group.items[0].activityId)}
                           className={`block w-full p-4 text-left ${i === 0 ? 'cp-tile-active' : 'cp-tile'}`}
                         >
                           <span className="flex flex-wrap items-center justify-between gap-2">
@@ -1820,9 +2071,12 @@ function ClientPortal({ project, about, preview, onExit }) {
                 <section className="cp-card p-5 sm:p-6">
                   <CardTitle icon={Building2} title="Organization & office" />
                   <div className="mt-4 space-y-3">
-                    <div className="cp-tile p-4">
-                      <p className="text-base font-semibold">{CLIENT_INFO.companyName}</p>
-                      <p className="cp-muted mt-1 text-xs">{CLIENT_INFO.industry}</p>
+                    <div className="cp-tile flex items-center gap-4 p-4">
+                      <ClientLogo client={CLIENT_INFO} size="h-14 w-14" />
+                      <div className="min-w-0">
+                        <p className="text-base font-semibold">{CLIENT_INFO.companyName}</p>
+                        <p className="cp-muted mt-1 text-xs">{CLIENT_INFO.industry}</p>
+                      </div>
                     </div>
                     <div className="cp-tile flex gap-3 p-4 text-xs leading-relaxed">
                       <MapPin className="cp-accent mt-0.5 h-4 w-4 shrink-0" />
@@ -1880,8 +2134,8 @@ function ClientPortal({ project, about, preview, onExit }) {
           {/* ===================== ACTIVITY LIST ===================== */}
           {activeNav === 'activities' && !selectedActivity && (
             <>
-              <PageHeader title="Activity / Projects" text="Open an activity to see its scope, payment status, progress, documents and quotations." />
-{ACTIVITIES.length === 0 && <p className="cp-card cp-muted p-5 text-sm">No activities have been added yet.</p>}
+              <PageHeader title="Projects" text="Open a project to see its scope, payment status, progress, documents and quotations." />
+{ACTIVITIES.length === 0 && <p className="cp-card cp-muted p-5 text-sm">No projects have been added yet.</p>}
               <div className="space-y-4">
                 {ACTIVITIES.map((act) => {
                   const Icon = act.icon;
@@ -1929,7 +2183,7 @@ function ClientPortal({ project, about, preview, onExit }) {
             <>
               <div className="flex flex-wrap items-center justify-between gap-3">
                 <button type="button" onClick={() => goTo('activities')} className="cp-btn cp-btn-ghost px-4 py-2.5 text-xs">
-                  <ArrowLeft className="h-3.5 w-3.5" /> Back to all activities
+                  <ArrowLeft className="h-3.5 w-3.5" /> Back to all projects
                 </button>
                 {selectedActivity.hasOfferTab && (
                   <div className="cp-tile flex gap-1 p-1">
@@ -2043,10 +2297,9 @@ function ClientPortal({ project, about, preview, onExit }) {
                     </div>
                   </section>
 
-                  {selectedActivity.tracksDelivery && (
-                    <>
+                  {PROCUREMENT_WORKFLOW_PHASES.length > 0 && (
                       <section className="cp-card p-5 sm:p-6">
-                        <CardTitle title="Deployment flow" text="From distributor order to final 50% settlement">
+                        <CardTitle title="Deployment flow" text="Phase by phase, from start to handover">
                           <div className="flex gap-2">
                             <button type="button" onClick={() => scrollPhases('left')} className="cp-btn cp-btn-ghost p-2" aria-label="Previous phase">
                               <ChevronLeft className="h-4 w-4" />
@@ -2083,7 +2336,9 @@ function ClientPortal({ project, about, preview, onExit }) {
                           ))}
                         </div>
                       </section>
+                  )}
 
+                  {STAGING_AND_TESTING_SCOPE.length > 0 && (
                       <section className="cp-card p-5 sm:p-6">
                         <CardTitle icon={Wrench} title="Site readiness, staging and testing scope" />
                         <div className="mt-4 grid grid-cols-1 gap-3 md:grid-cols-2">
@@ -2098,12 +2353,14 @@ function ClientPortal({ project, about, preview, onExit }) {
                           ))}
                         </div>
                       </section>
+                  )}
 
+                  {projectItems.length > 0 && (
                       <section className="cp-card space-y-5 p-5 sm:p-6">
                         <CardTitle
                           icon={Package}
                           title="Equipment delivery schedule"
-                          text={`${deliveredCount} of ${totalItemsCount} items delivered (${procurementProgress}%), PO ${project.poRef}`}
+                          text={`${countDelivered(projectItems)} of ${projectItems.length} items delivered (${percent(countDelivered(projectItems), projectItems.length)}%)${selectedActivity.poRef ? `, PO ${selectedActivity.poRef}` : ''}`}
                         >
                           <div className="flex flex-wrap items-center gap-2">
                             <div className="relative">
@@ -2132,10 +2389,9 @@ function ClientPortal({ project, about, preview, onExit }) {
                             </div>
                           </div>
                         </CardTitle>
-                        {tierFilter !== 'TIER 2' && renderTier(project.tier1Title, TIER_1_RAPID_ITEMS, tier1Delivered)}
-                        {tierFilter !== 'TIER 1' && renderTier(project.tier2Title, TIER_2_LONG_ITEMS, tier2Delivered)}
+                        {tierFilter !== 'TIER 2' && TIER_1_RAPID_ITEMS.length > 0 && renderTier(selectedActivity.tier1Title, TIER_1_RAPID_ITEMS, countDelivered(TIER_1_RAPID_ITEMS))}
+                        {tierFilter !== 'TIER 1' && TIER_2_LONG_ITEMS.length > 0 && renderTier(selectedActivity.tier2Title, TIER_2_LONG_ITEMS, countDelivered(TIER_2_LONG_ITEMS))}
                       </section>
-                    </>
                   )}
                 </>
               )}
@@ -2261,6 +2517,8 @@ export default function App() {
   const [draft, setDraft] = useState(null); // the project being edited
   const [dirty, setDirty] = useState(false);
   const [section, setSection] = useState('client');
+  const [openProjectId, setOpenProjectId] = useState(null);
+  const [projectTab, setProjectTab] = useState('details');
   const [notice, setNotice] = useState('');
   const [usernameInput, setUsernameInput] = useState('');
   const [passwordInput, setPasswordInput] = useState('');
@@ -2272,7 +2530,7 @@ export default function App() {
 
   useEffect(() => {
     window.scrollTo(0, 0);
-  }, [session, showIntro, adminView, section]);
+  }, [session, showIntro, adminView, section, openProjectId]);
 
   useEffect(() => {
     prepareLogo();
@@ -2318,7 +2576,7 @@ export default function App() {
   const commit = (next) => {
     setStore(next);
     const stored = saveStore(next);
-    setNotice(stored ? 'Saved. The client portal now shows these changes on this computer.' : 'This browser blocked storage, so changes will be lost on refresh.');
+    setNotice(stored ? 'Saved. The client portal now shows these changes on this computer.' : 'Not stored: browser storage is full or blocked. Use a smaller logo image, then save again.');
   };
 
   const handleLogin = (e) => {
@@ -2341,6 +2599,7 @@ export default function App() {
     setDraft(JSON.parse(JSON.stringify({ project, about: store.about })));
     setDirty(false);
     setSection('client');
+    setOpenProjectId(null);
     setNotice('');
     setAdminView('editor');
   };
@@ -2504,9 +2763,17 @@ export default function App() {
         draft={draft}
         dirty={dirty}
         section={section}
+        openId={openProjectId}
+        tabId={projectTab}
+        onOpenProject={(id) => {
+          setOpenProjectId(id);
+          setProjectTab('details');
+        }}
+        onTab={setProjectTab}
         notice={notice}
         onSection={(id) => {
           setSection(id);
+          setOpenProjectId(null);
           setNotice('');
         }}
         onChange={(next) => {
@@ -2515,7 +2782,13 @@ export default function App() {
           setNotice('');
         }}
         onSave={saveDraft}
-        onDiscard={() => window.confirm('Discard your unsaved changes?') && openProject(store.projects.find((p) => p.id === draft.project.id))}
+        onDiscard={() => {
+          if (!window.confirm('Discard your unsaved changes?')) return;
+          const saved = store.projects.find((p) => p.id === draft.project.id);
+          setDraft(JSON.parse(JSON.stringify({ project: saved, about: store.about })));
+          setDirty(false);
+          setOpenProjectId(null);
+        }}
         onBack={() => {
           if (!confirmLeave()) return;
           setDirty(false);
