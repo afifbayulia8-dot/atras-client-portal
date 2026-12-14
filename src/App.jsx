@@ -4,7 +4,7 @@ import {
   CheckCircle2, FileText, Download, ExternalLink, MapPin, Package, FileCheck2,
   AlertCircle, Activity, Phone, Mail, Video, Building2, Warehouse, Home, Wrench,
   Snowflake, Network, ArrowLeft, ArrowRight, Check, Search, Info, Award, Layers,
-  Shield, Truck,
+  Shield, Truck, Plus, Trash2, ChevronUp, ChevronDown,
 } from 'lucide-react';
 
 // ============================================================================
@@ -848,64 +848,41 @@ const daysAway = (date) => {
   return Math.round((date - today) / 86400000);
 };
 
-export default function App() {
-  const [isAuthenticated, setIsAuthenticated] = useState(false);
-  const [usernameInput, setUsernameInput] = useState('');
-  const [passwordInput, setPasswordInput] = useState('');
-  const [showPassword, setShowPassword] = useState(false);
-  const [showIntro, setShowIntro] = useState(true);
-  const [transition, setTransition] = useState(null); // 'sweep' | 'portal' | null
-  const transitionTimers = useRef([]);
-  const [loginError, setLoginError] = useState('');
+// ============================================================================
+// 6. SAVED DATA
+// The constants above are the starting content. After an admin presses "Save",
+// the saved copy in this browser is used instead.
+// ============================================================================
+const ADMIN_CREDENTIALS = { username: 'admin', password: 'admin123!' };
+const STORE_KEY = 'atras-portal-data-v1';
 
-  // Navigation & Activity Detail State
-  const [activeNav, setActiveNav] = useState('home');
-  const [selectedActivityId, setSelectedActivityId] = useState(null);
-  const [activityDetailTab, setActivityDetailTab] = useState('overview'); // 'overview' | 'offer'
-  const [tierFilter, setTierFilter] = useState('ALL');
-  const [itemSearch, setItemSearch] = useState('');
-  const [toastMsg, setToastMsg] = useState('');
+const uid = (prefix) => `${prefix}-${Math.random().toString(36).slice(2, 8)}`;
 
-  const phaseRailRef = useRef(null);
-  const toastTimer = useRef(null);
-
-  // Start every page at the top
-  useEffect(() => {
-    window.scrollTo(0, 0);
-  }, [activeNav, selectedActivityId, isAuthenticated, showIntro]);
-
-  // Prepare the logo early, and tidy up timers
-  useEffect(() => {
-    prepareLogo();
-    return () => transitionTimers.current.forEach(clearTimeout);
-  }, []);
-
-  // Auto-calculate Procurement & Indent Delivery Progress from Tier 1 + Tier 2 items
-  const allProcurementItems = [...TIER_1_RAPID_ITEMS, ...TIER_2_LONG_ITEMS];
-  const deliveredCount = allProcurementItems.filter((i) => i.delivered).length;
-  const totalItemsCount = allProcurementItems.length;
-  const procurementProgress = Math.round((deliveredCount / totalItemsCount) * 100);
-
-  const tier1Delivered = TIER_1_RAPID_ITEMS.filter((i) => i.delivered).length;
-  const tier1Pct = Math.round((tier1Delivered / TIER_1_RAPID_ITEMS.length) * 100);
-  const tier2Delivered = TIER_2_LONG_ITEMS.filter((i) => i.delivered).length;
-  const tier2Pct = Math.round((tier2Delivered / TIER_2_LONG_ITEMS.length) * 100);
-
-  // Build Activities List dynamically with Payment Status on every activity/project
-  const ACTIVITIES = [
+const believeProject = () => ({
+  id: 'believe',
+  shortName: 'Believe Music',
+  login: { ...CLIENT_CREDENTIALS },
+  client: CLIENT_INFO,
+  welcome: `Thank you for entrusting **PT Atras Teknologi Inovatif** with your office network, server room, electrical, and cooling infrastructure refresh at **${CLIENT_INFO.building}**. This is your personal space to track your project live, from completed network assessments and Fluke certifications to hardware delivery ETAs, upcoming site readiness works, and verified project documents.`,
+  cards: [
+    { label: 'Assessments', value: '2 / 2', note: 'Paid 100%, completed' },
+    { label: 'Items delivered', value: '{delivered} / {total}', note: '{percent}% of invoiced list' },
+    { label: 'Hardware & UPS payment', value: '50% paid', note: 'Down payment, PO Q-0146 & Q-0138' },
+    { label: 'Electrical, tray & FCU', value: 'Pending PO', note: 'Quotations in the Offer tab' },
+  ],
+  poRef: 'Q-0146 / Q-0138',
+  tier1Title: 'Tier 1: rapid delivery (local / ready stock)',
+  tier1Chart: 'Tier 1 Rapid Rack/UPS',
+  tier1: TIER_1_RAPID_ITEMS,
+  tier2Title: 'Tier 2: long delivery (indent enterprise devices)',
+  tier2Chart: 'Tier 2 Indent Devices',
+  tier2: TIER_2_LONG_ITEMS,
+  activities: [
     {
-      id: 'act-benchmark',
-      date: 'July 29, 2026',
-      title: 'Network Benchmark Test',
-      category: 'Site Assessment & Baseline',
-      statusLabel: 'Completed',
-      paymentStatus: 'Paid 100%',
-      hasOfferTab: false,
-      isDone: true,
-      progress: 100,
-      icon: Network,
-      intro:
-        'Comprehensive baseline network performance, throughput, latency, and wireless coverage benchmark testing across PT Believe Music Indonesia’s 25th-floor office at Pacific Century Place to identify bottlenecks prior to infrastructure upgrade.',
+      id: 'act-benchmark', shortName: 'Network benchmark', chartLabel: 'Jul 29 Benchmark', icon: 'network',
+      date: 'July 29, 2026', title: 'Network Benchmark Test', category: 'Site Assessment & Baseline',
+      statusLabel: 'Completed', paymentStatus: 'Paid 100%', progress: 100, hasOfferTab: false, tracksDelivery: false,
+      intro: 'Comprehensive baseline network performance, throughput, latency, and wireless coverage benchmark testing across PT Believe Music Indonesia’s 25th-floor office at Pacific Century Place to identify bottlenecks prior to infrastructure upgrade.',
       highlights: [
         'Measured wired LAN & Wi-Fi throughput across workstations and meeting rooms',
         'Identified legacy switch uplink & wireless congestion constraints',
@@ -913,18 +890,10 @@ export default function App() {
       ],
     },
     {
-      id: 'act-fluke',
-      date: 'September 30, 2026',
-      title: 'Network Infrastructure Assessment & Fluke DSX-8000 Test',
-      category: 'Physical Layer Certification',
-      statusLabel: 'Completed',
-      paymentStatus: 'Paid 100%',
-      hasOfferTab: false,
-      isDone: true,
-      progress: 100,
-      icon: ShieldCheck,
-      intro:
-        'Full physical cabling audit and 100% link certification using Fluke Networks DSX-8000 CableAnalyzer across office data points, accompanied by server room electrical and chilled-water HVAC readiness checks.',
+      id: 'act-fluke', shortName: 'Fluke certification', chartLabel: 'Sep 30 Fluke Audit', icon: 'shield',
+      date: 'September 30, 2026', title: 'Network Infrastructure Assessment & Fluke DSX-8000 Test', category: 'Physical Layer Certification',
+      statusLabel: 'Completed', paymentStatus: 'Paid 100%', progress: 100, hasOfferTab: false, tracksDelivery: false,
+      intro: 'Full physical cabling audit and 100% link certification using Fluke Networks DSX-8000 CableAnalyzer across office data points, accompanied by server room electrical and chilled-water HVAC readiness checks.',
       highlights: [
         '100% Fluke Networks DSX-8000 copper link certification completed',
         'Mapped existing patch panel terminations and rack space constraints',
@@ -932,37 +901,21 @@ export default function App() {
       ],
     },
     {
-      id: 'act-procurement',
-      date: 'Active • PO Q-0146 & Q-0138',
-      title: 'Network Devices & UPS Procurement (Indent & Delivery)',
-      category: '50% DP Paid • Distributor Indent Active',
-      statusLabel: `In Delivery (${deliveredCount}/${totalItemsCount} Items Delivered)`,
-      paymentStatus: '50% Down Payment',
-      hasOfferTab: false,
-      isDone: deliveredCount === totalItemsCount,
-      progress: procurementProgress,
-      icon: Package,
-      intro:
-        '50% Down Payment has been settled under PO Q-0146 and PO Q-0138. All Tier 1 Rapid Delivery and Tier 2 Long Delivery enterprise network devices (Cisco Catalyst 9200L, Meraki Wi-Fi 7, Netgate 4200 MAX) and APC UPS units are locked with distributors—with ready-stock rack items already delivered and remaining batches tracked below.',
+      id: 'act-procurement', shortName: 'Devices & UPS', chartLabel: '', icon: 'package',
+      date: 'Active • PO Q-0146 & Q-0138', title: 'Network Devices & UPS Procurement (Indent & Delivery)', category: '50% DP Paid • Distributor Indent Active',
+      statusLabel: '', paymentStatus: '50% Down Payment', progress: 0, hasOfferTab: false, tracksDelivery: true,
+      intro: '50% Down Payment has been settled under PO Q-0146 and PO Q-0138. All Tier 1 Rapid Delivery and Tier 2 Long Delivery enterprise network devices (Cisco Catalyst 9200L, Meraki Wi-Fi 7, Netgate 4200 MAX) and APC UPS units are locked with distributors—with ready-stock rack items already delivered and remaining batches tracked below.',
       highlights: [
         '50% Down Payment verified across Invoice 0057-INV-BMI & 0058-INV-BMI',
-        `${deliveredCount} of ${totalItemsCount} line items already delivered; remaining ETAs tracked in real time`,
+        '{delivered} of {total} line items already delivered; remaining ETAs tracked in real time',
         'Early deliveries safely stored at PT Atras warehouse at no extra cost until site readiness',
       ],
     },
     {
-      id: 'act-electrical',
-      date: 'Pending PO & DP',
-      title: 'Electrical & Network Tray Works (Relocated Server Room)',
-      category: 'Prerequisite Infrastructure Scope',
-      statusLabel: 'Waiting on PO',
-      paymentStatus: 'Pending Quotation / PO',
-      hasOfferTab: true,
-      isDone: false,
-      progress: 0,
-      icon: Wrench,
-      intro:
-        'Dedicated electrical feeder distribution, grounding busbar tie-in, and separated network cable tray installation for the relocated server room at Pacific Century Place 25th Floor. Currently awaiting Purchase Order and Down Payment approval from PT Believe Music Indonesia to mobilize.',
+      id: 'act-electrical', shortName: 'Electrical & tray', chartLabel: 'Electrical & Tray', icon: 'wrench',
+      date: 'Pending PO & DP', title: 'Electrical & Network Tray Works (Relocated Server Room)', category: 'Prerequisite Infrastructure Scope',
+      statusLabel: 'Waiting on PO', paymentStatus: 'Pending Quotation / PO', progress: 0, hasOfferTab: true, tracksDelivery: false,
+      intro: 'Dedicated electrical feeder distribution, grounding busbar tie-in, and separated network cable tray installation for the relocated server room at Pacific Century Place 25th Floor. Currently awaiting Purchase Order and Down Payment approval from PT Believe Music Indonesia to mobilize.',
       highlights: [
         'Separated structured network cable tray routing to the new server room',
         'Dedicated power distribution lines & building management work-permit prep',
@@ -970,28 +923,560 @@ export default function App() {
       ],
     },
     {
-      id: 'act-fcu',
-      date: 'Pending PO & DP',
-      title: 'FCU AC Installation for Server Room',
-      category: 'Chilled-Water HVAC Cooling Scope',
-      statusLabel: 'Waiting on PO',
-      paymentStatus: 'Pending Quotation / PO',
-      hasOfferTab: true,
-      isDone: false,
-      progress: 0,
-      icon: Snowflake,
-      intro:
-        'Dedicated Chilled-Water Fan Coil Unit (FCU) air-conditioning installation for the relocated server room to maintain 24/7 thermal stability for the Cisco switches, Netgate firewalls, and APC On-Line UPS. Currently awaiting Purchase Order approval from PT Believe Music Indonesia.',
+      id: 'act-fcu', shortName: 'FCU server AC', chartLabel: 'FCU Server AC', icon: 'snow',
+      date: 'Pending PO & DP', title: 'FCU AC Installation for Server Room', category: 'Chilled-Water HVAC Cooling Scope',
+      statusLabel: 'Waiting on PO', paymentStatus: 'Pending Quotation / PO', progress: 0, hasOfferTab: true, tracksDelivery: false,
+      intro: 'Dedicated Chilled-Water Fan Coil Unit (FCU) air-conditioning installation for the relocated server room to maintain 24/7 thermal stability for the Cisco switches, Netgate firewalls, and APC On-Line UPS. Currently awaiting Purchase Order approval from PT Believe Music Indonesia.',
       highlights: [
         'Dedicated server room cooling integrated with Pacific Century Place chilled-water loop',
         'Condensate drain piping, motorized valve, and thermostat control',
         'Awaiting client PO issuance to begin MEP fabrication & building permit submission',
       ],
     },
-  ];
+  ],
+  quotations: Object.entries(OFFER_QUOTATIONS).flatMap(([activityId, list]) =>
+    list.map((q) => ({ ...q, activityId }))
+  ),
+  documents: ALL_DOCUMENTS,
+  phases: PROCUREMENT_WORKFLOW_PHASES,
+  steps: STAGING_AND_TESTING_SCOPE,
+});
 
-  const selectedActivity =
-    ACTIVITIES.find((a) => a.id === selectedActivityId) || null;
+const emptyProject = ({ companyName, shortName, username, password }) => ({
+  id: uid('project'),
+  shortName,
+  login: { username, password },
+  client: {
+    companyName, industry: '', building: '', streetAddress: '', city: '', clientPics: [],
+    contractorInfo: { ...CLIENT_INFO.contractorInfo },
+  },
+  welcome: 'Thank you for entrusting **PT Atras Teknologi Inovatif** with your project. This is your personal space to track progress and find your project documents.',
+  cards: [{ label: 'Items delivered', value: '{delivered} / {total}', note: '{percent}% of the list' }],
+  poRef: '',
+  tier1Title: 'Tier 1: rapid delivery', tier1Chart: 'Tier 1 delivery', tier1: [],
+  tier2Title: 'Tier 2: long delivery', tier2Chart: 'Tier 2 delivery', tier2: [],
+  activities: [], quotations: [], documents: [], phases: [], steps: [],
+});
+
+const defaultStore = () =>
+  JSON.parse(
+    JSON.stringify({
+      projects: [believeProject()],
+      about: { ...ABOUT_US_DATA, whyChoose: ABOUT_US_DATA.whyChoose.map(({ title, desc }) => ({ title, desc })) },
+    })
+  );
+
+const isValidStore = (data) =>
+  Array.isArray(data?.projects) &&
+  data.projects.every((p) => p?.login && p?.client?.contractorInfo && Array.isArray(p.activities)) &&
+  Array.isArray(data?.about?.competencies);
+
+function loadStore() {
+  try {
+    const saved = JSON.parse(window.localStorage.getItem(STORE_KEY));
+    if (isValidStore(saved)) return saved;
+  } catch {
+    /* storage unavailable or damaged: fall back to the starting content */
+  }
+  return defaultStore();
+}
+
+function saveStore(data) {
+  try {
+    window.localStorage.setItem(STORE_KEY, JSON.stringify(data));
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+// ============================================================================
+// 7. ADMIN PAGES
+// ============================================================================
+function AdminHeader({ subtitle, children }) {
+  return (
+    <header className="cp-line sticky top-0 z-30 border-b backdrop-blur-xl" style={{ background: 'rgba(3,8,19,.82)' }}>
+      <div className="mx-auto flex min-h-16 max-w-7xl flex-wrap items-center justify-between gap-3 px-4 py-3 sm:px-6">
+        <div className="flex min-w-0 items-center gap-4">
+          <Logo className="h-7 !self-center" />
+          <div className="cp-line min-w-0 border-l pl-4">
+            <p className="truncate text-xs font-semibold">{subtitle}</p>
+            <p className="cp-mono cp-accent text-[10px] tracking-[0.25em]">ADMIN</p>
+          </div>
+        </div>
+        <div className="flex flex-wrap items-center gap-2">{children}</div>
+      </div>
+    </header>
+  );
+}
+
+function AdminProjects({ store, onOpen, onAdd, onDelete, onRestore, onReset, onLogout }) {
+  const [adding, setAdding] = useState(false);
+  const [form, setForm] = useState({ companyName: '', shortName: '', username: '', password: '' });
+  const [message, setMessage] = useState('');
+  const fileRef = useRef(null);
+
+  const submit = (e) => {
+    e.preventDefault();
+    const values = Object.fromEntries(Object.entries(form).map(([k, v]) => [k, v.trim()]));
+    if (Object.values(values).some((v) => !v)) return setMessage('Fill in all four fields.');
+    const taken = [ADMIN_CREDENTIALS.username, ...store.projects.map((p) => p.login.username)];
+    if (taken.some((name) => name.toLowerCase() === values.username.toLowerCase())) {
+      return setMessage('That client ID is already used. Choose another one.');
+    }
+    setMessage('');
+    onAdd(emptyProject(values));
+  };
+
+  const backup = () => {
+    const url = URL.createObjectURL(new Blob([JSON.stringify(store, null, 2)], { type: 'application/json' }));
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `atras-portal-backup-${new Date().toISOString().slice(0, 10)}.json`;
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+  };
+
+  const restore = async (e) => {
+    const file = e.target.files?.[0];
+    e.target.value = '';
+    if (!file) return;
+    try {
+      const data = JSON.parse(await file.text());
+      if (!isValidStore(data)) throw new Error('wrong shape');
+      if (window.confirm('Replace all current content with this backup?')) onRestore(data);
+    } catch {
+      setMessage('That file is not a portal backup.');
+    }
+  };
+
+  return (
+    <div key="admin-projects" className="cp-root relative min-h-screen">
+      <Backdrop calm />
+      <AdminHeader subtitle="PT Atras Teknologi Inovatif">
+        <button type="button" onClick={onLogout} className="cp-btn cp-btn-ghost px-3.5 py-2 text-xs">
+          <LogOut className="h-3.5 w-3.5" /> Sign Out
+        </button>
+      </AdminHeader>
+
+      <main className="cp-page relative z-10 mx-auto max-w-4xl space-y-6 px-4 py-10 sm:px-6">
+        <PageHeader title="Choose a project" text="Open a client project to edit what that client sees in their portal." />
+
+        <div className="space-y-4">
+          {store.projects.map((p) => {
+            const items = [...p.tier1, ...p.tier2];
+            return (
+              <div key={p.id} className="cp-card cp-card-link flex items-center gap-3 p-2 pr-4">
+                <button type="button" onClick={() => onOpen(p.id)} className="flex min-w-0 flex-1 items-center gap-4 rounded-xl p-3 text-left">
+                  <span className="cp-node cp-node-done"><Building2 className="h-5 w-5" /></span>
+                  <span className="min-w-0 flex-1">
+                    <span className="block truncate text-base font-semibold">{p.client.companyName}</span>
+                    <span className="cp-muted mt-1 block text-xs">
+                      Client ID: {p.login.username}. {p.activities.length} activities, {items.filter((i) => i.delivered).length}/{items.length} items delivered.
+                    </span>
+                  </span>
+                  <ChevronRight className="cp-accent h-5 w-5 shrink-0" />
+                </button>
+                {p.id !== 'believe' && (
+                  <button type="button" onClick={() => window.confirm(`Delete ${p.client.companyName}? This cannot be undone.`) && onDelete(p.id)} className="cp-btn cp-btn-ghost p-2" aria-label={`Delete ${p.client.companyName}`}>
+                    <Trash2 className="h-4 w-4" />
+                  </button>
+                )}
+              </div>
+            );
+          })}
+        </div>
+
+        {adding ? (
+          <form onSubmit={submit} className="cp-card space-y-4 p-5 sm:p-6">
+            <CardTitle icon={Plus} title="New project" text="The client signs in with the ID and password you set here." />
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+              {[['companyName', 'Company name'], ['shortName', 'Short name'], ['username', 'Client ID'], ['password', 'Client password']].map(([key, label]) => (
+                <label key={key} className="block text-xs font-medium">
+                  {label}
+                  <input value={form[key]} onChange={(e) => setForm({ ...form, [key]: e.target.value })} className="cp-input mt-2 px-3 py-2.5 text-sm" autoComplete="off" />
+                </label>
+              ))}
+            </div>
+            <div className="flex gap-3">
+              <button type="submit" className="cp-btn cp-btn-primary px-5 py-2.5 text-sm">Create project</button>
+              <button type="button" onClick={() => setAdding(false)} className="cp-btn cp-btn-ghost px-5 py-2.5 text-sm">Cancel</button>
+            </div>
+          </form>
+        ) : (
+          <button type="button" onClick={() => setAdding(true)} className="cp-btn cp-btn-ghost w-full border-dashed py-5 text-sm">
+            <Plus className="h-4 w-4" /> Add project
+          </button>
+        )}
+
+        {message && <p role="alert" className="cp-tile-active px-4 py-3 text-xs">{message}</p>}
+
+        <section className="cp-card space-y-3 p-5">
+          <CardTitle icon={FileText} title="Your saved content" text="Changes are stored in this browser only. Keep a backup, or use it to move them to another computer." />
+          <div className="flex flex-wrap gap-3">
+            <button type="button" onClick={backup} className="cp-btn cp-btn-ghost px-4 py-2 text-xs"><Download className="h-3.5 w-3.5" /> Download backup</button>
+            <button type="button" onClick={() => fileRef.current.click()} className="cp-btn cp-btn-ghost px-4 py-2 text-xs">Restore backup</button>
+            <button type="button" onClick={() => window.confirm('Discard every saved change and added project, and go back to the content written in App.jsx?') && onReset()} className="cp-btn cp-btn-ghost px-4 py-2 text-xs">Reset to original content</button>
+            <input ref={fileRef} type="file" accept=".json,application/json" onChange={restore} className="hidden" />
+          </div>
+        </section>
+      </main>
+    </div>
+  );
+}
+
+// ---------- The edit form, described as data ----------
+const text = (key, label, extra) => ({ key, label, type: 'text', ...extra });
+const area = (key, label, extra) => ({ key, label, type: 'textarea', wide: true, ...extra });
+const lines = (key, label) => ({ key, label, type: 'lines', wide: true, hint: 'One per line.' });
+const check = (key, label, extra) => ({ key, label, type: 'checkbox', ...extra });
+const select = (key, label, options) => ({ key, label, type: 'select', options });
+const group = (key, label, fields) => ({ key, label, type: 'group', fields });
+const list = (key, label, fields, make, name) => ({ key, label, type: 'list', fields, make, name });
+
+const equipmentFields = [
+  check('delivered', 'Delivered', { apply: (item) => (!item.delivered && item.eta === 'Delivered' ? { ...item, eta: '' } : item) }),
+  text('item', 'Item / equipment'),
+  text('spec', 'Part number / specification'),
+  text('qty', 'Quantity'),
+  text('eta', 'Expected delivery', { hint: 'For example: December 14th-15th, 2026' }),
+];
+const newItem = () => ({ id: uid('item'), item: '', spec: '', qty: '1 Unit', eta: '', delivered: false });
+
+const addressFields = [text('label', 'Label'), text('building', 'Building'), lines('lines', 'Address lines')];
+
+function editorSections(project) {
+  const activityOptions = project.activities.map((a) => [a.id, a.title || 'Untitled activity']);
+  const firstActivity = project.activities[0]?.id || '';
+
+  return [
+    {
+      id: 'client', label: 'Client & login', icon: Building2,
+      fields: [
+        text('shortName', 'Short name'),
+        group('login', 'Client login', [text('username', 'Client ID'), text('password', 'Password')]),
+        group('client', 'Company', [
+          text('companyName', 'Company name'), text('industry', 'Industry'), text('building', 'Building'),
+          text('streetAddress', 'Street address'), text('city', 'City'),
+          list('clientPics', 'Persons in charge', [text('name', 'Name'), text('role', 'Role'), area('scope', 'Responsibility')], () => ({ name: '', role: '', scope: '' }), (p) => p.name),
+          group('contractorInfo', 'Atras team', [
+            text('company', 'Company'), text('role', 'Role'), text('projectLead', 'Project lead'), text('leadTitle', 'Lead title'),
+            text('teamSize', 'Team size'), text('whatsapp', 'WhatsApp number'), text('whatsappUrl', 'WhatsApp link'), text('email', 'Email'),
+          ]),
+        ]),
+      ],
+    },
+    {
+      id: 'home', label: 'Home page', icon: Home,
+      fields: [
+        area('welcome', 'Welcome message', { hint: 'Put **two stars** around words to make them bold.' }),
+        list('cards', 'Summary cards', [text('label', 'Label'), text('value', 'Value'), text('note', 'Note')], () => ({ label: '', value: '', note: '' }), (c) => c.label),
+      ],
+    },
+    {
+      id: 'activities', label: 'Activities', icon: Activity,
+      fields: [
+        list('activities', 'Activities and milestones', [
+          text('title', 'Title'), text('shortName', 'Short name (milestone track)'), text('chartLabel', 'Chart label'),
+          text('date', 'Date'), text('category', 'Category'), text('paymentStatus', 'Payment status'),
+          text('statusLabel', 'Status text'),
+          { key: 'progress', label: 'Progress (%)', type: 'number' },
+          select('icon', 'Icon', [['network', 'Network'], ['shield', 'Shield'], ['package', 'Package'], ['wrench', 'Wrench'], ['snow', 'Snowflake'], ['file', 'Document']]),
+          check('tracksDelivery', 'Follow the equipment list', { hint: 'Progress and status come from the Equipment page. Use on one activity.' }),
+          check('hasOfferTab', 'Show the Offer tab'),
+          area('intro', 'Introduction'), lines('highlights', 'Highlights'),
+        ], () => ({ id: uid('act'), title: '', shortName: '', chartLabel: '', date: '', category: '', paymentStatus: '', statusLabel: 'Not started', progress: 0, icon: 'file', tracksDelivery: false, hasOfferTab: false, intro: '', highlights: [] }), (a) => a.title),
+      ],
+    },
+    {
+      id: 'equipment', label: 'Equipment', icon: Package,
+      fields: [
+        text('poRef', 'PO reference'),
+        text('tier1Title', 'Tier 1 heading'), text('tier1Chart', 'Tier 1 chart label'),
+        list('tier1', 'Tier 1 items', equipmentFields, newItem, (i) => `${i.delivered ? '✓ ' : ''}${i.item}`),
+        text('tier2Title', 'Tier 2 heading'), text('tier2Chart', 'Tier 2 chart label'),
+        list('tier2', 'Tier 2 items', equipmentFields, newItem, (i) => `${i.delivered ? '✓ ' : ''}${i.item}`),
+      ],
+    },
+    {
+      id: 'documents', label: 'Documents', icon: FileCheck2,
+      fields: [
+        list('documents', 'Invoices and documents', [
+          text('title', 'Title'), text('category', 'Category'), text('date', 'Date'), text('status', 'Status'),
+          select('activityId', 'Belongs to activity', activityOptions),
+          text('fileName', 'File name'),
+          text('fileUrl', 'File link', { wide: true, hint: 'Add the PDF to public/docs on GitHub and enter /docs/YourFile.pdf' }),
+        ], () => ({ id: uid('doc'), title: '', category: 'Invoice', date: '', status: '', activityId: firstActivity, fileName: '', fileUrl: '', available: true }), (d) => d.title),
+      ],
+    },
+    {
+      id: 'quotations', label: 'Quotations', icon: FileText,
+      fields: [
+        list('quotations', 'Offer quotations', [
+          text('title', 'Title'), text('refCode', 'Reference code'),
+          select('activityId', 'Belongs to activity', activityOptions),
+          check('expired', 'Expired'), text('expiryNote', 'Note to client', { wide: true }),
+          text('fileName', 'File name'), text('fileUrl', 'File link', { hint: 'For example /docs/YourQuotation.pdf' }),
+        ], () => ({ id: uid('quo'), title: '', refCode: '', activityId: firstActivity, expired: false, expiryNote: '', fileName: '', fileUrl: '' }), (q) => q.title),
+      ],
+    },
+    {
+      id: 'flow', label: 'Deployment flow', icon: Truck,
+      fields: [
+        list('phases', 'Phases', [text('code', 'Code'), select('status', 'Status', [['completed', 'Completed'], ['active', 'Active'], ['upcoming', 'Upcoming']]), text('title', 'Title', { wide: true }), area('description', 'Description')], () => ({ code: 'PHASE', title: '', status: 'upcoming', description: '' }), (p) => `${p.code} ${p.title}`),
+        list('steps', 'Site readiness and testing steps', [text('step', 'Number'), text('title', 'Title'), area('detail', 'Detail')], () => ({ step: '', title: '', detail: '' }), (s) => `${s.step} ${s.title}`),
+      ],
+    },
+    {
+      id: 'about', label: 'About Us', icon: Info, shared: true,
+      fields: [
+        area('intro', 'Introduction'), area('history', 'Company history'), lines('competencies', 'Core competencies'), area('businessOverview', 'Business overview'),
+        group('officeAddress', 'Office', addressFields), group('warehouseAddress', 'Warehouse', addressFields),
+        list('whyChoose', 'Why choose Atras', [text('title', 'Title'), area('desc', 'Description')], () => ({ title: '', desc: '' }), (w) => w.title),
+      ],
+    },
+  ];
+}
+
+function Field({ field, value, onChange }) {
+  if (field.type === 'group') {
+    return (
+      <fieldset className="cp-tile p-4 sm:col-span-2">
+        <legend className="px-2 text-sm font-semibold">{field.label}</legend>
+        <FieldGrid fields={field.fields} value={value} onChange={onChange} />
+      </fieldset>
+    );
+  }
+  if (field.type === 'list') return <ListField field={field} items={value || []} onChange={onChange} />;
+
+  const hint = field.hint && <span className="cp-muted mt-1 block text-[11px] font-normal">{field.hint}</span>;
+  if (field.type === 'checkbox') {
+    return (
+      <label className="flex items-start gap-3 text-xs font-medium sm:col-span-2">
+        <input type="checkbox" checked={!!value} onChange={(e) => onChange(e.target.checked)} className="h-4 w-4 shrink-0" />
+        <span>{field.label}{hint}</span>
+      </label>
+    );
+  }
+
+  const shared = { className: 'cp-input mt-1.5 px-3 py-2 text-sm font-normal' };
+  let control;
+  if (field.type === 'textarea' || field.type === 'lines') {
+    const isLines = field.type === 'lines';
+    control = (
+      <textarea {...shared} rows={4} value={isLines ? (value || []).join('\n') : value || ''} onChange={(e) => onChange(isLines ? e.target.value.split('\n') : e.target.value)} />
+    );
+  } else if (field.type === 'select') {
+    control = (
+      <select {...shared} value={value || ''} onChange={(e) => onChange(e.target.value)}>
+        {!field.options.some(([id]) => id === value) && <option value={value || ''}>Choose…</option>}
+        {field.options.map(([id, label]) => <option key={id} value={id}>{label}</option>)}
+      </select>
+    );
+  } else if (field.type === 'number') {
+    control = (
+      <input {...shared} type="number" min="0" max="100" value={value ?? 0} onChange={(e) => onChange(Math.min(100, Math.max(0, Number(e.target.value) || 0)))} />
+    );
+  } else {
+    control = <input {...shared} type="text" value={value || ''} onChange={(e) => onChange(e.target.value)} />;
+  }
+
+  return (
+    <label className={`block text-xs font-medium ${field.wide ? 'sm:col-span-2' : ''}`}>
+      {field.label}
+      {control}
+      {hint}
+    </label>
+  );
+}
+
+function FieldGrid({ fields, value, onChange }) {
+  return (
+    <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+      {fields.map((field) => (
+        <Field
+          key={field.key}
+          field={field}
+          value={value?.[field.key]}
+          onChange={(next) => {
+            const updated = { ...value, [field.key]: next };
+            onChange(field.apply ? field.apply(updated) : updated);
+          }}
+        />
+      ))}
+    </div>
+  );
+}
+
+function ListField({ field, items, onChange }) {
+  const [keys, setKeys] = useState(() => items.map(() => uid('row')));
+  const [openKey, setOpenKey] = useState(null);
+
+  const move = (from, to) => {
+    const next = [...items];
+    const nextKeys = [...keys];
+    [next[from], next[to]] = [next[to], next[from]];
+    [nextKeys[from], nextKeys[to]] = [nextKeys[to], nextKeys[from]];
+    setKeys(nextKeys);
+    onChange(next);
+  };
+
+  const add = () => {
+    const key = uid('row');
+    setKeys([...keys, key]);
+    setOpenKey(key);
+    onChange([...items, field.make()]);
+  };
+
+  const remove = (index) => {
+    if (!window.confirm('Remove this entry?')) return;
+    setKeys(keys.filter((_, i) => i !== index));
+    onChange(items.filter((_, i) => i !== index));
+  };
+
+  return (
+    <div className="space-y-2 sm:col-span-2">
+      <p className="text-sm font-semibold">{field.label}</p>
+      {items.map((item, index) => {
+        const key = keys[index] ?? index;
+        const open = openKey === key;
+        return (
+          <div key={key} className={open ? 'cp-tile-active' : 'cp-tile'}>
+            <div className="flex items-center gap-1 p-2">
+              <button type="button" onClick={() => setOpenKey(open ? null : key)} aria-expanded={open} className="flex min-w-0 flex-1 items-center gap-2 rounded px-1 py-1 text-left text-xs font-medium">
+                <ChevronRight className={`cp-accent h-4 w-4 shrink-0 ${open ? 'rotate-90' : ''}`} />
+                <span className="truncate">{field.name(item)?.trim() || 'New entry'}</span>
+              </button>
+              <button type="button" disabled={index === 0} onClick={() => move(index, index - 1)} className="cp-nav p-1.5 disabled:opacity-30" aria-label="Move up"><ChevronUp className="h-4 w-4" /></button>
+              <button type="button" disabled={index === items.length - 1} onClick={() => move(index, index + 1)} className="cp-nav p-1.5 disabled:opacity-30" aria-label="Move down"><ChevronDown className="h-4 w-4" /></button>
+              <button type="button" onClick={() => remove(index)} className="cp-nav p-1.5" aria-label="Remove"><Trash2 className="h-4 w-4" /></button>
+            </div>
+            {open && (
+              <div className="cp-line border-t p-4">
+                <FieldGrid fields={field.fields} value={item} onChange={(next) => onChange(items.map((it, i) => (i === index ? next : it)))} />
+              </div>
+            )}
+          </div>
+        );
+      })}
+      <button type="button" onClick={add} className="cp-btn cp-btn-ghost px-4 py-2 text-xs"><Plus className="h-3.5 w-3.5" /> Add</button>
+    </div>
+  );
+}
+
+function AdminEditor({ draft, dirty, section, onSection, onChange, onSave, onDiscard, onBack, onPreview, onLogout, notice }) {
+  const sections = editorSections(draft.project);
+  const current = sections.find((s) => s.id === section) || sections[0];
+  const target = current.shared ? 'about' : 'project';
+
+  return (
+    <div key="admin-editor" className="cp-root relative min-h-screen">
+      <Backdrop calm />
+      <AdminHeader subtitle={draft.project.client.companyName}>
+        <button type="button" onClick={onBack} className="cp-btn cp-btn-ghost px-3 py-2 text-xs"><ArrowLeft className="h-3.5 w-3.5" /> Projects</button>
+        <button type="button" onClick={onPreview} className="cp-btn cp-btn-ghost px-3 py-2 text-xs"><Eye className="h-3.5 w-3.5" /> Preview</button>
+        <button type="button" onClick={onSave} disabled={!dirty} className="cp-btn cp-btn-primary px-4 py-2 text-xs disabled:opacity-40">{dirty ? 'Save changes' : 'Saved'}</button>
+        <button type="button" onClick={onLogout} className="cp-btn cp-btn-ghost px-3 py-2 text-xs" aria-label="Sign Out"><LogOut className="h-3.5 w-3.5" /></button>
+      </AdminHeader>
+
+      <div className="relative z-10 mx-auto flex max-w-7xl flex-col gap-6 px-4 py-6 sm:px-6 lg:flex-row">
+        <aside className="shrink-0 lg:w-60">
+          <nav className="cp-card cp-scroll flex gap-1 overflow-x-auto p-2 lg:sticky lg:top-[5.5rem] lg:flex-col">
+            {sections.map(({ id, label, icon: Icon }) => (
+              <button key={id} type="button" onClick={() => onSection(id)} className={`cp-nav flex shrink-0 items-center gap-3 px-3.5 py-3 text-left text-[13px] font-medium ${current.id === id ? 'cp-nav-on' : ''}`}>
+                <Icon className="h-4 w-4 shrink-0" /> {label}
+              </button>
+            ))}
+          </nav>
+        </aside>
+
+        <main key={current.id} className="cp-page min-w-0 flex-1 space-y-5">
+          <PageHeader title={current.label} text={current.shared ? 'This page is the same for every client.' : 'Edit below, then press Save changes.'} />
+          {notice && <p role="status" className="cp-tile-active px-4 py-3 text-xs">{notice}</p>}
+          <section className="cp-card p-4 sm:p-6">
+            <FieldGrid fields={current.fields} value={draft[target]} onChange={(next) => onChange({ ...draft, [target]: next })} />
+          </section>
+          {dirty && (
+            <div className="flex gap-3">
+              <button type="button" onClick={onSave} className="cp-btn cp-btn-primary px-5 py-2.5 text-sm">Save changes</button>
+              <button type="button" onClick={onDiscard} className="cp-btn cp-btn-ghost px-5 py-2.5 text-sm">Discard changes</button>
+            </div>
+          )}
+        </main>
+      </div>
+    </div>
+  );
+}
+
+// ============================================================================
+// 8. CLIENT PORTAL (shows one project)
+// ============================================================================
+const ICONS = { network: Network, shield: ShieldCheck, package: Package, wrench: Wrench, snow: Snowflake, file: FileText };
+const percent = (part, whole) => (whole ? Math.round((part / whole) * 100) : 0);
+
+function ClientPortal({ project, about, preview, onExit }) {
+  const [activeNav, setActiveNav] = useState('home');
+  const [selectedActivityId, setSelectedActivityId] = useState(null);
+  const [activityDetailTab, setActivityDetailTab] = useState('overview'); // 'overview' | 'offer'
+  const [tierFilter, setTierFilter] = useState('ALL');
+  const [itemSearch, setItemSearch] = useState('');
+  const [toastMsg, setToastMsg] = useState('');
+  const phaseRailRef = useRef(null);
+  const toastTimer = useRef(null);
+
+  useEffect(() => {
+    window.scrollTo(0, 0);
+  }, [activeNav, selectedActivityId]);
+
+  const CLIENT_INFO = project.client;
+  const ABOUT_US_DATA = about;
+  const ALL_DOCUMENTS = project.documents;
+  const PROCUREMENT_WORKFLOW_PHASES = project.phases;
+  const STAGING_AND_TESTING_SCOPE = project.steps;
+  const TIER_1_RAPID_ITEMS = project.tier1;
+  const TIER_2_LONG_ITEMS = project.tier2;
+
+  const allProcurementItems = [...TIER_1_RAPID_ITEMS, ...TIER_2_LONG_ITEMS];
+  const deliveredCount = allProcurementItems.filter((i) => i.delivered).length;
+  const totalItemsCount = allProcurementItems.length;
+  const procurementProgress = percent(deliveredCount, totalItemsCount);
+  const tier1Delivered = TIER_1_RAPID_ITEMS.filter((i) => i.delivered).length;
+  const tier2Delivered = TIER_2_LONG_ITEMS.filter((i) => i.delivered).length;
+
+  // Fills {delivered}, {total} and {percent} in texts written by the admin
+  const fill = (value = '') =>
+    value
+      .replaceAll('{delivered}', deliveredCount)
+      .replaceAll('{total}', totalItemsCount)
+      .replaceAll('{percent}', procurementProgress);
+
+  const ACTIVITIES = project.activities.map((a) => {
+    const progress = a.tracksDelivery ? procurementProgress : a.progress;
+    return {
+      ...a,
+      progress,
+      isDone: progress >= 100,
+      statusLabel: a.tracksDelivery ? `In Delivery (${deliveredCount}/${totalItemsCount} Items Delivered)` : a.statusLabel,
+      highlights: a.highlights.filter(Boolean).map(fill),
+      icon: ICONS[a.icon] || FileText,
+    };
+  });
+  const deliveryActivity = ACTIVITIES.find((a) => a.tracksDelivery);
+
+  const chartWorkstreams = ACTIVITIES.flatMap((a) =>
+    a.tracksDelivery
+      ? [
+          [project.tier1Chart, tier1Delivered, TIER_1_RAPID_ITEMS.length],
+          [project.tier2Chart, tier2Delivered, TIER_2_LONG_ITEMS.length],
+        ].map(([label, done, total]) => ({ label, value: percent(done, total), tag: `${done}/${total}` }))
+      : [{
+          label: a.chartLabel || a.shortName || a.title,
+          value: a.progress,
+          tag: a.isDone ? '100% Done' : a.progress > 0 ? `${a.progress}%` : a.statusLabel === 'Waiting on PO' ? 'Awaiting PO' : a.statusLabel,
+        }]
+  );
+
+  const selectedActivity = ACTIVITIES.find((a) => a.id === selectedActivityId) || null;
 
   const openActivityDetail = (actId, tab = 'overview') => {
     setActiveNav('activities');
@@ -1004,6 +1489,806 @@ export default function App() {
     setToastMsg(msg);
     toastTimer.current = setTimeout(() => setToastMsg(''), 3500);
   };
+
+  const goTo = (id) => {
+    setActiveNav(id);
+    setSelectedActivityId(null);
+    setActivityDetailTab('overview');
+  };
+
+  const scrollPhases = (dir) => {
+    phaseRailRef.current?.scrollBy({ left: dir === 'left' ? -320 : 320, behavior: 'smooth' });
+  };
+
+  const filterItems = (rows) => {
+    const q = itemSearch.toLowerCase();
+    return rows.filter((row) => `${row.item} ${row.spec} ${row.delivered ? 'Delivered' : row.eta}`.toLowerCase().includes(q));
+  };
+
+  const lead = CLIENT_INFO.contractorInfo;
+
+  const stateOf = (act) => (act.isDone ? 'done' : act.progress > 0 ? 'live' : 'wait');
+  const stateBadge = { done: 'cp-badge-done', live: 'cp-badge-blue', wait: 'cp-badge-wait' };
+  const stateText = (act) =>
+    ({ done: 'Completed', live: 'In progress', wait: act.statusLabel || 'Not started' })[stateOf(act)];
+
+  const completedCount = ACTIVITIES.filter((a) => a.isDone).length;
+
+  // Undelivered items grouped by arrival window, soonest first
+  const arrivals = Object.values(
+    allProcurementItems
+      .filter((i) => !i.delivered)
+      .reduce((groups, row) => {
+        const date = etaStart(row.eta);
+        const key = date ? date.getTime() : row.eta;
+        groups[key] = groups[key] || { date, eta: row.eta, items: [] };
+        groups[key].items.push(row);
+        return groups;
+      }, {})
+  ).sort((a, b) => (a.date ? a.date.getTime() : Infinity) - (b.date ? b.date.getTime() : Infinity));
+
+  const activeOffers = selectedActivity ? project.quotations.filter((q) => q.activityId === selectedActivity.id) : [];
+  const activityDocs = selectedActivity
+    ? ALL_DOCUMENTS.filter((d) => d.activityId === selectedActivity.id)
+    : [];
+
+  const fileActions = (file, viewLabel = 'View') => !file.fileUrl ? (
+    <span className="cp-badge">File not added yet</span>
+  ) : (
+    <div className="flex shrink-0 flex-wrap items-center gap-2">
+      <a
+        href={file.fileUrl}
+        target="_blank"
+        rel="noreferrer"
+        onClick={() => triggerToast(`Opening ${file.fileName}...`)}
+        className="cp-btn cp-btn-ghost px-3.5 py-2 text-xs"
+      >
+        <ExternalLink className="h-3.5 w-3.5" /> {viewLabel}
+      </a>
+      <a
+        href={file.fileUrl}
+        download={file.fileName}
+        onClick={() => triggerToast(`Downloading ${file.fileName}...`)}
+        className="cp-btn cp-btn-primary px-3.5 py-2 text-xs"
+      >
+        <Download className="h-3.5 w-3.5" /> Download PDF
+      </a>
+    </div>
+  );
+
+  const renderTier = (title, rows, delivered) => {
+    const visible = filterItems(rows);
+    return (
+      <div className="space-y-3">
+        <div className="flex flex-wrap items-baseline justify-between gap-2">
+          <h3 className="text-sm font-semibold">{title}</h3>
+          <span className="cp-mono cp-accent text-xs">{delivered}/{rows.length} delivered</span>
+        </div>
+        <div className="cp-tile cp-scroll overflow-x-auto">
+          <table className="w-full min-w-[720px] border-collapse text-left text-xs">
+            <thead>
+              <tr className="cp-line cp-muted border-b">
+                <th className="px-4 py-3 font-medium">Item / equipment</th>
+                <th className="px-4 py-3 font-medium">Part number / specification</th>
+                <th className="px-4 py-3 font-medium">Qty</th>
+                <th className="px-4 py-3 font-medium">Expected delivery</th>
+              </tr>
+            </thead>
+            <tbody>
+              {visible.map((row) => (
+                <tr key={row.id} className="cp-line border-b last:border-0 hover:bg-white/[0.03]">
+                  <td className="px-4 py-3 font-medium">{row.item}</td>
+                  <td className="cp-muted px-4 py-3">{row.spec}</td>
+                  <td className="cp-mono whitespace-nowrap px-4 py-3">{row.qty}</td>
+                  <td className="px-4 py-3">
+                    <span className={`cp-badge ${row.delivered ? 'cp-badge-done' : 'cp-badge-blue'}`}>
+                      {row.delivered && <Check className="h-3 w-3" />}
+                      {row.delivered ? 'Delivered' : row.eta || 'To be confirmed'}
+                    </span>
+                  </td>
+                </tr>
+              ))}
+              {visible.length === 0 && (
+                <tr>
+                  <td colSpan={4} className="cp-muted px-4 py-6 text-center">
+                    No equipment matches “{itemSearch}”. Try another name, part number or month.
+                  </td>
+                </tr>
+              )}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    );
+  };
+
+  return (
+    <div key="portal" className="cp-root relative flex min-h-screen flex-col">
+      <Backdrop calm />
+
+      {/* Header */}
+      <header className="cp-line sticky top-0 z-30 border-b backdrop-blur-xl" style={{ background: 'rgba(3,8,19,.78)' }}>
+        <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-3 px-4 sm:px-6">
+          <div className="flex min-w-0 items-center gap-4">
+            <Logo className="h-7 !self-center" />
+            <div className="cp-line min-w-0 border-l pl-4">
+              <p className="truncate text-xs font-semibold">{CLIENT_INFO.companyName}</p>
+              <p className="cp-mono cp-accent whitespace-nowrap text-[10px] tracking-[0.08em] sm:tracking-[0.25em]">CLIENT PORTAL</p>
+            </div>
+          </div>
+          <div className="flex shrink-0 items-center gap-3">
+            <div className="hidden md:block">
+              <span className="cp-pill cp-mono px-4 py-1.5 text-[10px] tracking-[0.12em]">
+                <span className="cp-dot" />
+                LIVE PROJECT WORKSPACE
+              </span>
+            </div>
+            <button type="button" onClick={onExit} className="cp-btn cp-btn-ghost px-3.5 py-2 text-xs">
+              {preview ? <ArrowLeft className="h-3.5 w-3.5" /> : <LogOut className="h-3.5 w-3.5" />}
+              <span className="sr-only sm:not-sr-only">{preview ? 'Back to admin' : 'Sign Out'}</span>
+            </button>
+          </div>
+        </div>
+      </header>
+
+      <div className="relative z-10 mx-auto flex w-full max-w-7xl flex-1 flex-col gap-6 px-4 py-6 sm:px-6 lg:flex-row">
+        {/* Sidebar */}
+        <aside className="shrink-0 lg:w-60">
+          <div className="flex flex-col gap-4 lg:sticky lg:top-[5.5rem]">
+            <nav className="cp-card cp-scroll flex gap-1 overflow-x-auto p-2 lg:flex-col">
+              {NAV_ITEMS.map(({ id, label, icon: Icon }) => (
+                <button
+                  key={id}
+                  type="button"
+                  onClick={() => goTo(id)}
+                  aria-current={activeNav === id ? 'page' : undefined}
+                  className={`cp-nav flex shrink-0 items-center gap-3 px-3.5 py-3 text-left text-[13px] font-medium ${activeNav === id ? 'cp-nav-on' : ''}`}
+                >
+                  <Icon className="h-4 w-4 shrink-0" />
+                  {label}
+                </button>
+              ))}
+            </nav>
+
+            <div className="cp-card hidden p-4 lg:block">
+              <p className="cp-muted text-xs">Your project lead</p>
+              <p className="mt-1 text-sm font-semibold">{lead.projectLead}</p>
+              <p className="cp-muted text-xs">{lead.company}</p>
+              <div className="cp-line mt-3 space-y-2 border-t pt-3 text-xs">
+                <a href={lead.whatsappUrl} target="_blank" rel="noreferrer" className="flex items-center gap-2 hover:underline">
+                  <Phone className="cp-accent h-3.5 w-3.5" /> {lead.whatsapp}
+                </a>
+                <a href={`mailto:${lead.email}`} className="flex items-center gap-2 hover:underline">
+                  <Mail className="cp-accent h-3.5 w-3.5" /> {lead.email}
+                </a>
+                <p className="flex items-center gap-2">
+                  <Video className="cp-accent h-3.5 w-3.5" /> Google Meet / Teams Ready
+                </p>
+              </div>
+            </div>
+          </div>
+        </aside>
+
+        <span key={`bar-${activeNav}-${selectedActivityId}-${activityDetailTab}`} className="cp-pagebar" aria-hidden="true" />
+        <main key={`${activeNav}-${selectedActivityId}-${activityDetailTab}`} className="cp-page min-w-0 flex-1 space-y-6">
+          {/* ===================== HOME ===================== */}
+          {activeNav === 'home' && (
+            <>
+              <section className="cp-card relative overflow-hidden p-6 sm:p-9">
+                <CircuitTraces
+                  viewBox="0 0 260 200"
+                  className="pointer-events-none absolute right-0 top-0 hidden h-full xl:block"
+                  paths={['M260 40 H170 L120 90 H60', 'M260 74 H196 L150 120 V168 H100', 'M260 146 H206 L184 168']}
+                  nodes={[[60, 90, true], [100, 168], [184, 168]]}
+                />
+                <div className="relative max-w-2xl">
+                  <h1 className="text-3xl font-semibold leading-tight tracking-tight sm:text-4xl">
+                    Welcome,<br />
+                    <span className="cp-glow-text">{CLIENT_INFO.companyName}</span>
+                  </h1>
+                  <p className="mt-4 text-sm leading-relaxed text-slate-300">
+                    {project.welcome.split('**').map((part, i) =>
+                      i % 2 ? <strong key={i} className="text-white">{part}</strong> : part
+                    )}
+                  </p>
+                  <div className="mt-6 flex flex-wrap gap-3">
+                    <button type="button" onClick={() => goTo('activities')} className="cp-btn cp-btn-primary px-5 py-3 text-sm">
+                      Track deliveries <ArrowRight className="h-4 w-4" />
+                    </button>
+                    <button type="button" onClick={() => goTo('documents')} className="cp-btn cp-btn-ghost px-5 py-3 text-sm">
+                      Open invoices & documents
+                    </button>
+                  </div>
+                </div>
+              </section>
+
+              {/* Milestone track */}
+              <section className="cp-card p-5 sm:p-6">
+                <CardTitle title="Project milestones" text="Select a milestone to see its scope, payment status and documents">
+                  <span className="cp-mono cp-accent text-xs">{completedCount} of {ACTIVITIES.length} completed</span>
+                </CardTitle>
+{ACTIVITIES.length === 0 && <p className="cp-muted mt-4 text-sm">No milestones yet.</p>}
+                <ol className="mt-6 flex flex-col md:flex-row">
+                  {ACTIVITIES.map((act, i) => {
+                    const Icon = act.icon;
+                    const state = stateOf(act);
+                    const next = ACTIVITIES[i + 1];
+                    return (
+                      <li key={act.id} className="relative md:flex-1">
+                        {next && (
+                          <span
+                            aria-hidden="true"
+                            className="absolute left-[21px] top-11 h-[calc(100%-2.75rem)] w-0.5 md:left-[calc(50%+22px)] md:top-[21px] md:h-0.5 md:w-[calc(100%-44px)]"
+                            style={{ background: act.isDone ? '#3b82f6' : 'rgba(120,150,210,.22)' }}
+                          />
+                        )}
+                        <button
+                          type="button"
+                          onClick={() => openActivityDetail(act.id)}
+                          className="group flex w-full items-start gap-4 rounded-xl pb-6 text-left md:flex-col md:items-center md:gap-3 md:px-1 md:pb-0 md:text-center"
+                        >
+                          <span className={`cp-node ${state === 'done' ? 'cp-node-done' : ''} ${state === 'live' ? 'cp-node-live' : ''}`}>
+                            {state === 'done' ? <Check className="h-5 w-5" /> : <Icon className="h-5 w-5" />}
+                          </span>
+                          <span className="flex flex-col gap-1.5 md:items-center">
+                            <span className="text-[13px] font-semibold group-hover:underline">{act.shortName || act.title}</span>
+                            <span className={`cp-badge ${stateBadge[state]} self-start md:self-center`}>
+                              {state === 'live' ? `${act.progress}% ${act.tracksDelivery ? 'delivered' : 'done'}` : stateText(act)}
+                            </span>
+                          </span>
+                        </button>
+                      </li>
+                    );
+                  })}
+                </ol>
+              </section>
+
+              {/* Summary */}
+              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
+                {project.cards.map((card, i) => {
+                  const Icon = [CheckCircle2, Package, FileCheck2, Wrench][i % 4];
+                  return (
+                    <div key={i} className="cp-card p-5">
+                      <div className="flex items-center justify-between gap-2">
+                        <span className="cp-muted text-xs">{card.label}</span>
+                        <Icon className="cp-accent h-4 w-4 shrink-0" />
+                      </div>
+                      <p className="mt-3 text-2xl font-semibold tracking-tight">{fill(card.value)}</p>
+                      <p className="cp-muted mt-1 text-xs">{fill(card.note)}</p>
+                    </div>
+                  );
+                })}
+              </div>
+
+              <div className="grid grid-cols-1 gap-5 lg:grid-cols-2">
+                <section className="cp-card p-5 sm:p-6">
+                  <CardTitle icon={Activity} title="Workstream completion" text="Audits, procurement and site works" />
+{chartWorkstreams.length === 0 && <p className="cp-muted mt-4 text-sm">No workstreams yet.</p>}
+                  <div className="mt-5 space-y-4">
+                    {chartWorkstreams.map((item, i) => (
+                      <div key={i}>
+                        <div className="mb-2 flex justify-between gap-3 text-xs">
+                          <span className="font-medium">{item.label}</span>
+                          <span className="cp-mono cp-muted">{item.tag}</span>
+                        </div>
+                        <Progress value={item.value} />
+                      </div>
+                    ))}
+                  </div>
+                </section>
+
+                <section className="cp-card p-5 sm:p-6">
+                  <CardTitle icon={Truck} title="Next arrivals" text="Hardware still on the way" />
+                  <div className="mt-4 space-y-3">
+                    {arrivals.length === 0 && <p className="cp-muted text-sm">{totalItemsCount ? 'All items have been delivered.' : 'No equipment listed yet.'}</p>}
+                    {arrivals.slice(0, 3).map((group, i) => {
+                      const days = group.date ? daysAway(group.date) : null;
+                      return (
+                        <button
+                          type="button"
+                          key={group.eta}
+                          onClick={() => deliveryActivity && openActivityDetail(deliveryActivity.id)}
+                          className={`block w-full p-4 text-left ${i === 0 ? 'cp-tile-active' : 'cp-tile'}`}
+                        >
+                          <span className="flex flex-wrap items-center justify-between gap-2">
+                            <span className="text-sm font-semibold">{group.eta || 'Date to be confirmed'}</span>
+                            {days !== null && days >= 0 && (
+                              <span className="cp-badge cp-badge-blue">
+                                {days === 0 ? 'Today' : days === 1 ? 'Tomorrow' : `In ${days} days`}
+                              </span>
+                            )}
+                          </span>
+                          <span className="cp-muted mt-1.5 block text-xs leading-relaxed">
+                            {group.items[0].item}
+                            {group.items.length > 1 && ` and ${group.items.length - 1} more`}
+                          </span>
+                        </button>
+                      );
+                    })}
+                  </div>
+                </section>
+              </div>
+            </>
+          )}
+
+          {/* ===================== CLIENT INFORMATION ===================== */}
+          {activeNav === 'client-info' && (
+            <>
+              <PageHeader title="Client information" text="Company profile, site location, your persons in charge, and the Atras project team." />
+
+              <div className="grid grid-cols-1 gap-5 lg:grid-cols-2">
+                <section className="cp-card p-5 sm:p-6">
+                  <CardTitle icon={Building2} title="Organization & office" />
+                  <div className="mt-4 space-y-3">
+                    <div className="cp-tile p-4">
+                      <p className="text-base font-semibold">{CLIENT_INFO.companyName}</p>
+                      <p className="cp-muted mt-1 text-xs">{CLIENT_INFO.industry}</p>
+                    </div>
+                    <div className="cp-tile flex gap-3 p-4 text-xs leading-relaxed">
+                      <MapPin className="cp-accent mt-0.5 h-4 w-4 shrink-0" />
+                      <div>
+                        <p className="cp-muted">Deployment site</p>
+                        <p className="mt-1 text-sm font-semibold">{CLIENT_INFO.building}</p>
+                        <p className="text-slate-300">{CLIENT_INFO.streetAddress}</p>
+                        <p className="cp-muted">{CLIENT_INFO.city}</p>
+                      </div>
+                    </div>
+                  </div>
+                </section>
+
+                <section className="cp-card p-5 sm:p-6">
+                  <CardTitle icon={User} title={`${project.shortName} persons in charge`} />
+                  <div className="mt-4 space-y-3">
+                    {CLIENT_INFO.clientPics.map((pic, i) => (
+                      <div key={i} className="cp-tile p-4 text-xs">
+                        <p className="text-sm font-semibold">{pic.name}</p>
+                        <p className="cp-accent mt-0.5">{pic.role}</p>
+                        <p className="cp-muted mt-2 leading-relaxed">{pic.scope}</p>
+                      </div>
+                    ))}
+                  </div>
+                </section>
+              </div>
+
+              <section className="cp-card p-5 sm:p-6">
+                <CardTitle icon={ShieldCheck} title="Project management & system integrator team" />
+                <div className="mt-4 grid grid-cols-1 gap-3 text-xs md:grid-cols-3">
+                  <div className="cp-tile p-4">
+                    <p className="cp-muted">Appointed contractor</p>
+                    <p className="mt-1.5 text-sm font-semibold">{lead.company}</p>
+                    <p className="cp-muted mt-1">{lead.role}</p>
+                  </div>
+                  <div className="cp-tile p-4">
+                    <p className="cp-muted">Project lead & field team</p>
+                    <p className="mt-1.5 text-sm font-semibold">{lead.projectLead}</p>
+                    <p className="cp-muted mt-1">{lead.leadTitle}, {lead.teamSize}</p>
+                  </div>
+                  <div className="cp-tile p-4">
+                    <p className="cp-muted">Direct contact</p>
+                    <a href={lead.whatsappUrl} target="_blank" rel="noreferrer" className="mt-2 flex items-center gap-2 hover:underline">
+                      <Phone className="cp-accent h-3.5 w-3.5" /> {lead.whatsapp}
+                    </a>
+                    <a href={`mailto:${lead.email}`} className="mt-2 flex items-center gap-2 hover:underline">
+                      <Mail className="cp-accent h-3.5 w-3.5" /> {lead.email}
+                    </a>
+                  </div>
+                </div>
+              </section>
+            </>
+          )}
+
+          {/* ===================== ACTIVITY LIST ===================== */}
+          {activeNav === 'activities' && !selectedActivity && (
+            <>
+              <PageHeader title="Activity / Projects" text="Open an activity to see its scope, payment status, progress, documents and quotations." />
+{ACTIVITIES.length === 0 && <p className="cp-card cp-muted p-5 text-sm">No activities have been added yet.</p>}
+              <div className="space-y-4">
+                {ACTIVITIES.map((act) => {
+                  const Icon = act.icon;
+                  const state = stateOf(act);
+                  const attached = ALL_DOCUMENTS.filter((d) => d.activityId === act.id).length;
+                  return (
+                    <button
+                      type="button"
+                      key={act.id}
+                      onClick={() => openActivityDetail(act.id)}
+                      className="cp-card cp-card-link flex w-full flex-col gap-5 p-5 text-left xl:flex-row xl:items-center"
+                    >
+                      <span className={`cp-node ${state === 'done' ? 'cp-node-done' : ''} ${state === 'live' ? 'cp-node-live' : ''}`}>
+                        <Icon className="h-5 w-5" />
+                      </span>
+                      <span className="block min-w-0 flex-1">
+                        <span className="cp-muted block text-xs">{act.date}</span>
+                        <span className="mt-1 block text-base font-semibold">{act.title}</span>
+                        <span className="cp-muted mt-1 line-clamp-2 text-xs leading-relaxed">{act.intro}</span>
+                        <span className="mt-3 flex flex-wrap gap-2">
+                          <span className={`cp-badge ${stateBadge[state]}`}>{stateText(act)}</span>
+                          <span className="cp-badge">Payment: {act.paymentStatus}</span>
+                          <span className="cp-badge">{act.hasOfferTab ? 'Offer available' : `${attached} document(s)`}</span>
+                        </span>
+                      </span>
+                      <span className="block shrink-0 xl:w-64">
+                        <span className="mb-2 flex justify-between gap-3 text-xs">
+                          <span className="cp-muted">{act.statusLabel}</span>
+                          <span className="cp-mono font-semibold">{act.progress}%</span>
+                        </span>
+                        <Progress value={act.progress} />
+                        <span className="cp-accent mt-3 flex items-center justify-end gap-1 text-xs font-semibold">
+                          Open details <ChevronRight className="h-3.5 w-3.5" />
+                        </span>
+                      </span>
+                    </button>
+                  );
+                })}
+              </div>
+            </>
+          )}
+
+          {/* ===================== ACTIVITY DETAIL ===================== */}
+          {activeNav === 'activities' && selectedActivity && (
+            <>
+              <div className="flex flex-wrap items-center justify-between gap-3">
+                <button type="button" onClick={() => goTo('activities')} className="cp-btn cp-btn-ghost px-4 py-2.5 text-xs">
+                  <ArrowLeft className="h-3.5 w-3.5" /> Back to all activities
+                </button>
+                {selectedActivity.hasOfferTab && (
+                  <div className="cp-tile flex gap-1 p-1">
+                    {[['overview', 'Scope & status'], ['offer', 'Offer']].map(([id, label]) => (
+                      <button
+                        key={id}
+                        type="button"
+                        onClick={() => setActivityDetailTab(id)}
+                        aria-pressed={activityDetailTab === id}
+                        className={`cp-nav px-4 py-1.5 text-xs font-semibold ${activityDetailTab === id ? 'cp-nav-on' : ''}`}
+                      >
+                        {label}
+                      </button>
+                    ))}
+                  </div>
+                )}
+              </div>
+
+              <section className="cp-card p-5 sm:p-7">
+                <div className="flex flex-wrap gap-2">
+                  <span className="cp-badge">{selectedActivity.date}</span>
+                  <span className="cp-badge cp-badge-blue">Payment: {selectedActivity.paymentStatus}</span>
+                  <span className={`cp-badge ${stateBadge[stateOf(selectedActivity)]}`}>{selectedActivity.statusLabel}</span>
+                </div>
+                <h1 className="mt-4 text-2xl font-semibold tracking-tight">{selectedActivity.title}</h1>
+                <p className="mt-3 max-w-3xl text-sm leading-relaxed text-slate-300">{selectedActivity.intro}</p>
+                <div className="mt-6">
+                  <div className="mb-2 flex justify-between text-xs">
+                    <span className="cp-muted">{selectedActivity.category}</span>
+                    <span className="cp-mono font-semibold">{selectedActivity.progress}% complete</span>
+                  </div>
+                  <Progress value={selectedActivity.progress} />
+                </div>
+                <ul className="mt-6 grid grid-cols-1 gap-3 md:grid-cols-3">
+                  {selectedActivity.highlights.map((h, i) => (
+                    <li key={i} className="cp-tile flex items-start gap-2.5 p-3.5 text-xs leading-relaxed text-slate-300">
+                      <CheckCircle2 className="cp-accent mt-0.5 h-4 w-4 shrink-0" />
+                      {h}
+                    </li>
+                  ))}
+                </ul>
+              </section>
+
+              {selectedActivity.hasOfferTab && activityDetailTab === 'offer' ? (
+                <section className="cp-card space-y-4 p-5 sm:p-6">
+                  <CardTitle icon={FileText} title="Offer" text={`Quotation files for ${selectedActivity.title}`}>
+                    {activeOffers.some((q) => q.expired) && (
+                      <span className="cp-badge cp-badge-wait">
+                        <AlertCircle className="h-3.5 w-3.5" /> Quotation expired
+                      </span>
+                    )}
+                  </CardTitle>
+
+                  {activeOffers.some((q) => q.expired) && (
+                  <div className="cp-tile-active flex items-start gap-3 p-4 text-xs leading-relaxed">
+                    <AlertCircle className="cp-accent mt-0.5 h-4 w-4 shrink-0" />
+                    <div>
+                      <p className="font-semibold">To renew the price and validity, contact {lead.projectLead}.</p>
+                      <p className="mt-1 text-slate-300">
+                        Email <a href={`mailto:${lead.email}`} className="cp-accent underline">{lead.email}</a> or
+                        WhatsApp <a href={lead.whatsappUrl} target="_blank" rel="noreferrer" className="cp-accent underline">{lead.whatsapp}</a>.
+                      </p>
+                    </div>
+                  </div>
+                  )}
+                  {activeOffers.length === 0 && <p className="cp-muted text-xs">No quotation has been added yet.</p>}
+
+                  {activeOffers.map((q) => (
+                    <div key={q.id} className="cp-tile flex flex-col gap-4 p-5">
+                      <div>
+                        <div className="flex flex-wrap gap-2">
+                          <span className="cp-badge">Ref: {q.refCode}</span>
+                          {q.expired && <span className="cp-badge cp-badge-wait">Expired</span>}
+                        </div>
+                        <h3 className="mt-3 text-sm font-semibold">{q.title}</h3>
+                        <p className="cp-mono cp-muted mt-1 break-all text-[11px]">{q.fileName}</p>
+                        <p className="cp-accent mt-2 text-xs">{q.expiryNote}</p>
+                      </div>
+                      {fileActions(q, 'View quotation')}
+                    </div>
+                  ))}
+                </section>
+              ) : (
+                <>
+                  <section className="cp-card p-5 sm:p-6">
+                    <CardTitle icon={FileCheck2} title="Attached documents" />
+                    <div className="mt-4 space-y-3">
+                      {activityDocs.map((doc) => (
+                        <div key={doc.id} className="cp-tile flex flex-col justify-between gap-3 p-4 sm:flex-row sm:items-center">
+                          <div className="min-w-0">
+                            <p className="cp-muted text-xs">{doc.category}, {doc.date}</p>
+                            <p className="mt-1 text-sm font-semibold">{doc.title}</p>
+                          </div>
+                          {fileActions(doc)}
+                        </div>
+                      ))}
+                      {activityDocs.length === 0 && (
+                        <div className="cp-tile flex flex-col justify-between gap-3 p-4 sm:flex-row sm:items-center">
+                          <p className="cp-muted text-xs">
+                            {selectedActivity.hasOfferTab
+                              ? 'The quotation is in the Offer tab.'
+                              : 'Documents will be attached once the PO and down payment for this scope are issued.'}
+                          </p>
+                          {selectedActivity.hasOfferTab && (
+                            <button type="button" onClick={() => setActivityDetailTab('offer')} className="cp-btn cp-btn-primary shrink-0 px-4 py-2 text-xs">
+                              Open Offer tab <ChevronRight className="h-3.5 w-3.5" />
+                            </button>
+                          )}
+                        </div>
+                      )}
+                    </div>
+                  </section>
+
+                  {selectedActivity.tracksDelivery && (
+                    <>
+                      <section className="cp-card p-5 sm:p-6">
+                        <CardTitle title="Deployment flow" text="From distributor order to final 50% settlement">
+                          <div className="flex gap-2">
+                            <button type="button" onClick={() => scrollPhases('left')} className="cp-btn cp-btn-ghost p-2" aria-label="Previous phase">
+                              <ChevronLeft className="h-4 w-4" />
+                            </button>
+                            <button type="button" onClick={() => scrollPhases('right')} className="cp-btn cp-btn-ghost p-2" aria-label="Next phase">
+                              <ChevronRight className="h-4 w-4" />
+                            </button>
+                          </div>
+                        </CardTitle>
+                        <div ref={phaseRailRef} className="cp-scroll mt-6 flex snap-x overflow-x-auto pb-4">
+                          {PROCUREMENT_WORKFLOW_PHASES.map((ph, i) => (
+                            <div key={i} className="flex w-[280px] shrink-0 snap-start flex-col sm:w-[320px]">
+                              <div className="flex items-center">
+                                <span className={`cp-node cp-mono text-sm ${ph.status === 'completed' ? 'cp-node-done' : ''} ${ph.status === 'active' ? 'cp-node-live' : ''}`} style={{ margin: '14px 0 14px 14px' }}>
+                                  {ph.status === 'completed' ? <Check className="h-5 w-5" /> : i + 1}
+                                </span>
+                                <span
+                                  aria-hidden="true"
+                                  className="h-0.5 flex-1"
+                                  style={{
+                                    background: ph.status === 'completed' ? '#3b82f6' : 'rgba(120,150,210,.22)',
+                                    visibility: i === PROCUREMENT_WORKFLOW_PHASES.length - 1 ? 'hidden' : 'visible',
+                                  }}
+                                />
+                              </div>
+                              <div className={`mr-4 flex-1 p-4 ${ph.status === 'active' ? 'cp-tile-active' : 'cp-tile'}`}>
+                                <span className={`cp-badge capitalize ${ph.status === 'completed' ? 'cp-badge-done' : ''} ${ph.status === 'active' ? 'cp-badge-blue' : ''}`}>
+                                  {ph.status}
+                                </span>
+                                <h3 className="mt-3 text-xs font-semibold leading-snug">{ph.title}</h3>
+                                <p className="cp-muted mt-2 text-xs leading-relaxed">{ph.description}</p>
+                              </div>
+                            </div>
+                          ))}
+                        </div>
+                      </section>
+
+                      <section className="cp-card p-5 sm:p-6">
+                        <CardTitle icon={Wrench} title="Site readiness, staging and testing scope" />
+                        <div className="mt-4 grid grid-cols-1 gap-3 md:grid-cols-2">
+                          {STAGING_AND_TESTING_SCOPE.map((sc) => (
+                            <div key={sc.title} className="cp-tile p-4">
+                              <div className="flex items-start gap-3">
+                                <span className="cp-mono cp-accent text-sm font-semibold">{sc.step}</span>
+                                <h3 className="text-xs font-semibold leading-relaxed">{sc.title}</h3>
+                              </div>
+                              <p className="cp-muted mt-2 text-xs leading-relaxed">{sc.detail}</p>
+                            </div>
+                          ))}
+                        </div>
+                      </section>
+
+                      <section className="cp-card space-y-5 p-5 sm:p-6">
+                        <CardTitle
+                          icon={Package}
+                          title="Equipment delivery schedule"
+                          text={`${deliveredCount} of ${totalItemsCount} items delivered (${procurementProgress}%), PO ${project.poRef}`}
+                        >
+                          <div className="flex flex-wrap items-center gap-2">
+                            <div className="relative">
+                              <Search className="cp-muted absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2" />
+                              <input
+                                type="text"
+                                value={itemSearch}
+                                onChange={(e) => setItemSearch(e.target.value)}
+                                placeholder="Search equipment or ETA"
+                                aria-label="Search equipment or ETA"
+                                className="cp-input py-2 pl-9 pr-3 text-xs"
+                              />
+                            </div>
+                            <div className="cp-tile flex gap-1 p-1">
+                              {[['ALL', 'All'], ['TIER 1', 'Tier 1'], ['TIER 2', 'Tier 2']].map(([id, label]) => (
+                                <button
+                                  key={id}
+                                  type="button"
+                                  onClick={() => setTierFilter(id)}
+                                  aria-pressed={tierFilter === id}
+                                  className={`cp-nav px-3 py-1 text-xs font-medium ${tierFilter === id ? 'cp-nav-on' : ''}`}
+                                >
+                                  {label}
+                                </button>
+                              ))}
+                            </div>
+                          </div>
+                        </CardTitle>
+                        {tierFilter !== 'TIER 2' && renderTier(project.tier1Title, TIER_1_RAPID_ITEMS, tier1Delivered)}
+                        {tierFilter !== 'TIER 1' && renderTier(project.tier2Title, TIER_2_LONG_ITEMS, tier2Delivered)}
+                      </section>
+                    </>
+                  )}
+                </>
+              )}
+            </>
+          )}
+
+          {/* ===================== DOCUMENTS ===================== */}
+          {activeNav === 'documents' && (
+            <>
+              <PageHeader title="Invoices & documents" text="Purchase orders, 50% down payment invoices and technical assessment reports." />
+{ALL_DOCUMENTS.length === 0 && <p className="cp-card cp-muted p-5 text-sm">No documents have been added yet.</p>}
+              <div className="grid grid-cols-1 gap-4 xl:grid-cols-2">
+                {ALL_DOCUMENTS.map((doc) => (
+                  <article key={doc.id} className="cp-card flex flex-col justify-between gap-5 p-5">
+                    <div>
+                      <div className="flex items-center justify-between gap-2">
+                        <span className="cp-badge cp-badge-blue">{doc.category}</span>
+                        <span className="cp-badge cp-badge-done">{doc.status}</span>
+                      </div>
+                      <h2 className="mt-4 text-sm font-semibold leading-relaxed">{doc.title}</h2>
+                      <p className="cp-muted mt-1.5 text-xs">{doc.date}</p>
+                      <p className="cp-mono cp-muted mt-1 break-all text-[11px]">{doc.fileName}</p>
+                    </div>
+                    <div className="cp-line flex justify-end border-t pt-4">{fileActions(doc)}</div>
+                  </article>
+                ))}
+              </div>
+            </>
+          )}
+
+          {/* ===================== ABOUT US ===================== */}
+          {activeNav === 'about-us' && (
+            <>
+              <section className="cp-card relative overflow-hidden p-6 sm:p-9">
+                <CircuitTraces
+                  viewBox="0 0 260 200"
+                  className="pointer-events-none absolute right-0 top-0 hidden h-full xl:block"
+                  paths={['M260 50 H180 L130 100 H70', 'M260 90 H206 L170 126 V160 H120']}
+                  nodes={[[70, 100, true], [120, 160]]}
+                />
+                <div className="relative max-w-2xl">
+                  <Logo className="h-11" />
+                  <h1 className="mt-4 text-2xl font-semibold tracking-tight">PT Atras Teknologi Inovatif</h1>
+                  <p className="mt-3 text-sm leading-relaxed text-slate-300">{ABOUT_US_DATA.intro}</p>
+                </div>
+              </section>
+
+              <div className="grid grid-cols-1 gap-5 lg:grid-cols-2">
+                <section className="cp-card p-5 sm:p-6">
+                  <CardTitle title="Company history" />
+                  <p className="mt-4 text-sm leading-relaxed text-slate-300">{ABOUT_US_DATA.history}</p>
+                  <ul className="mt-4 space-y-2">
+                    {ABOUT_US_DATA.competencies.filter(Boolean).map((item, i) => (
+                      <li key={i} className="cp-tile flex items-center gap-2.5 px-4 py-3 text-xs font-medium">
+                        <CheckCircle2 className="cp-accent h-4 w-4 shrink-0" /> {item}
+                      </li>
+                    ))}
+                  </ul>
+                </section>
+                <section className="cp-card p-5 sm:p-6">
+                  <CardTitle title="Business overview" />
+                  <p className="mt-4 text-sm leading-relaxed text-slate-300">{ABOUT_US_DATA.businessOverview}</p>
+                </section>
+              </div>
+
+              <section className="cp-card p-5 sm:p-6">
+                <CardTitle icon={MapPin} title="Office & warehouse" />
+                <div className="mt-4 grid grid-cols-1 gap-3 md:grid-cols-2">
+                  {[[ABOUT_US_DATA.officeAddress, Building2], [ABOUT_US_DATA.warehouseAddress, Warehouse]].map(([place, Icon]) => (
+                    <div key={place.label} className="cp-tile flex gap-3 p-4">
+                      <Icon className="cp-accent h-5 w-5 shrink-0" />
+                      <div className="text-xs leading-relaxed">
+                        <p className="cp-muted">{place.label}</p>
+                        <p className="mt-1 text-sm font-semibold">{place.building}</p>
+                        {place.lines.map((line, i) => (
+                          <p key={i} className="text-slate-300">{line}</p>
+                        ))}
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </section>
+
+              <section className="cp-card p-5 sm:p-6">
+                <CardTitle icon={Award} title="Why choose Atras?" />
+                <div className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2">
+                  {ABOUT_US_DATA.whyChoose.map(({ title, desc }, i) => {
+                    const Icon = [Award, Layers, ShieldCheck, Shield][i % 4];
+                    return (
+                    <div key={i} className="cp-tile p-4">
+                      <div className="flex items-center gap-3">
+                        <Icon className="cp-accent h-5 w-5 shrink-0" />
+                        <h3 className="text-sm font-semibold">{title}</h3>
+                      </div>
+                      <p className="cp-muted mt-2 text-xs leading-relaxed">{desc}</p>
+                    </div>
+                    );
+                  })}
+                </div>
+              </section>
+            </>
+          )}
+        </main>
+      </div>
+
+      {toastMsg && (
+        <div role="status" className="cp-card fixed bottom-5 right-5 z-50 flex max-w-[90vw] items-center gap-2 px-4 py-3 text-xs font-medium">
+          <FileText className="cp-accent h-4 w-4 shrink-0" />
+          <span className="break-all">{toastMsg}</span>
+        </div>
+      )}
+    </div>
+  );
+}
+
+// ============================================================================
+// 9. APP: intro, login, and who sees what
+// ============================================================================
+export default function App() {
+  const [store, setStore] = useState(loadStore);
+  const [session, setSession] = useState(null); // null | { role: 'admin' } | { role: 'client', projectId }
+  const [adminView, setAdminView] = useState('projects'); // 'projects' | 'editor' | 'preview'
+  const [draft, setDraft] = useState(null); // the project being edited
+  const [dirty, setDirty] = useState(false);
+  const [section, setSection] = useState('client');
+  const [notice, setNotice] = useState('');
+  const [usernameInput, setUsernameInput] = useState('');
+  const [passwordInput, setPasswordInput] = useState('');
+  const [showPassword, setShowPassword] = useState(false);
+  const [showIntro, setShowIntro] = useState(true);
+  const [transition, setTransition] = useState(null); // 'sweep' | 'portal' | null
+  const transitionTimers = useRef([]);
+  const [loginError, setLoginError] = useState('');
+
+  useEffect(() => {
+    window.scrollTo(0, 0);
+  }, [session, showIntro, adminView, section]);
+
+  useEffect(() => {
+    prepareLogo();
+    return () => transitionTimers.current.forEach(clearTimeout);
+  }, []);
+
+  // Warn before closing the tab with unsaved edits
+  useEffect(() => {
+    if (!dirty) return undefined;
+    const warn = (e) => {
+      e.preventDefault();
+      e.returnValue = '';
+    };
+    window.addEventListener('beforeunload', warn);
+    return () => window.removeEventListener('beforeunload', warn);
+  }, [dirty]);
 
   // Covers the screen, swaps the page underneath, then reveals it
   const changeScreen = (type, swap) => {
@@ -1030,45 +2315,64 @@ export default function App() {
     setTimeout(() => dot.remove(), 600);
   };
 
-  const goTo = (id) => {
-    setActiveNav(id);
-    setSelectedActivityId(null);
-    setActivityDetailTab('overview');
+  const commit = (next) => {
+    setStore(next);
+    const stored = saveStore(next);
+    setNotice(stored ? 'Saved. The client portal now shows these changes on this computer.' : 'This browser blocked storage, so changes will be lost on refresh.');
   };
 
   const handleLogin = (e) => {
     e.preventDefault();
-    if (
-      usernameInput.trim() === CLIENT_CREDENTIALS.username &&
-      passwordInput === CLIENT_CREDENTIALS.password
-    ) {
-      setLoginError('');
-      changeScreen('portal', () => setIsAuthenticated(true));
-    } else {
+    const name = usernameInput.trim();
+    const isAdmin = name === ADMIN_CREDENTIALS.username && passwordInput === ADMIN_CREDENTIALS.password;
+    const project = store.projects.find((p) => p.login.username === name && p.login.password === passwordInput);
+    if (!isAdmin && !project) {
       setLoginError('Client ID or password is incorrect. Please check and try again.');
+      return;
     }
-  };
-
-  const handleLogout = () => {
-    changeScreen('sweep', () => {
-      setIsAuthenticated(false);
-      setUsernameInput('');
-      setPasswordInput('');
-      setShowPassword(false);
-      goTo('home');
+    setLoginError('');
+    changeScreen('portal', () => {
+      setAdminView('projects');
+      setSession(isAdmin ? { role: 'admin' } : { role: 'client', projectId: project.id });
     });
   };
 
-  const scrollPhases = (dir) => {
-    phaseRailRef.current?.scrollBy({ left: dir === 'left' ? -320 : 320, behavior: 'smooth' });
+  const openProject = (project) => {
+    setDraft(JSON.parse(JSON.stringify({ project, about: store.about })));
+    setDirty(false);
+    setSection('client');
+    setNotice('');
+    setAdminView('editor');
   };
 
-  const filterItems = (list) => {
-    const q = itemSearch.toLowerCase();
-    return list.filter((row) => `${row.item} ${row.spec} ${row.eta}`.toLowerCase().includes(q));
+  const saveDraft = () => {
+    const { login, id } = draft.project;
+    const username = login.username.trim();
+    const clash = [ADMIN_CREDENTIALS.username, ...store.projects.filter((p) => p.id !== id).map((p) => p.login.username)]
+      .some((other) => other.toLowerCase() === username.toLowerCase());
+    if (!username || !login.password || clash) {
+      setNotice('Not saved. Every client needs a password and a client ID that nobody else uses.');
+      return;
+    }
+    const project = { ...draft.project, login: { ...login, username } };
+    setDraft({ ...draft, project });
+    setDirty(false);
+    commit({ about: draft.about, projects: store.projects.map((p) => (p.id === id ? project : p)) });
   };
 
-  const lead = CLIENT_INFO.contractorInfo;
+  const confirmLeave = () => !dirty || window.confirm('You have unsaved changes. Leave without saving?');
+
+  const handleLogout = () => {
+    if (!confirmLeave()) return;
+    changeScreen('sweep', () => {
+      setSession(null);
+      setDraft(null);
+      setDirty(false);
+      setUsernameInput('');
+      setPasswordInput('');
+      setShowPassword(false);
+    });
+  };
 
   // Shared wrapper: styles, press effect and the screen transition
   const frame = (screen) => (
@@ -1079,17 +2383,12 @@ export default function App() {
     </div>
   );
 
-  // ==========================================================================
-  // OPENING ANIMATION
-  // ==========================================================================
-  if (showIntro && !isAuthenticated) {
+  if (showIntro && !session) {
     return frame(<Intro key="intro" onStart={() => changeScreen('sweep', () => setShowIntro(false))} />);
   }
 
-  // ==========================================================================
-  // LOGIN PAGE
-  // ==========================================================================
-  if (!isAuthenticated) {
+  if (!session) {
+    const supportEmail = store.projects[0]?.client.contractorInfo.email || CLIENT_INFO.contractorInfo.email;
     return frame(
       <div key="login" className="cp-root relative min-h-screen w-full">
         <Backdrop />
@@ -1162,8 +2461,8 @@ export default function App() {
 
               <p className="cp-muted mt-12 text-sm">
                 Need help? Contact{' '}
-                <a href={`mailto:${lead.email}`} className="cp-accent font-semibold hover:underline">
-                  {lead.email}
+                <a href={`mailto:${supportEmail}`} className="cp-accent font-semibold hover:underline">
+                  {supportEmail}
                 </a>
               </p>
             </div>
@@ -1188,755 +2487,58 @@ export default function App() {
     );
   }
 
-  // ==========================================================================
-  // PORTAL
-  // ==========================================================================
-  const chartWorkstreams = [
-    { label: 'Jul 29 Benchmark', value: 100, tag: '100% Done' },
-    { label: 'Sep 30 Fluke Audit', value: 100, tag: '100% Done' },
-    { label: 'Tier 1 Rapid Rack/UPS', value: tier1Pct, tag: `${tier1Delivered}/${TIER_1_RAPID_ITEMS.length}` },
-    { label: 'Tier 2 Indent Devices', value: tier2Pct, tag: `${tier2Delivered}/${TIER_2_LONG_ITEMS.length}` },
-    { label: 'Electrical & Tray', value: 0, tag: 'Awaiting PO' },
-    { label: 'FCU Server AC', value: 0, tag: 'Awaiting PO' },
-  ];
+  if (session.role === 'client') {
+    const project = store.projects.find((p) => p.id === session.projectId);
+    return frame(<ClientPortal key={project.id} project={project} about={store.about} onExit={handleLogout} />);
+  }
 
-  // Short names for the milestone track on the home page
-  const MILESTONE_NAMES = {
-    'act-benchmark': 'Network benchmark',
-    'act-fluke': 'Fluke certification',
-    'act-procurement': 'Devices & UPS',
-    'act-electrical': 'Electrical & tray',
-    'act-fcu': 'FCU server AC',
-  };
-  const stateOf = (act) => (act.isDone ? 'done' : act.progress > 0 ? 'live' : 'wait');
-  const stateBadge = { done: 'cp-badge-done', live: 'cp-badge-blue', wait: 'cp-badge-wait' };
-  const stateText = { done: 'Completed', live: 'In progress', wait: 'Waiting on PO' };
-
-  const assessments = ACTIVITIES.filter((a) => ['act-benchmark', 'act-fluke'].includes(a.id));
-  const completedCount = ACTIVITIES.filter((a) => a.isDone).length;
-
-  // Undelivered items grouped by arrival window, soonest first
-  const arrivals = Object.values(
-    allProcurementItems
-      .filter((i) => !i.delivered)
-      .reduce((groups, row) => {
-        const date = etaStart(row.eta);
-        const key = date ? date.getTime() : row.eta;
-        groups[key] = groups[key] || { date, eta: row.eta, items: [] };
-        groups[key].items.push(row);
-        return groups;
-      }, {})
-  ).sort((a, b) => (a.date ? a.date.getTime() : Infinity) - (b.date ? b.date.getTime() : Infinity));
-
-  const activeOffers = selectedActivity ? OFFER_QUOTATIONS[selectedActivity.id] || [] : [];
-  const activityDocs = selectedActivity
-    ? ALL_DOCUMENTS.filter((d) => d.activityId === selectedActivity.id)
-    : [];
-
-  const fileActions = (file, viewLabel = 'View') => (
-    <div className="flex shrink-0 flex-wrap items-center gap-2">
-      <a
-        href={file.fileUrl}
-        target="_blank"
-        rel="noreferrer"
-        onClick={() => triggerToast(`Opening ${file.fileName}...`)}
-        className="cp-btn cp-btn-ghost px-3.5 py-2 text-xs"
-      >
-        <ExternalLink className="h-3.5 w-3.5" /> {viewLabel}
-      </a>
-      <a
-        href={file.fileUrl}
-        download={file.fileName}
-        onClick={() => triggerToast(`Downloading ${file.fileName}...`)}
-        className="cp-btn cp-btn-primary px-3.5 py-2 text-xs"
-      >
-        <Download className="h-3.5 w-3.5" /> Download PDF
-      </a>
-    </div>
-  );
-
-  const renderTier = (title, rows, delivered) => {
-    const visible = filterItems(rows);
-    return (
-      <div className="space-y-3">
-        <div className="flex flex-wrap items-baseline justify-between gap-2">
-          <h3 className="text-sm font-semibold">{title}</h3>
-          <span className="cp-mono cp-accent text-xs">{delivered}/{rows.length} delivered</span>
-        </div>
-        <div className="cp-tile cp-scroll overflow-x-auto">
-          <table className="w-full min-w-[720px] border-collapse text-left text-xs">
-            <thead>
-              <tr className="cp-line cp-muted border-b">
-                <th className="px-4 py-3 font-medium">Item / equipment</th>
-                <th className="px-4 py-3 font-medium">Part number / specification</th>
-                <th className="px-4 py-3 font-medium">Qty</th>
-                <th className="px-4 py-3 font-medium">Expected delivery</th>
-              </tr>
-            </thead>
-            <tbody>
-              {visible.map((row) => (
-                <tr key={row.id} className="cp-line border-b last:border-0 hover:bg-white/[0.03]">
-                  <td className="px-4 py-3 font-medium">{row.item}</td>
-                  <td className="cp-muted px-4 py-3">{row.spec}</td>
-                  <td className="cp-mono whitespace-nowrap px-4 py-3">{row.qty}</td>
-                  <td className="px-4 py-3">
-                    <span className={`cp-badge ${row.delivered ? 'cp-badge-done' : 'cp-badge-blue'}`}>
-                      {row.delivered && <Check className="h-3 w-3" />}
-                      {row.eta}
-                    </span>
-                  </td>
-                </tr>
-              ))}
-              {visible.length === 0 && (
-                <tr>
-                  <td colSpan={4} className="cp-muted px-4 py-6 text-center">
-                    No equipment matches “{itemSearch}”. Try another name, part number or month.
-                  </td>
-                </tr>
-              )}
-            </tbody>
-          </table>
-        </div>
-      </div>
+  if (adminView === 'preview') {
+    return frame(
+      <ClientPortal key="preview" preview project={draft.project} about={draft.about} onExit={() => changeScreen('sweep', () => setAdminView('editor'))} />
     );
-  };
+  }
+
+  if (adminView === 'editor') {
+    return frame(
+      <AdminEditor
+        draft={draft}
+        dirty={dirty}
+        section={section}
+        notice={notice}
+        onSection={(id) => {
+          setSection(id);
+          setNotice('');
+        }}
+        onChange={(next) => {
+          setDraft(next);
+          setDirty(true);
+          setNotice('');
+        }}
+        onSave={saveDraft}
+        onDiscard={() => window.confirm('Discard your unsaved changes?') && openProject(store.projects.find((p) => p.id === draft.project.id))}
+        onBack={() => {
+          if (!confirmLeave()) return;
+          setDirty(false);
+          setAdminView('projects');
+        }}
+        onPreview={() => changeScreen('sweep', () => setAdminView('preview'))}
+        onLogout={handleLogout}
+      />
+    );
+  }
 
   return frame(
-    <div key="portal" className="cp-root relative flex min-h-screen flex-col">
-      <Backdrop calm />
-
-      {/* Header */}
-      <header className="cp-line sticky top-0 z-30 border-b backdrop-blur-xl" style={{ background: 'rgba(3,8,19,.78)' }}>
-        <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-3 px-4 sm:px-6">
-          <div className="flex min-w-0 items-center gap-4">
-            <Logo className="h-7 !self-center" />
-            <div className="cp-line min-w-0 border-l pl-4">
-              <p className="truncate text-xs font-semibold">{CLIENT_INFO.companyName}</p>
-              <p className="cp-mono cp-accent whitespace-nowrap text-[10px] tracking-[0.08em] sm:tracking-[0.25em]">CLIENT PORTAL</p>
-            </div>
-          </div>
-          <div className="flex shrink-0 items-center gap-3">
-            <div className="hidden md:block">
-              <span className="cp-pill cp-mono px-4 py-1.5 text-[10px] tracking-[0.12em]">
-                <span className="cp-dot" />
-                LIVE PROJECT WORKSPACE
-              </span>
-            </div>
-            <button type="button" onClick={handleLogout} className="cp-btn cp-btn-ghost px-3.5 py-2 text-xs">
-              <LogOut className="h-3.5 w-3.5" /> <span className="sr-only sm:not-sr-only">Sign Out</span>
-            </button>
-          </div>
-        </div>
-      </header>
-
-      <div className="relative z-10 mx-auto flex w-full max-w-7xl flex-1 flex-col gap-6 px-4 py-6 sm:px-6 lg:flex-row">
-        {/* Sidebar */}
-        <aside className="shrink-0 lg:w-60">
-          <div className="flex flex-col gap-4 lg:sticky lg:top-[5.5rem]">
-            <nav className="cp-card cp-scroll flex gap-1 overflow-x-auto p-2 lg:flex-col">
-              {NAV_ITEMS.map(({ id, label, icon: Icon }) => (
-                <button
-                  key={id}
-                  type="button"
-                  onClick={() => goTo(id)}
-                  aria-current={activeNav === id ? 'page' : undefined}
-                  className={`cp-nav flex shrink-0 items-center gap-3 px-3.5 py-3 text-left text-[13px] font-medium ${activeNav === id ? 'cp-nav-on' : ''}`}
-                >
-                  <Icon className="h-4 w-4 shrink-0" />
-                  {label}
-                </button>
-              ))}
-            </nav>
-
-            <div className="cp-card hidden p-4 lg:block">
-              <p className="cp-muted text-xs">Your project lead</p>
-              <p className="mt-1 text-sm font-semibold">{lead.projectLead}</p>
-              <p className="cp-muted text-xs">{lead.company}</p>
-              <div className="cp-line mt-3 space-y-2 border-t pt-3 text-xs">
-                <a href={lead.whatsappUrl} target="_blank" rel="noreferrer" className="flex items-center gap-2 hover:underline">
-                  <Phone className="cp-accent h-3.5 w-3.5" /> {lead.whatsapp}
-                </a>
-                <a href={`mailto:${lead.email}`} className="flex items-center gap-2 hover:underline">
-                  <Mail className="cp-accent h-3.5 w-3.5" /> {lead.email}
-                </a>
-                <p className="flex items-center gap-2">
-                  <Video className="cp-accent h-3.5 w-3.5" /> Google Meet / Teams Ready
-                </p>
-              </div>
-            </div>
-          </div>
-        </aside>
-
-        <span key={`bar-${activeNav}-${selectedActivityId}-${activityDetailTab}`} className="cp-pagebar" aria-hidden="true" />
-        <main key={`${activeNav}-${selectedActivityId}-${activityDetailTab}`} className="cp-page min-w-0 flex-1 space-y-6">
-          {/* ===================== HOME ===================== */}
-          {activeNav === 'home' && (
-            <>
-              <section className="cp-card relative overflow-hidden p-6 sm:p-9">
-                <CircuitTraces
-                  viewBox="0 0 260 200"
-                  className="pointer-events-none absolute right-0 top-0 hidden h-full xl:block"
-                  paths={['M260 40 H170 L120 90 H60', 'M260 74 H196 L150 120 V168 H100', 'M260 146 H206 L184 168']}
-                  nodes={[[60, 90, true], [100, 168], [184, 168]]}
-                />
-                <div className="relative max-w-2xl">
-                  <h1 className="text-3xl font-semibold leading-tight tracking-tight sm:text-4xl">
-                    Welcome,<br />
-                    <span className="cp-glow-text">{CLIENT_INFO.companyName}</span>
-                  </h1>
-                  <p className="mt-4 text-sm leading-relaxed text-slate-300">
-                    Thank you for entrusting <strong className="text-white">PT Atras Teknologi Inovatif</strong> with
-                    your office network, server room, electrical, and cooling infrastructure refresh at{' '}
-                    <strong className="text-white">{CLIENT_INFO.building}</strong>. This is your personal space to
-                    track your project live, from completed network assessments and Fluke certifications to hardware
-                    delivery ETAs, upcoming site readiness works, and verified project documents.
-                  </p>
-                  <div className="mt-6 flex flex-wrap gap-3">
-                    <button type="button" onClick={() => goTo('activities')} className="cp-btn cp-btn-primary px-5 py-3 text-sm">
-                      Track deliveries <ArrowRight className="h-4 w-4" />
-                    </button>
-                    <button type="button" onClick={() => goTo('documents')} className="cp-btn cp-btn-ghost px-5 py-3 text-sm">
-                      Open invoices & documents
-                    </button>
-                  </div>
-                </div>
-              </section>
-
-              {/* Milestone track */}
-              <section className="cp-card p-5 sm:p-6">
-                <CardTitle title="Project milestones" text="Select a milestone to see its scope, payment status and documents">
-                  <span className="cp-mono cp-accent text-xs">{completedCount} of {ACTIVITIES.length} completed</span>
-                </CardTitle>
-                <ol className="mt-6 flex flex-col md:flex-row">
-                  {ACTIVITIES.map((act, i) => {
-                    const Icon = act.icon;
-                    const state = stateOf(act);
-                    const next = ACTIVITIES[i + 1];
-                    return (
-                      <li key={act.id} className="relative md:flex-1">
-                        {next && (
-                          <span
-                            aria-hidden="true"
-                            className="absolute left-[21px] top-11 h-[calc(100%-2.75rem)] w-0.5 md:left-[calc(50%+22px)] md:top-[21px] md:h-0.5 md:w-[calc(100%-44px)]"
-                            style={{ background: act.isDone ? '#3b82f6' : 'rgba(120,150,210,.22)' }}
-                          />
-                        )}
-                        <button
-                          type="button"
-                          onClick={() => openActivityDetail(act.id)}
-                          className="group flex w-full items-start gap-4 rounded-xl pb-6 text-left md:flex-col md:items-center md:gap-3 md:px-1 md:pb-0 md:text-center"
-                        >
-                          <span className={`cp-node ${state === 'done' ? 'cp-node-done' : ''} ${state === 'live' ? 'cp-node-live' : ''}`}>
-                            {state === 'done' ? <Check className="h-5 w-5" /> : <Icon className="h-5 w-5" />}
-                          </span>
-                          <span className="flex flex-col gap-1.5 md:items-center">
-                            <span className="text-[13px] font-semibold group-hover:underline">{MILESTONE_NAMES[act.id]}</span>
-                            <span className={`cp-badge ${stateBadge[state]} self-start md:self-center`}>
-                              {state === 'live' ? `${act.progress}% delivered` : stateText[state]}
-                            </span>
-                          </span>
-                        </button>
-                      </li>
-                    );
-                  })}
-                </ol>
-              </section>
-
-              {/* Summary */}
-              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
-                {[
-                  { label: 'Assessments', icon: CheckCircle2, value: `${assessments.filter((a) => a.isDone).length} / ${assessments.length}`, note: 'Paid 100%, completed' },
-                  { label: 'Items delivered', icon: Package, value: `${deliveredCount} / ${totalItemsCount}`, note: `${procurementProgress}% of invoiced list` },
-                  { label: 'Hardware & UPS payment', icon: FileCheck2, value: '50% paid', note: 'Down payment, PO Q-0146 & Q-0138' },
-                  { label: 'Electrical, tray & FCU', icon: Wrench, value: 'Pending PO', note: 'Quotations in the Offer tab' },
-                ].map(({ label, icon: Icon, value, note }) => (
-                  <div key={label} className="cp-card p-5">
-                    <div className="flex items-center justify-between gap-2">
-                      <span className="cp-muted text-xs">{label}</span>
-                      <Icon className="cp-accent h-4 w-4 shrink-0" />
-                    </div>
-                    <p className="mt-3 text-2xl font-semibold tracking-tight">{value}</p>
-                    <p className="cp-muted mt-1 text-xs">{note}</p>
-                  </div>
-                ))}
-              </div>
-
-              <div className="grid grid-cols-1 gap-5 lg:grid-cols-2">
-                <section className="cp-card p-5 sm:p-6">
-                  <CardTitle icon={Activity} title="Workstream completion" text="Audits, procurement and site works" />
-                  <div className="mt-5 space-y-4">
-                    {chartWorkstreams.map((item) => (
-                      <div key={item.label}>
-                        <div className="mb-2 flex justify-between gap-3 text-xs">
-                          <span className="font-medium">{item.label}</span>
-                          <span className="cp-mono cp-muted">{item.tag}</span>
-                        </div>
-                        <Progress value={item.value} />
-                      </div>
-                    ))}
-                  </div>
-                </section>
-
-                <section className="cp-card p-5 sm:p-6">
-                  <CardTitle icon={Truck} title="Next arrivals" text="Hardware still on the way" />
-                  <div className="mt-4 space-y-3">
-                    {arrivals.length === 0 && <p className="cp-muted text-sm">All items have been delivered.</p>}
-                    {arrivals.slice(0, 3).map((group, i) => {
-                      const days = group.date ? daysAway(group.date) : null;
-                      return (
-                        <button
-                          type="button"
-                          key={group.eta}
-                          onClick={() => openActivityDetail('act-procurement')}
-                          className={`block w-full p-4 text-left ${i === 0 ? 'cp-tile-active' : 'cp-tile'}`}
-                        >
-                          <span className="flex flex-wrap items-center justify-between gap-2">
-                            <span className="text-sm font-semibold">{group.eta}</span>
-                            {days !== null && days >= 0 && (
-                              <span className="cp-badge cp-badge-blue">
-                                {days === 0 ? 'Today' : days === 1 ? 'Tomorrow' : `In ${days} days`}
-                              </span>
-                            )}
-                          </span>
-                          <span className="cp-muted mt-1.5 block text-xs leading-relaxed">
-                            {group.items[0].item}
-                            {group.items.length > 1 && ` and ${group.items.length - 1} more`}
-                          </span>
-                        </button>
-                      );
-                    })}
-                  </div>
-                </section>
-              </div>
-            </>
-          )}
-
-          {/* ===================== CLIENT INFORMATION ===================== */}
-          {activeNav === 'client-info' && (
-            <>
-              <PageHeader title="Client information" text="Company profile, site location, your persons in charge, and the Atras project team." />
-
-              <div className="grid grid-cols-1 gap-5 lg:grid-cols-2">
-                <section className="cp-card p-5 sm:p-6">
-                  <CardTitle icon={Building2} title="Organization & office" />
-                  <div className="mt-4 space-y-3">
-                    <div className="cp-tile p-4">
-                      <p className="text-base font-semibold">{CLIENT_INFO.companyName}</p>
-                      <p className="cp-muted mt-1 text-xs">{CLIENT_INFO.industry}</p>
-                    </div>
-                    <div className="cp-tile flex gap-3 p-4 text-xs leading-relaxed">
-                      <MapPin className="cp-accent mt-0.5 h-4 w-4 shrink-0" />
-                      <div>
-                        <p className="cp-muted">Deployment site</p>
-                        <p className="mt-1 text-sm font-semibold">{CLIENT_INFO.building}</p>
-                        <p className="text-slate-300">{CLIENT_INFO.streetAddress}</p>
-                        <p className="cp-muted">{CLIENT_INFO.city}</p>
-                      </div>
-                    </div>
-                  </div>
-                </section>
-
-                <section className="cp-card p-5 sm:p-6">
-                  <CardTitle icon={User} title="Believe Music persons in charge" />
-                  <div className="mt-4 space-y-3">
-                    {CLIENT_INFO.clientPics.map((pic) => (
-                      <div key={pic.name} className="cp-tile p-4 text-xs">
-                        <p className="text-sm font-semibold">{pic.name}</p>
-                        <p className="cp-accent mt-0.5">{pic.role}</p>
-                        <p className="cp-muted mt-2 leading-relaxed">{pic.scope}</p>
-                      </div>
-                    ))}
-                  </div>
-                </section>
-              </div>
-
-              <section className="cp-card p-5 sm:p-6">
-                <CardTitle icon={ShieldCheck} title="Project management & system integrator team" />
-                <div className="mt-4 grid grid-cols-1 gap-3 text-xs md:grid-cols-3">
-                  <div className="cp-tile p-4">
-                    <p className="cp-muted">Appointed contractor</p>
-                    <p className="mt-1.5 text-sm font-semibold">{lead.company}</p>
-                    <p className="cp-muted mt-1">{lead.role}</p>
-                  </div>
-                  <div className="cp-tile p-4">
-                    <p className="cp-muted">Project lead & field team</p>
-                    <p className="mt-1.5 text-sm font-semibold">{lead.projectLead}</p>
-                    <p className="cp-muted mt-1">{lead.leadTitle}, {lead.teamSize}</p>
-                  </div>
-                  <div className="cp-tile p-4">
-                    <p className="cp-muted">Direct contact</p>
-                    <a href={lead.whatsappUrl} target="_blank" rel="noreferrer" className="mt-2 flex items-center gap-2 hover:underline">
-                      <Phone className="cp-accent h-3.5 w-3.5" /> {lead.whatsapp}
-                    </a>
-                    <a href={`mailto:${lead.email}`} className="mt-2 flex items-center gap-2 hover:underline">
-                      <Mail className="cp-accent h-3.5 w-3.5" /> {lead.email}
-                    </a>
-                  </div>
-                </div>
-              </section>
-            </>
-          )}
-
-          {/* ===================== ACTIVITY LIST ===================== */}
-          {activeNav === 'activities' && !selectedActivity && (
-            <>
-              <PageHeader title="Activity / Projects" text="Open an activity to see its scope, payment status, progress, documents and quotations." />
-              <div className="space-y-4">
-                {ACTIVITIES.map((act) => {
-                  const Icon = act.icon;
-                  const state = stateOf(act);
-                  const attached = ALL_DOCUMENTS.filter((d) => d.activityId === act.id).length;
-                  return (
-                    <button
-                      type="button"
-                      key={act.id}
-                      onClick={() => openActivityDetail(act.id)}
-                      className="cp-card cp-card-link flex w-full flex-col gap-5 p-5 text-left xl:flex-row xl:items-center"
-                    >
-                      <span className={`cp-node ${state === 'done' ? 'cp-node-done' : ''} ${state === 'live' ? 'cp-node-live' : ''}`}>
-                        <Icon className="h-5 w-5" />
-                      </span>
-                      <span className="block min-w-0 flex-1">
-                        <span className="cp-muted block text-xs">{act.date}</span>
-                        <span className="mt-1 block text-base font-semibold">{act.title}</span>
-                        <span className="cp-muted mt-1 line-clamp-2 text-xs leading-relaxed">{act.intro}</span>
-                        <span className="mt-3 flex flex-wrap gap-2">
-                          <span className={`cp-badge ${stateBadge[state]}`}>{stateText[state]}</span>
-                          <span className="cp-badge">Payment: {act.paymentStatus}</span>
-                          <span className="cp-badge">{act.hasOfferTab ? 'Offer available' : `${attached} document(s)`}</span>
-                        </span>
-                      </span>
-                      <span className="block shrink-0 xl:w-64">
-                        <span className="mb-2 flex justify-between gap-3 text-xs">
-                          <span className="cp-muted">{act.statusLabel}</span>
-                          <span className="cp-mono font-semibold">{act.progress}%</span>
-                        </span>
-                        <Progress value={act.progress} />
-                        <span className="cp-accent mt-3 flex items-center justify-end gap-1 text-xs font-semibold">
-                          Open details <ChevronRight className="h-3.5 w-3.5" />
-                        </span>
-                      </span>
-                    </button>
-                  );
-                })}
-              </div>
-            </>
-          )}
-
-          {/* ===================== ACTIVITY DETAIL ===================== */}
-          {activeNav === 'activities' && selectedActivity && (
-            <>
-              <div className="flex flex-wrap items-center justify-between gap-3">
-                <button type="button" onClick={() => goTo('activities')} className="cp-btn cp-btn-ghost px-4 py-2.5 text-xs">
-                  <ArrowLeft className="h-3.5 w-3.5" /> Back to all activities
-                </button>
-                {selectedActivity.hasOfferTab && (
-                  <div className="cp-tile flex gap-1 p-1">
-                    {[['overview', 'Scope & status'], ['offer', 'Offer']].map(([id, label]) => (
-                      <button
-                        key={id}
-                        type="button"
-                        onClick={() => setActivityDetailTab(id)}
-                        aria-pressed={activityDetailTab === id}
-                        className={`cp-nav px-4 py-1.5 text-xs font-semibold ${activityDetailTab === id ? 'cp-nav-on' : ''}`}
-                      >
-                        {label}
-                      </button>
-                    ))}
-                  </div>
-                )}
-              </div>
-
-              <section className="cp-card p-5 sm:p-7">
-                <div className="flex flex-wrap gap-2">
-                  <span className="cp-badge">{selectedActivity.date}</span>
-                  <span className="cp-badge cp-badge-blue">Payment: {selectedActivity.paymentStatus}</span>
-                  <span className={`cp-badge ${stateBadge[stateOf(selectedActivity)]}`}>{selectedActivity.statusLabel}</span>
-                </div>
-                <h1 className="mt-4 text-2xl font-semibold tracking-tight">{selectedActivity.title}</h1>
-                <p className="mt-3 max-w-3xl text-sm leading-relaxed text-slate-300">{selectedActivity.intro}</p>
-                <div className="mt-6">
-                  <div className="mb-2 flex justify-between text-xs">
-                    <span className="cp-muted">{selectedActivity.category}</span>
-                    <span className="cp-mono font-semibold">{selectedActivity.progress}% complete</span>
-                  </div>
-                  <Progress value={selectedActivity.progress} />
-                </div>
-                <ul className="mt-6 grid grid-cols-1 gap-3 md:grid-cols-3">
-                  {selectedActivity.highlights.map((h) => (
-                    <li key={h} className="cp-tile flex items-start gap-2.5 p-3.5 text-xs leading-relaxed text-slate-300">
-                      <CheckCircle2 className="cp-accent mt-0.5 h-4 w-4 shrink-0" />
-                      {h}
-                    </li>
-                  ))}
-                </ul>
-              </section>
-
-              {selectedActivity.hasOfferTab && activityDetailTab === 'offer' ? (
-                <section className="cp-card space-y-4 p-5 sm:p-6">
-                  <CardTitle icon={FileText} title="Offer" text={`Quotation files for ${selectedActivity.title}`}>
-                    <span className="cp-badge cp-badge-wait">
-                      <AlertCircle className="h-3.5 w-3.5" /> Quotation expired
-                    </span>
-                  </CardTitle>
-
-                  <div className="cp-tile-active flex items-start gap-3 p-4 text-xs leading-relaxed">
-                    <AlertCircle className="cp-accent mt-0.5 h-4 w-4 shrink-0" />
-                    <div>
-                      <p className="font-semibold">To renew the price and validity, contact {lead.projectLead}.</p>
-                      <p className="mt-1 text-slate-300">
-                        Email <a href={`mailto:${lead.email}`} className="cp-accent underline">{lead.email}</a> or
-                        WhatsApp <a href={lead.whatsappUrl} target="_blank" rel="noreferrer" className="cp-accent underline">{lead.whatsapp}</a>.
-                      </p>
-                    </div>
-                  </div>
-
-                  {activeOffers.map((q) => (
-                    <div key={q.id} className="cp-tile flex flex-col gap-4 p-5">
-                      <div>
-                        <div className="flex flex-wrap gap-2">
-                          <span className="cp-badge">Ref: {q.refCode}</span>
-                          {q.expired && <span className="cp-badge cp-badge-wait">Expired</span>}
-                        </div>
-                        <h3 className="mt-3 text-sm font-semibold">{q.title}</h3>
-                        <p className="cp-mono cp-muted mt-1 break-all text-[11px]">{q.fileName}</p>
-                        <p className="cp-accent mt-2 text-xs">{q.expiryNote}</p>
-                      </div>
-                      {fileActions(q, 'View quotation')}
-                    </div>
-                  ))}
-                </section>
-              ) : (
-                <>
-                  <section className="cp-card p-5 sm:p-6">
-                    <CardTitle icon={FileCheck2} title="Attached documents" />
-                    <div className="mt-4 space-y-3">
-                      {activityDocs.map((doc) => (
-                        <div key={doc.id} className="cp-tile flex flex-col justify-between gap-3 p-4 sm:flex-row sm:items-center">
-                          <div className="min-w-0">
-                            <p className="cp-muted text-xs">{doc.category}, {doc.date}</p>
-                            <p className="mt-1 text-sm font-semibold">{doc.title}</p>
-                          </div>
-                          {fileActions(doc)}
-                        </div>
-                      ))}
-                      {activityDocs.length === 0 && (
-                        <div className="cp-tile flex flex-col justify-between gap-3 p-4 sm:flex-row sm:items-center">
-                          <p className="cp-muted text-xs">
-                            {selectedActivity.hasOfferTab
-                              ? 'The quotation is in the Offer tab.'
-                              : 'Documents will be attached once the PO and down payment for this scope are issued.'}
-                          </p>
-                          {selectedActivity.hasOfferTab && (
-                            <button type="button" onClick={() => setActivityDetailTab('offer')} className="cp-btn cp-btn-primary shrink-0 px-4 py-2 text-xs">
-                              Open Offer tab <ChevronRight className="h-3.5 w-3.5" />
-                            </button>
-                          )}
-                        </div>
-                      )}
-                    </div>
-                  </section>
-
-                  {selectedActivity.id === 'act-procurement' && (
-                    <>
-                      <section className="cp-card p-5 sm:p-6">
-                        <CardTitle title="Deployment flow" text="From distributor order to final 50% settlement">
-                          <div className="flex gap-2">
-                            <button type="button" onClick={() => scrollPhases('left')} className="cp-btn cp-btn-ghost p-2" aria-label="Previous phase">
-                              <ChevronLeft className="h-4 w-4" />
-                            </button>
-                            <button type="button" onClick={() => scrollPhases('right')} className="cp-btn cp-btn-ghost p-2" aria-label="Next phase">
-                              <ChevronRight className="h-4 w-4" />
-                            </button>
-                          </div>
-                        </CardTitle>
-                        <div ref={phaseRailRef} className="cp-scroll mt-6 flex snap-x overflow-x-auto pb-4">
-                          {PROCUREMENT_WORKFLOW_PHASES.map((ph, i) => (
-                            <div key={ph.code} className="flex w-[280px] shrink-0 snap-start flex-col sm:w-[320px]">
-                              <div className="flex items-center">
-                                <span className={`cp-node cp-mono text-sm ${ph.status === 'completed' ? 'cp-node-done' : ''} ${ph.status === 'active' ? 'cp-node-live' : ''}`} style={{ margin: '14px 0 14px 14px' }}>
-                                  {ph.status === 'completed' ? <Check className="h-5 w-5" /> : i + 1}
-                                </span>
-                                <span
-                                  aria-hidden="true"
-                                  className="h-0.5 flex-1"
-                                  style={{
-                                    background: ph.status === 'completed' ? '#3b82f6' : 'rgba(120,150,210,.22)',
-                                    visibility: i === PROCUREMENT_WORKFLOW_PHASES.length - 1 ? 'hidden' : 'visible',
-                                  }}
-                                />
-                              </div>
-                              <div className={`mr-4 flex-1 p-4 ${ph.status === 'active' ? 'cp-tile-active' : 'cp-tile'}`}>
-                                <span className={`cp-badge capitalize ${ph.status === 'completed' ? 'cp-badge-done' : ''} ${ph.status === 'active' ? 'cp-badge-blue' : ''}`}>
-                                  {ph.status}
-                                </span>
-                                <h3 className="mt-3 text-xs font-semibold leading-snug">{ph.title}</h3>
-                                <p className="cp-muted mt-2 text-xs leading-relaxed">{ph.description}</p>
-                              </div>
-                            </div>
-                          ))}
-                        </div>
-                      </section>
-
-                      <section className="cp-card p-5 sm:p-6">
-                        <CardTitle icon={Wrench} title="Site readiness, staging and testing scope" />
-                        <div className="mt-4 grid grid-cols-1 gap-3 md:grid-cols-2">
-                          {STAGING_AND_TESTING_SCOPE.map((sc) => (
-                            <div key={sc.step} className="cp-tile p-4">
-                              <div className="flex items-start gap-3">
-                                <span className="cp-mono cp-accent text-sm font-semibold">{sc.step}</span>
-                                <h3 className="text-xs font-semibold leading-relaxed">{sc.title}</h3>
-                              </div>
-                              <p className="cp-muted mt-2 text-xs leading-relaxed">{sc.detail}</p>
-                            </div>
-                          ))}
-                        </div>
-                      </section>
-
-                      <section className="cp-card space-y-5 p-5 sm:p-6">
-                        <CardTitle
-                          icon={Package}
-                          title="Equipment delivery schedule"
-                          text={`${deliveredCount} of ${totalItemsCount} items delivered (${procurementProgress}%), PO Q-0146 / Q-0138`}
-                        >
-                          <div className="flex flex-wrap items-center gap-2">
-                            <div className="relative">
-                              <Search className="cp-muted absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2" />
-                              <input
-                                type="text"
-                                value={itemSearch}
-                                onChange={(e) => setItemSearch(e.target.value)}
-                                placeholder="Search equipment or ETA"
-                                aria-label="Search equipment or ETA"
-                                className="cp-input py-2 pl-9 pr-3 text-xs"
-                              />
-                            </div>
-                            <div className="cp-tile flex gap-1 p-1">
-                              {[['ALL', 'All'], ['TIER 1', 'Tier 1'], ['TIER 2', 'Tier 2']].map(([id, label]) => (
-                                <button
-                                  key={id}
-                                  type="button"
-                                  onClick={() => setTierFilter(id)}
-                                  aria-pressed={tierFilter === id}
-                                  className={`cp-nav px-3 py-1 text-xs font-medium ${tierFilter === id ? 'cp-nav-on' : ''}`}
-                                >
-                                  {label}
-                                </button>
-                              ))}
-                            </div>
-                          </div>
-                        </CardTitle>
-                        {tierFilter !== 'TIER 2' && renderTier('Tier 1: rapid delivery (local / ready stock)', TIER_1_RAPID_ITEMS, tier1Delivered)}
-                        {tierFilter !== 'TIER 1' && renderTier('Tier 2: long delivery (indent enterprise devices)', TIER_2_LONG_ITEMS, tier2Delivered)}
-                      </section>
-                    </>
-                  )}
-                </>
-              )}
-            </>
-          )}
-
-          {/* ===================== DOCUMENTS ===================== */}
-          {activeNav === 'documents' && (
-            <>
-              <PageHeader title="Invoices & documents" text="Purchase orders, 50% down payment invoices and technical assessment reports." />
-              <div className="grid grid-cols-1 gap-4 xl:grid-cols-2">
-                {ALL_DOCUMENTS.map((doc) => (
-                  <article key={doc.id} className="cp-card flex flex-col justify-between gap-5 p-5">
-                    <div>
-                      <div className="flex items-center justify-between gap-2">
-                        <span className="cp-badge cp-badge-blue">{doc.category}</span>
-                        <span className="cp-badge cp-badge-done">{doc.status}</span>
-                      </div>
-                      <h2 className="mt-4 text-sm font-semibold leading-relaxed">{doc.title}</h2>
-                      <p className="cp-muted mt-1.5 text-xs">{doc.date}</p>
-                      <p className="cp-mono cp-muted mt-1 break-all text-[11px]">{doc.fileName}</p>
-                    </div>
-                    <div className="cp-line flex justify-end border-t pt-4">{fileActions(doc)}</div>
-                  </article>
-                ))}
-              </div>
-            </>
-          )}
-
-          {/* ===================== ABOUT US ===================== */}
-          {activeNav === 'about-us' && (
-            <>
-              <section className="cp-card relative overflow-hidden p-6 sm:p-9">
-                <CircuitTraces
-                  viewBox="0 0 260 200"
-                  className="pointer-events-none absolute right-0 top-0 hidden h-full xl:block"
-                  paths={['M260 50 H180 L130 100 H70', 'M260 90 H206 L170 126 V160 H120']}
-                  nodes={[[70, 100, true], [120, 160]]}
-                />
-                <div className="relative max-w-2xl">
-                  <Logo className="h-11" />
-                  <h1 className="mt-4 text-2xl font-semibold tracking-tight">PT Atras Teknologi Inovatif</h1>
-                  <p className="mt-3 text-sm leading-relaxed text-slate-300">{ABOUT_US_DATA.intro}</p>
-                </div>
-              </section>
-
-              <div className="grid grid-cols-1 gap-5 lg:grid-cols-2">
-                <section className="cp-card p-5 sm:p-6">
-                  <CardTitle title="Company history" />
-                  <p className="mt-4 text-sm leading-relaxed text-slate-300">{ABOUT_US_DATA.history}</p>
-                  <ul className="mt-4 space-y-2">
-                    {ABOUT_US_DATA.competencies.map((item) => (
-                      <li key={item} className="cp-tile flex items-center gap-2.5 px-4 py-3 text-xs font-medium">
-                        <CheckCircle2 className="cp-accent h-4 w-4 shrink-0" /> {item}
-                      </li>
-                    ))}
-                  </ul>
-                </section>
-                <section className="cp-card p-5 sm:p-6">
-                  <CardTitle title="Business overview" />
-                  <p className="mt-4 text-sm leading-relaxed text-slate-300">{ABOUT_US_DATA.businessOverview}</p>
-                </section>
-              </div>
-
-              <section className="cp-card p-5 sm:p-6">
-                <CardTitle icon={MapPin} title="Office & warehouse" />
-                <div className="mt-4 grid grid-cols-1 gap-3 md:grid-cols-2">
-                  {[[ABOUT_US_DATA.officeAddress, Building2], [ABOUT_US_DATA.warehouseAddress, Warehouse]].map(([place, Icon]) => (
-                    <div key={place.label} className="cp-tile flex gap-3 p-4">
-                      <Icon className="cp-accent h-5 w-5 shrink-0" />
-                      <div className="text-xs leading-relaxed">
-                        <p className="cp-muted">{place.label}</p>
-                        <p className="mt-1 text-sm font-semibold">{place.building}</p>
-                        {place.lines.map((line) => (
-                          <p key={line} className="text-slate-300">{line}</p>
-                        ))}
-                      </div>
-                    </div>
-                  ))}
-                </div>
-              </section>
-
-              <section className="cp-card p-5 sm:p-6">
-                <CardTitle icon={Award} title="Why choose Atras?" />
-                <div className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2">
-                  {ABOUT_US_DATA.whyChoose.map(({ title, desc, icon: Icon }) => (
-                    <div key={title} className="cp-tile p-4">
-                      <div className="flex items-center gap-3">
-                        <Icon className="cp-accent h-5 w-5 shrink-0" />
-                        <h3 className="text-sm font-semibold">{title}</h3>
-                      </div>
-                      <p className="cp-muted mt-2 text-xs leading-relaxed">{desc}</p>
-                    </div>
-                  ))}
-                </div>
-              </section>
-            </>
-          )}
-        </main>
-      </div>
-
-      {toastMsg && (
-        <div role="status" className="cp-card fixed bottom-5 right-5 z-50 flex max-w-[90vw] items-center gap-2 px-4 py-3 text-xs font-medium">
-          <FileText className="cp-accent h-4 w-4 shrink-0" />
-          <span className="break-all">{toastMsg}</span>
-        </div>
-      )}
-    </div>
+    <AdminProjects
+      store={store}
+      onOpen={(id) => changeScreen('sweep', () => openProject(store.projects.find((p) => p.id === id)))}
+      onAdd={(project) => {
+        commit({ ...store, projects: [...store.projects, project] });
+        openProject(project);
+      }}
+      onDelete={(id) => commit({ ...store, projects: store.projects.filter((p) => p.id !== id) })}
+      onRestore={commit}
+      onReset={() => commit(defaultStore())}
+      onLogout={handleLogout}
+    />
   );
 }
