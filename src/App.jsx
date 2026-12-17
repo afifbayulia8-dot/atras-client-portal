@@ -509,6 +509,8 @@ button.cp-muted:hover { color: #fff; }
 .cp-node-done { border-color: #5b9bff; background: #13306b; color: #fff; box-shadow: 0 0 22px -4px rgba(91,155,255,.9); }
 .cp-node-live { border-color: #5b9bff; color: #9cc2ff; animation: cp-pulse 2.4s ease-out infinite; }
 
+/* soft, out-of-focus background decoration */
+.cp-soft { filter: blur(5px); transform: scale(1.04); }
 .cp-scroll { scrollbar-width: thin; scrollbar-color: rgba(91,155,255,.35) transparent; }
 .cp-root a:focus-visible, .cp-root button:focus-visible { outline: 2px solid #8ab8ff; outline-offset: 2px; }
 
@@ -602,6 +604,7 @@ function Backdrop({ calm = false }) {
             'radial-gradient(900px 620px at 82% 12%, rgba(30,64,160,.30), transparent 70%), radial-gradient(700px 500px at 0% 100%, rgba(20,44,110,.22), transparent 70%), #030813',
         }}
       />
+      <div className="cp-soft absolute inset-0">
       <div
         className="absolute inset-y-0 right-0 w-2/3"
         style={{
@@ -654,6 +657,7 @@ function Backdrop({ calm = false }) {
             />
           ))}
         </div>
+      </div>
       </div>
     </div>
   );
@@ -744,7 +748,7 @@ function Intro({ onStart }) {
         <Backdrop calm />
       </div>
 
-      <svg viewBox="0 0 1440 800" preserveAspectRatio="xMidYMid slice" className="pointer-events-none absolute inset-0 hidden h-full w-full md:block" fill="none" aria-hidden="true">
+      <svg viewBox="0 0 1440 800" preserveAspectRatio="xMidYMid slice" className="cp-soft pointer-events-none absolute inset-0 hidden h-full w-full md:block" fill="none" aria-hidden="true">
         {INTRO_PATHS.map((d, i) => (
           <path key={d} d={d} pathLength="1" className="cp-anim cp-draw" style={at(0.15 + (i % 3) * 0.2)} stroke="#3f7fe0" strokeOpacity="0.55" strokeWidth="1.5" />
         ))}
@@ -1382,7 +1386,7 @@ function AdminProjects({ store, onOpen, onAdd, onDelete, onRestore, onReset, onL
 
         {adding ? (
           <form onSubmit={submit} className="cp-card space-y-4 p-5 sm:p-6">
-            <CardTitle icon={Plus} title="New client" text="The client signs in with the ID and  you set here." />
+            <CardTitle icon={Plus} title="New client" text="The client signs in with the ID and password you set here." />
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
               {[['companyName', 'Company name'], ['shortName', 'Short name'], ['username', 'Client ID'], ['password', 'Client password']].map(([key, label]) => (
                 <label key={key} className="block text-xs font-medium">
